@@ -56,6 +56,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -147,7 +148,10 @@ private fun HistoryPageContent(
     ) {
         filterHistoryRecords(state.records, state.searchField, state.searchQuery, searchTexts)
     }
-    var searchBarActivated by remember { mutableStateOf(false) }
+    var searchBarActivated by rememberSaveable { mutableStateOf(false) }
+    val hasSearchState =
+        state.searchQuery.isNotBlank() || state.searchField != HistorySearchField.ALL
+    val searchBarVisible = searchBarActivated || hasSearchState
     val searchFocusRequester = remember { FocusRequester() }
 
     var selectedRecord by remember { mutableStateOf<OperationHistoryModel?>(null) }
@@ -174,7 +178,7 @@ private fun HistoryPageContent(
                         )
                     },
                     actions = {
-                        if (!searchBarActivated) {
+                        if (!searchBarVisible) {
                             IconButton(onClick = { searchBarActivated = true }) {
                                 Icon(
                                     imageVector = AppIcons.Search,
@@ -254,7 +258,7 @@ private fun HistoryPageContent(
                     ),
                 )
                 if (state.isHistoryEnabled) {
-                    if (searchBarActivated) {
+                    if (searchBarVisible) {
                         HistorySearchControls(
                             state = state,
                             searchFocusRequester = searchFocusRequester,
