@@ -11,6 +11,8 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.calculateEndPadding
 import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.fillMaxSize
@@ -18,7 +20,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsBottomHeight
@@ -86,6 +90,8 @@ import com.rosan.installer.ui.core.theme.singleShape
 import com.rosan.installer.ui.core.theme.topShape
 import com.rosan.installer.ui.feature.settings.history.HistoryBadgeType
 import com.rosan.installer.ui.feature.settings.history.HistorySearchField
+import com.rosan.installer.ui.feature.settings.history.HistorySearchResult
+import com.rosan.installer.ui.feature.settings.history.hasNoHistorySearchResults
 import com.rosan.installer.ui.feature.settings.history.HistoryViewAction
 import com.rosan.installer.ui.feature.settings.history.HistoryViewModel
 import com.rosan.installer.ui.feature.settings.history.HistoryViewState
@@ -148,6 +154,11 @@ private fun HistoryPageContent(
     ) {
         filterHistoryRecords(state.records, state.searchField, state.searchQuery, searchTexts)
     }
+    val hasNoSearchResults = hasNoHistorySearchResults(
+        records = state.records,
+        query = state.searchQuery,
+        visibleRecords = visibleRecords
+    )
     var searchBarActivated by rememberSaveable { mutableStateOf(false) }
     val hasSearchState =
         state.searchQuery.isNotBlank() || state.searchField != HistorySearchField.ALL
@@ -322,7 +333,7 @@ private fun HistoryPageContent(
                         item {
                             EmptyHistory(
                                 isHistoryEnabled = state.isHistoryEnabled,
-                                noMatches = state.records.isNotEmpty(),
+                                noMatches = hasNoSearchResults,
                                 modifier = Modifier
                                     .fillParentMaxSize()
                                     .padding(horizontal = 8.dp),
@@ -446,6 +457,10 @@ private fun HistorySearchControls(
     var expanded by remember { mutableStateOf(false) }
     val menuScrollState = rememberScrollState()
     val fields = HistorySearchField.entries
+    val horizontalSafeInsets = WindowInsets.safeDrawing
+        .only(WindowInsetsSides.Horizontal)
+        .asPaddingValues()
+    val layoutDirection = LocalLayoutDirection.current
 
     LaunchedEffect(Unit) {
         searchFocusRequester.requestFocus()
@@ -454,7 +469,10 @@ private fun HistorySearchControls(
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 16.dp)
+            .padding(
+                start = 16.dp + horizontalSafeInsets.calculateStartPadding(layoutDirection),
+                end = 16.dp + horizontalSafeInsets.calculateEndPadding(layoutDirection)
+            )
             .padding(bottom = 8.dp)
     ) {
         ExposedDropdownMenuBox(

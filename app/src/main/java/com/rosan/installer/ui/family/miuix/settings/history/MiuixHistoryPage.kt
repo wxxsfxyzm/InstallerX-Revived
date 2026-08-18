@@ -58,10 +58,12 @@ import com.rosan.installer.ui.family.miuix.widgets.InstallerMiuixTopBarIconButto
 import com.rosan.installer.ui.family.miuix.widgets.installerMiuixTopBarScroll
 import com.rosan.installer.ui.feature.settings.history.HistoryBadgeType
 import com.rosan.installer.ui.feature.settings.history.HistorySearchField
+import com.rosan.installer.ui.feature.settings.history.HistorySearchResult
 import com.rosan.installer.ui.feature.settings.history.HistoryViewAction
 import com.rosan.installer.ui.feature.settings.history.HistoryViewModel
 import com.rosan.installer.ui.feature.settings.history.filterHistoryRecords
 import com.rosan.installer.ui.feature.settings.history.formatHistoryTime
+import com.rosan.installer.ui.feature.settings.history.hasNoHistorySearchResults
 import com.rosan.installer.ui.feature.settings.history.historyAuthorizerText
 import com.rosan.installer.ui.feature.settings.history.historyBadgeType
 import com.rosan.installer.ui.feature.settings.history.labelRes
@@ -138,6 +140,11 @@ fun MiuixHistoryPage(
     ) {
         filterHistoryRecords(state.records, state.searchField, state.searchQuery, searchTexts)
     }
+    val hasNoSearchResults = hasNoHistorySearchResults(
+        records = state.records,
+        query = state.searchQuery,
+        visibleRecords = visibleRecords
+    )
 
     var selectedRecord by remember { mutableStateOf<OperationHistoryModel?>(null) }
     var showRecordDetailSheet by remember { mutableStateOf(false) }
@@ -354,7 +361,7 @@ fun MiuixHistoryPage(
                             item {
                                 EmptyHistory(
                                     isHistoryEnabled = state.isHistoryEnabled,
-                                    noMatches = state.records.isNotEmpty(),
+                                    noMatches = hasNoSearchResults,
                                     modifier = Modifier
                                         .fillParentMaxSize()
                                         .padding(horizontal = 8.dp),
