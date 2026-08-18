@@ -57,17 +57,17 @@ import com.rosan.installer.ui.family.miuix.widgets.InstallerMiuixTopAppBar
 import com.rosan.installer.ui.family.miuix.widgets.InstallerMiuixTopBarIconButton
 import com.rosan.installer.ui.family.miuix.widgets.installerMiuixTopBarScroll
 import com.rosan.installer.ui.feature.settings.history.HistoryBadgeType
+import com.rosan.installer.ui.feature.settings.history.HistoryEmptyState
 import com.rosan.installer.ui.feature.settings.history.HistorySearchField
 import com.rosan.installer.ui.feature.settings.history.HistorySearchResult
 import com.rosan.installer.ui.feature.settings.history.HistoryViewAction
 import com.rosan.installer.ui.feature.settings.history.HistoryViewModel
-import com.rosan.installer.ui.feature.settings.history.filterHistoryRecords
 import com.rosan.installer.ui.feature.settings.history.formatHistoryTime
-import com.rosan.installer.ui.feature.settings.history.hasNoHistorySearchResults
 import com.rosan.installer.ui.feature.settings.history.historyAuthorizerText
 import com.rosan.installer.ui.feature.settings.history.historyBadgeType
 import com.rosan.installer.ui.feature.settings.history.labelRes
 import com.rosan.installer.ui.feature.settings.history.rememberHistorySearchTexts
+import com.rosan.installer.ui.feature.settings.history.resolveHistorySearchResult
 import com.rosan.installer.ui.miuix.icons.AppMiuixIcons
 import com.rosan.installer.ui.miuix.theme.rememberMiuixBlurBackdrop
 import com.rosan.installer.ui.miuix.widgets.InstallerMiuixBackdropSurface
@@ -132,19 +132,10 @@ fun MiuixHistoryPage(
     val historyMenuActive = rememberMiuixPopupBackdropActive(showHistoryMenu)
     val horizontalSafeInsets = WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal).asPaddingValues()
     val searchTexts = rememberHistorySearchTexts(state.isSystemApp)
-    val visibleRecords = remember(
-        state.records,
-        state.searchQuery,
-        state.searchField,
-        searchTexts
-    ) {
-        filterHistoryRecords(state.records, state.searchField, state.searchQuery, searchTexts)
+    val searchResult = remember(state.records, state.searchCriteria, searchTexts) {
+        resolveHistorySearchResult(state.records, state.searchCriteria, searchTexts)
     }
-    val hasNoSearchResults = hasNoHistorySearchResults(
-        records = state.records,
-        query = state.searchQuery,
-        visibleRecords = visibleRecords
-    )
+    val visibleRecords = searchResult.records
 
     var selectedRecord by remember { mutableStateOf<OperationHistoryModel?>(null) }
     var showRecordDetailSheet by remember { mutableStateOf(false) }
@@ -277,7 +268,7 @@ fun MiuixHistoryPage(
                     )
                     if (state.isHistoryEnabled) {
                         val searchFields = HistorySearchField.entries
-                        val selectedFieldIndex = searchFields.indexOf(state.searchField).coerceAtLeast(0)
+                        val selectedFieldIndex = searchFields.indexOf(state.searchCriteria.field).coerceAtLeast(0)
                         MiuixDropdown(
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -301,8 +292,8 @@ fun MiuixHistoryPage(
                                     end = 16.dp + horizontalSafeInsets.calculateEndPadding(layoutDirection),
                                     bottom = 8.dp
                                 ),
-                            query = state.searchQuery,
-                            onQueryChange = { viewModel.dispatch(HistoryViewAction.Search(it)) },
+                            query = state.searchCriteria.query,
+                            onQueryChange = { viewModel.dispatch(HistoryViewAction.UpdateSearchQuery(it)) },
                             label = stringResource(R.string.search),
                             expanded = false,
                             onExpandedChange = {},
@@ -361,7 +352,7 @@ fun MiuixHistoryPage(
                             item {
                                 EmptyHistory(
                                     isHistoryEnabled = state.isHistoryEnabled,
-                                    noMatches = hasNoSearchResults,
+                                    noMatches = searchResult.emptyState == HistoryEmptyState.NO_MATCHES,
                                     modifier = Modifier
                                         .fillParentMaxSize()
                                         .padding(horizontal = 8.dp),

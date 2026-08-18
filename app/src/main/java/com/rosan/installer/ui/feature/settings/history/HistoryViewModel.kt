@@ -18,20 +18,17 @@ class HistoryViewModel(
     private val repository: OperationHistoryRepository,
     private val capabilityProvider: DeviceCapabilityProvider,
 ) : ViewModel() {
-    private val searchQuery = MutableStateFlow("")
-    private val searchField = MutableStateFlow(HistorySearchField.ALL)
+    private val searchCriteria = MutableStateFlow(HistorySearchCriteria())
 
     val state: StateFlow<HistoryViewState> = combine(
         repository.flowAll(),
         repository.isEnabled,
         repository.areIndicatorsEnabled,
-        searchQuery,
-        searchField,
-    ) { records, isHistoryEnabled, areIndicatorsEnabled, query, field ->
+        searchCriteria,
+    ) { records, isHistoryEnabled, areIndicatorsEnabled, criteria ->
         HistoryViewState(
             records = records,
-            searchQuery = query,
-            searchField = field,
+            searchCriteria = criteria,
             isLoading = false,
             isSystemApp = capabilityProvider.isSystemApp,
             isHistoryEnabled = isHistoryEnabled,
@@ -61,8 +58,15 @@ class HistoryViewModel(
                 repository.setIndicatorsEnabled(action.enabled)
             }
 
-            is HistoryViewAction.Search -> searchQuery.update { action.query }
-            is HistoryViewAction.SelectSearchField -> searchField.update { action.field }
+            is HistoryViewAction.UpdateSearchQuery -> searchCriteria.update {
+                it.copy(query = action.query)
+            }
+
+            is HistoryViewAction.SelectSearchField -> searchCriteria.update {
+                it.copy(field = action.field)
+            }
+
+            HistoryViewAction.ClearSearch -> searchCriteria.value = HistorySearchCriteria()
         }
     }
 }

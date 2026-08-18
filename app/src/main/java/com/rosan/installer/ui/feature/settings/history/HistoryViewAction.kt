@@ -8,6 +8,7 @@ sealed interface HistoryViewAction {
     data class SetHistoryEnabled(val enabled: Boolean, val clearHistory: Boolean = false) : HistoryViewAction
 
     data class SetIndicatorsEnabled(val enabled: Boolean) : HistoryViewAction
-    data class Search(val query: String) : HistoryViewAction
+    data class UpdateSearchQuery(val query: String) : HistoryViewAction
     data class SelectSearchField(val field: HistorySearchField) : HistoryViewAction
+    data object ClearSearch : HistoryViewAction
 }

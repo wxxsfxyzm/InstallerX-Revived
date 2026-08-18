@@ -90,17 +90,17 @@ import com.rosan.installer.ui.core.theme.singleShape
 import com.rosan.installer.ui.core.theme.topShape
 import com.rosan.installer.ui.feature.settings.history.HistoryBadgeType
 import com.rosan.installer.ui.feature.settings.history.HistorySearchField
+import com.rosan.installer.ui.feature.settings.history.HistoryEmptyState
 import com.rosan.installer.ui.feature.settings.history.HistorySearchResult
-import com.rosan.installer.ui.feature.settings.history.hasNoHistorySearchResults
 import com.rosan.installer.ui.feature.settings.history.HistoryViewAction
 import com.rosan.installer.ui.feature.settings.history.HistoryViewModel
 import com.rosan.installer.ui.feature.settings.history.HistoryViewState
-import com.rosan.installer.ui.feature.settings.history.filterHistoryRecords
 import com.rosan.installer.ui.feature.settings.history.formatHistoryTime
 import com.rosan.installer.ui.feature.settings.history.historyAuthorizerText
 import com.rosan.installer.ui.feature.settings.history.historyBadgeType
 import com.rosan.installer.ui.feature.settings.history.labelRes
 import com.rosan.installer.ui.feature.settings.history.rememberHistorySearchTexts
+import com.rosan.installer.ui.feature.settings.history.resolveHistorySearchResult
 import com.rosan.installer.ui.md3.theme.getMaterial3AppBarColor
 import com.rosan.installer.ui.md3.theme.installerMaterial3BlurEffect
 import com.rosan.installer.ui.md3.theme.rememberMaterial3BlurBackdrop
@@ -146,23 +146,13 @@ private fun HistoryPageContent(
     val backdrop = rememberMaterial3BlurBackdrop(useBlur)
 
     val searchTexts = rememberHistorySearchTexts(state.isSystemApp)
-    val visibleRecords = remember(
-        state.records,
-        state.searchQuery,
-        state.searchField,
-        searchTexts
-    ) {
-        filterHistoryRecords(state.records, state.searchField, state.searchQuery, searchTexts)
+    val searchResult = remember(state.records, state.searchCriteria, searchTexts) {
+        resolveHistorySearchResult(state.records, state.searchCriteria, searchTexts)
     }
-    val hasNoSearchResults = hasNoHistorySearchResults(
-        records = state.records,
-        query = state.searchQuery,
-        visibleRecords = visibleRecords
-    )
-    var searchBarActivated by rememberSaveable { mutableStateOf(false) }
-    val hasSearchState =
-        state.searchQuery.isNotBlank() || state.searchField != HistorySearchField.ALL
-    val searchBarVisible = searchBarActivated || hasSearchState
+    val visibleRecords = searchResult.records
+    var searchBarActivated by rememberSaveable {
+        mutableStateOf(state.searchCriteria.isActive)
+    }
     val searchFocusRequester = remember { FocusRequester() }
 
     var selectedRecord by remember { mutableStateOf<OperationHistoryModel?>(null) }
@@ -189,13 +179,11 @@ private fun HistoryPageContent(
                         )
                     },
                     actions = {
-                        if (!searchBarVisible) {
-                            IconButton(onClick = { searchBarActivated = true }) {
-                                Icon(
-                                    imageVector = AppIcons.Search,
-                                    contentDescription = stringResource(R.string.search)
-                                )
-                            }
+                        IconButton(onClick = { searchBarActivated = !searchBarActivated }) {
+                            Icon(
+                                imageVector = AppIcons.Search,
+                                contentDescription = stringResource(R.string.search)
+                            )
                         }
                         IconButton(
                             enabled = state.isHistoryEnabled && state.records.isNotEmpty(),
@@ -269,16 +257,12 @@ private fun HistoryPageContent(
                     ),
                 )
                 if (state.isHistoryEnabled) {
-                    if (searchBarVisible) {
+                    if (searchBarActivated) {
                         HistorySearchControls(
                             state = state,
                             searchFocusRequester = searchFocusRequester,
                             onClose = {
-                                searchBarActivated = false
-                                onAction(HistoryViewAction.Search(""))
-                                onAction(
-                                    HistoryViewAction.SelectSearchField(HistorySearchField.ALL)
-                                )
+                                onAction(HistoryViewAction.ClearSearch)
                             },
                             dispatch = onAction,
                         )
@@ -333,7 +317,7 @@ private fun HistoryPageContent(
                         item {
                             EmptyHistory(
                                 isHistoryEnabled = state.isHistoryEnabled,
-                                noMatches = hasNoSearchResults,
+                                noMatches = searchResult.emptyState == HistoryEmptyState.NO_MATCHES,
                                 modifier = Modifier
                                     .fillParentMaxSize()
                                     .padding(horizontal = 8.dp),
@@ -483,7 +467,7 @@ private fun HistorySearchControls(
                 modifier = Modifier
                     .fillMaxWidth()
                     .menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable),
-                value = stringResource(state.searchField.labelRes()),
+                value = stringResource(state.searchCriteria.field.labelRes()),
                 onValueChange = {},
                 readOnly = true,
                 singleLine = true,
@@ -515,8 +499,8 @@ private fun HistorySearchControls(
             modifier = Modifier
                 .fillMaxWidth()
                 .focusRequester(searchFocusRequester),
-            value = state.searchQuery,
-            onValueChange = { dispatch(HistoryViewAction.Search(it)) },
+            value = state.searchCriteria.query,
+            onValueChange = { dispatch(HistoryViewAction.UpdateSearchQuery(it)) },
             singleLine = true,
             placeholder = { Text(stringResource(R.string.search)) },
             leadingIcon = {
