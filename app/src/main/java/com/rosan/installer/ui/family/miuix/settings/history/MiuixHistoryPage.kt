@@ -49,7 +49,6 @@ import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.rosan.installer.R
-import com.rosan.installer.domain.history.model.InstallMethod
 import com.rosan.installer.domain.history.model.OperationHistoryModel
 import com.rosan.installer.domain.history.model.OperationStatus
 import com.rosan.installer.ui.family.miuix.widgets.AppMiuixBackButton
@@ -63,6 +62,7 @@ import com.rosan.installer.ui.feature.settings.history.HistorySearchResult
 import com.rosan.installer.ui.feature.settings.history.HistoryViewAction
 import com.rosan.installer.ui.feature.settings.history.HistoryViewModel
 import com.rosan.installer.ui.feature.settings.history.formatHistoryTime
+import com.rosan.installer.ui.feature.settings.history.hasPackageManagerDetails
 import com.rosan.installer.ui.feature.settings.history.historyAuthorizerText
 import com.rosan.installer.ui.feature.settings.history.historyBadgeType
 import com.rosan.installer.ui.feature.settings.history.labelRes
@@ -135,7 +135,7 @@ fun MiuixHistoryPage(
     val searchResult = remember(state.records, state.searchCriteria, searchTexts) {
         resolveHistorySearchResult(state.records, state.searchCriteria, searchTexts)
     }
-    val visibleRecords = searchResult.records
+    val visibleRecords = (searchResult as? HistorySearchResult.Records)?.records.orEmpty()
 
     var selectedRecord by remember { mutableStateOf<OperationHistoryModel?>(null) }
     var showRecordDetailSheet by remember { mutableStateOf(false) }
@@ -352,7 +352,7 @@ fun MiuixHistoryPage(
                             item {
                                 EmptyHistory(
                                     isHistoryEnabled = state.isHistoryEnabled,
-                                    noMatches = searchResult.emptyState == HistoryEmptyState.NO_MATCHES,
+                                    noMatches = (searchResult as? HistorySearchResult.Empty)?.state == HistoryEmptyState.NO_MATCHES,
                                     modifier = Modifier
                                         .fillParentMaxSize()
                                         .padding(horizontal = 8.dp),
@@ -584,7 +584,7 @@ private fun HistoryRecordDetailContent(record: OperationHistoryModel, isSystemAp
                 value = record.timestamp.formatHistoryTime(),
             )
         }
-        if (record.installMethod != InstallMethod.SESSION) {
+        if (record.hasPackageManagerDetails()) {
             item {
                 HistoryInfoLine(
                     title = stringResource(R.string.history_version_change),
@@ -616,7 +616,7 @@ private fun HistoryRecordDetailContent(record: OperationHistoryModel, isSystemAp
                 value = record.installerPackageName ?: stringResource(R.string.history_unknown),
             )
         }
-        if (record.installMethod != InstallMethod.SESSION) {
+        if (record.hasPackageManagerDetails()) {
             item {
                 HistoryInfoLine(
                     title = stringResource(R.string.history_apk_path),

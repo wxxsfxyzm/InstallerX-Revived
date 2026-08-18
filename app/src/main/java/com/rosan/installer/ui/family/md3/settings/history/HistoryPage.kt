@@ -43,6 +43,7 @@ import androidx.compose.material3.ExposedDropdownMenuBox
 import androidx.compose.material3.ExposedDropdownMenuDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconToggleButton
 import androidx.compose.material3.LargeFlexibleTopAppBar
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
@@ -80,7 +81,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.rosan.installer.R
-import com.rosan.installer.domain.history.model.InstallMethod
 import com.rosan.installer.domain.history.model.OperationHistoryModel
 import com.rosan.installer.domain.history.model.OperationStatus
 import com.rosan.installer.ui.core.icons.AppIcons
@@ -96,6 +96,7 @@ import com.rosan.installer.ui.feature.settings.history.HistoryViewAction
 import com.rosan.installer.ui.feature.settings.history.HistoryViewModel
 import com.rosan.installer.ui.feature.settings.history.HistoryViewState
 import com.rosan.installer.ui.feature.settings.history.formatHistoryTime
+import com.rosan.installer.ui.feature.settings.history.hasPackageManagerDetails
 import com.rosan.installer.ui.feature.settings.history.historyAuthorizerText
 import com.rosan.installer.ui.feature.settings.history.historyBadgeType
 import com.rosan.installer.ui.feature.settings.history.labelRes
@@ -149,7 +150,7 @@ private fun HistoryPageContent(
     val searchResult = remember(state.records, state.searchCriteria, searchTexts) {
         resolveHistorySearchResult(state.records, state.searchCriteria, searchTexts)
     }
-    val visibleRecords = searchResult.records
+    val visibleRecords = (searchResult as? HistorySearchResult.Records)?.records.orEmpty()
     var searchBarActivated by rememberSaveable {
         mutableStateOf(state.searchCriteria.isActive)
     }
@@ -179,7 +180,16 @@ private fun HistoryPageContent(
                         )
                     },
                     actions = {
-                        IconButton(onClick = { searchBarActivated = !searchBarActivated }) {
+                        IconToggleButton(
+                            enabled = state.isHistoryEnabled,
+                            checked = searchBarActivated,
+                            onCheckedChange = { expanded ->
+                                searchBarActivated = expanded
+                                if (!expanded) {
+                                    onAction(HistoryViewAction.ClearSearch)
+                                }
+                            }
+                        ) {
                             Icon(
                                 imageVector = AppIcons.Search,
                                 contentDescription = stringResource(R.string.search)
@@ -317,7 +327,7 @@ private fun HistoryPageContent(
                         item {
                             EmptyHistory(
                                 isHistoryEnabled = state.isHistoryEnabled,
-                                noMatches = searchResult.emptyState == HistoryEmptyState.NO_MATCHES,
+                                noMatches = (searchResult as? HistorySearchResult.Empty)?.state == HistoryEmptyState.NO_MATCHES,
                                 modifier = Modifier
                                     .fillParentMaxSize()
                                     .padding(horizontal = 8.dp),
@@ -662,7 +672,7 @@ fun HistoryRecordDetailContent(record: OperationHistoryModel, isSystemApp: Boole
                     value = record.timestamp.formatHistoryTime(),
                 )
 
-                if (record.installMethod != InstallMethod.SESSION) {
+                if (record.hasPackageManagerDetails()) {
                     HistoryInfoLine(
                         title = stringResource(R.string.history_version_change),
                         value = stringResource(record.versionChange.labelRes()),
@@ -686,7 +696,7 @@ fun HistoryRecordDetailContent(record: OperationHistoryModel, isSystemApp: Boole
                     value = record.installerPackageName ?: stringResource(R.string.history_unknown),
                 )
 
-                if (record.installMethod != InstallMethod.SESSION) {
+                if (record.hasPackageManagerDetails()) {
                     HistoryInfoLine(
                         title = stringResource(R.string.history_apk_path),
                         value = sourcePathText(record),
