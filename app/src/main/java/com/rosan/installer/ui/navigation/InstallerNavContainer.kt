@@ -25,8 +25,8 @@ import com.rosan.installer.domain.settings.model.preferences.PredictiveBackAnima
 import com.rosan.installer.domain.settings.model.preferences.ThemeState
 import com.rosan.installer.ui.animation.predictiveback.installerNavTransition
 import com.rosan.installer.ui.family.host
+import com.rosan.installer.ui.family.miuix.widgets.InstallerMiuixComponentHost
 import com.rosan.installer.ui.feature.settings.SettingsSharedViewModel
-import com.rosan.installer.ui.page.miuix.widgets.InstallerMiuixComponentHost
 import com.rosan.installer.ui.theme.InstallerTheme
 import com.rosan.installer.ui.theme.SettingsPageTheme
 import com.rosan.installer.ui.util.rememberDeviceCornerRadius
