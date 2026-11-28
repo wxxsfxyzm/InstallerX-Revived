@@ -22,6 +22,7 @@ import com.rosan.installer.domain.settings.model.preferences.PredictiveBackAnima
 import com.rosan.installer.domain.settings.model.preferences.PredictiveBackExitDirection
 import com.rosan.installer.domain.settings.model.preferences.RootMode
 import com.rosan.installer.domain.settings.model.preferences.SmartAuthorizerPreferences
+import com.rosan.installer.domain.settings.model.preferences.theme.CouiOptions
 import com.rosan.installer.domain.settings.model.preferences.theme.MiuixOptions
 import com.rosan.installer.domain.settings.model.preferences.theme.PaletteStyle
 import com.rosan.installer.domain.settings.model.preferences.theme.ThemeColorSpec
@@ -171,12 +172,20 @@ class AppSettingsRepositoryImpl(
                 useMonet = prefs[AppDataStore.UI_USE_MIUIX_MONET] ?: false,
                 useOs4 = prefs[AppDataStore.UI_USE_MIUIX_OS4] ?: false,
             ),
+            couiOptions = CouiOptions(
+                useMonet = prefs[AppDataStore.UI_USE_COUI_MONET] ?: false,
+                useContourGlow = prefs[AppDataStore.UI_USE_COUI_CONTOUR_GLOW] ?: true,
+                dialogBlurRadius = (prefs[AppDataStore.UI_COUI_BLUR_RADIUS] ?: CouiOptions.DEFAULT_BLUR_RADIUS)
+                    .coerceIn(CouiOptions.BLUR_RADIUS_RANGE),
+                dialogGlassOpacity = (prefs[AppDataStore.UI_COUI_GLASS_OPACITY] ?: CouiOptions.DEFAULT_GLASS_OPACITY)
+                    .coerceIn(CouiOptions.GLASS_OPACITY_RANGE),
+            ),
             useAppleFloatingBar = prefs[AppDataStore.UI_USE_APPLE_FLOATING_BAR] ?: false,
             seedColorInt = prefs[AppDataStore.THEME_SEED_COLOR] ?: DEFAULT_SEED_COLOR,
             wallpaperSeedColorInt = prefs[AppDataStore.THEME_WALLPAPER_SEED_COLOR] ?: 0,
             useDynColorFollowPkgIcon = prefs[AppDataStore.UI_DYN_COLOR_FOLLOW_PKG_ICON] ?: false,
             useDynColorFollowPkgIconForLiveActivity = prefs[AppDataStore.LIVE_ACTIVITY_DYN_COLOR_FOLLOW_PKG_ICON] ?: false,
-            // OS4 always uses blur; retain the stored preference for OS3 and Material 3.
+            // OS4 always uses blur; retain the stored preference for OS3, COUI, and Material 3.
             useBlur = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
                 (
                     (uiFamily == UiFamily.MIUIX && prefs[AppDataStore.UI_USE_MIUIX_OS4] == true) ||
@@ -254,6 +263,8 @@ class AppSettingsRepositoryImpl(
     private fun intKey(setting: IntSetting): Preferences.Key<Int> = when (setting) {
         IntSetting.ThemeSeedColor -> AppDataStore.THEME_SEED_COLOR
         IntSetting.ThemeWallpaperSeedColor -> AppDataStore.THEME_WALLPAPER_SEED_COLOR
+        IntSetting.UiCouiBlurRadius -> AppDataStore.UI_COUI_BLUR_RADIUS
+        IntSetting.UiCouiGlassOpacity -> AppDataStore.UI_COUI_GLASS_OPACITY
         IntSetting.ShowMiIslandBlockingInterval -> AppDataStore.SHOW_MI_ISLAND_BLOCKING_INTERVAL_MS
         IntSetting.NotificationSuccessAutoClearSeconds -> AppDataStore.NOTIFICATION_SUCCESS_AUTO_CLEAR_SECONDS
         IntSetting.CloseSessionCountdown -> AppDataStore.CLOSE_SESSION_COUNTDOWN
@@ -277,6 +288,10 @@ class AppSettingsRepositoryImpl(
         BooleanSetting.UiUseMiuixOs4 -> AppDataStore.UI_USE_MIUIX_OS4
 
         BooleanSetting.UiUseMiuixMonet -> AppDataStore.UI_USE_MIUIX_MONET
+
+        BooleanSetting.UiUseCouiMonet -> AppDataStore.UI_USE_COUI_MONET
+
+        BooleanSetting.UiUseCouiContourGlow -> AppDataStore.UI_USE_COUI_CONTOUR_GLOW
 
         BooleanSetting.UiUseAppleFloatingBar -> AppDataStore.UI_USE_APPLE_FLOATING_BAR
 

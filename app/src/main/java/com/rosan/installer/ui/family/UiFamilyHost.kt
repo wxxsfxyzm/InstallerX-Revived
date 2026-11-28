@@ -8,6 +8,7 @@ import androidx.compose.ui.graphics.Color
 import com.rosan.installer.domain.session.repository.InstallerSessionRepository
 import com.rosan.installer.domain.settings.model.preferences.ThemeState
 import com.rosan.installer.domain.settings.model.preferences.theme.UiFamily
+import com.rosan.installer.ui.family.coui.CouiFamilyHost
 import com.rosan.installer.ui.family.md3.Material3FamilyHost
 import com.rosan.installer.ui.family.miuix.MiuixFamilyHost
 import com.rosan.installer.ui.feature.settings.SettingsSharedViewModel
@@ -36,6 +37,12 @@ internal interface UiFamilyHost {
     /** The settings screen for [route]. */
     @Composable
     fun RouteContent(route: Route, uiState: ThemeState, sharedViewModel: SettingsSharedViewModel)
+
+    /** Wraps each themed navigation entry, for example to give the family a page background or a menu backdrop. */
+    @Composable
+    fun RouteContainer(content: @Composable () -> Unit) {
+        content()
+    }
 }
 
 /**
@@ -53,4 +60,5 @@ internal class UiFamilyPageTheme(
 internal fun UiFamily.host(): UiFamilyHost = when (this) {
     UiFamily.MATERIAL3 -> Material3FamilyHost
     UiFamily.MIUIX -> MiuixFamilyHost
+    UiFamily.COUI -> CouiFamilyHost
 }

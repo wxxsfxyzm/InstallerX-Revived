@@ -2,8 +2,12 @@
 // Copyright (C) 2025-2026 InstallerX Revived contributors
 package com.rosan.installer.ui.feature.installer
 
+import com.rosan.installer.domain.settings.model.preferences.theme.CouiOptions
+
 data class InstallerViewSettings(
     val useBlur: Boolean = true,
+    val couiBlurRadius: Int = CouiOptions.DEFAULT_BLUR_RADIUS,
+    val couiGlassOpacity: Int = CouiOptions.DEFAULT_GLASS_OPACITY,
     val preferSystemIconForUpdates: Boolean = false,
     val closeSessionCountDown: Int = 3,
     val hideIdenticalComparisons: Boolean = true,

@@ -1,6 +1,7 @@
 package com.rosan.installer.domain.settings.model.preferences
 
 import android.os.Build
+import com.rosan.installer.domain.settings.model.preferences.theme.CouiOptions
 import com.rosan.installer.domain.settings.model.preferences.theme.MiuixOptions
 import com.rosan.installer.domain.settings.model.preferences.theme.PaletteStyle
 import com.rosan.installer.domain.settings.model.preferences.theme.ThemeColorSpec
@@ -19,6 +20,7 @@ data class ThemeState(
     val colorSpec: ThemeColorSpec = ThemeColorSpec.SPEC_2025,
     val useDynamicColor: Boolean = true,
     val miuixOptions: MiuixOptions = MiuixOptions(),
+    val couiOptions: CouiOptions = CouiOptions(),
     val useAppleFloatingBar: Boolean = false,
     val seedColor: Int = 0xFF6750A4.toInt(),
     val useBlur: Boolean = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU,

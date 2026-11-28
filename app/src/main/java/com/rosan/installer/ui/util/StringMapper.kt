@@ -180,10 +180,12 @@ fun String.toAndroidVersionName(): String {
 fun UiFamily.titleRes(): Int = when (this) {
     UiFamily.MATERIAL3 -> R.string.theme_settings_google_ui
     UiFamily.MIUIX -> R.string.theme_settings_miuix_ui
+    UiFamily.COUI -> R.string.theme_settings_coui_ui
 }
 
 @StringRes
 fun UiFamily.descriptionRes(): Int = when (this) {
     UiFamily.MATERIAL3 -> R.string.theme_settings_google_ui_desc
     UiFamily.MIUIX -> R.string.theme_settings_miuix_ui_desc
+    UiFamily.COUI -> R.string.theme_settings_coui_ui_desc
 }

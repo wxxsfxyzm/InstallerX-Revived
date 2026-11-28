@@ -21,6 +21,7 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalView
 import androidx.core.view.WindowCompat
 import com.rosan.installer.domain.settings.model.preferences.ThemeState
+import com.rosan.installer.domain.settings.model.preferences.theme.CouiOptions
 import com.rosan.installer.domain.settings.model.preferences.theme.MiuixOptions
 import com.rosan.installer.domain.settings.model.preferences.theme.PaletteStyle
 import com.rosan.installer.domain.settings.model.preferences.theme.ThemeColorSpec
@@ -40,6 +41,7 @@ private val LocalSeedColor = staticCompositionLocalOf { Color.Unspecified }
 private val LocalThemeMode = staticCompositionLocalOf { ThemeMode.SYSTEM }
 private val LocalUseMiuixMonet = staticCompositionLocalOf { false }
 private val LocalUseDynamicColor = staticCompositionLocalOf { false }
+private val LocalCouiOptions = staticCompositionLocalOf { CouiOptions() }
 
 val LocalInstallerColorScheme = staticCompositionLocalOf<ColorScheme> { error("No ColorScheme provided") }
 private val LocalColorThemeConfig = staticCompositionLocalOf<ColorThemeConfig> { error("No ColorThemeConfig provided") }
@@ -90,12 +92,18 @@ object InstallerTheme {
     val useDynamicColor: Boolean
         @Composable @ReadOnlyComposable
         get() = LocalUseDynamicColor.current
+
+    /** Options for the COUI UI family. */
+    val couiOptions: CouiOptions
+        @Composable @ReadOnlyComposable
+        get() = LocalCouiOptions.current
 }
 
 @Composable
 fun InstallerTheme(
     uiFamily: UiFamily,
     miuixOptions: MiuixOptions,
+    couiOptions: CouiOptions,
     themeMode: ThemeMode,
     paletteStyle: PaletteStyle,
     colorSpec: ThemeColorSpec,
@@ -113,6 +121,7 @@ fun InstallerTheme(
     ProvideInstallerTheme(
         uiFamily = uiFamily,
         miuixOptions = miuixOptions,
+        couiOptions = couiOptions,
         themeMode = themeMode,
         paletteStyle = paletteStyle,
         colorSpec = colorSpec,
@@ -138,6 +147,7 @@ internal fun InstallerSettingsTheme(
     ProvideInstallerTheme(
         uiFamily = settings.uiFamily,
         miuixOptions = settings.miuixOptions,
+        couiOptions = settings.couiOptions,
         themeMode = settings.themeMode,
         paletteStyle = settings.paletteStyle,
         colorSpec = settings.colorSpec,
@@ -155,6 +165,7 @@ internal fun InstallerSettingsTheme(
 private fun ProvideInstallerTheme(
     uiFamily: UiFamily,
     miuixOptions: MiuixOptions,
+    couiOptions: CouiOptions,
     themeMode: ThemeMode,
     paletteStyle: PaletteStyle,
     colorSpec: ThemeColorSpec,
@@ -193,6 +204,7 @@ private fun ProvideInstallerTheme(
         LocalUiFamily provides uiFamily,
         LocalUseMiuixMonet provides miuixOptions.useMonet,
         LocalUseDynamicColor provides useDynamicColor,
+        LocalCouiOptions provides couiOptions,
         LocalThemeColorSpec provides colorSpec,
     ) {
         // Disable navigation bar contrast enforced for Android 10 and above

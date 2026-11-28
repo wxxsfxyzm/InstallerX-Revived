@@ -6,6 +6,7 @@ package com.rosan.installer.domain.settings.model.preferences.theme
 enum class UiFamily {
     MATERIAL3,
     MIUIX,
+    COUI,
     ;
 
     companion object {

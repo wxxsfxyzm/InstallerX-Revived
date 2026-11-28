@@ -57,6 +57,7 @@ class ThemeStateProviderImpl(appSettingsRepo: AppSettingsRepository, appScope: C
             colorSpec = prefs.colorSpec,
             useDynamicColor = prefs.useDynamicColor,
             miuixOptions = prefs.miuixOptions,
+            couiOptions = prefs.couiOptions,
             useAppleFloatingBar = prefs.useAppleFloatingBar,
             seedColor = effectiveSeedColor,
             useBlur = prefs.useBlur,

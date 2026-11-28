@@ -637,6 +637,7 @@ class InstallerSelectionTest {
             colorSpec = com.rosan.installer.domain.settings.model.preferences.theme.ThemeColorSpec.entries.first(),
             useDynamicColor = false,
             miuixOptions = com.rosan.installer.domain.settings.model.preferences.theme.MiuixOptions(),
+            couiOptions = com.rosan.installer.domain.settings.model.preferences.theme.CouiOptions(),
             useAppleFloatingBar = false,
             seedColorInt = 0,
             wallpaperSeedColorInt = 0,

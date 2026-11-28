@@ -30,6 +30,8 @@ enum class StringSetting {
 enum class IntSetting {
     ThemeSeedColor,
     ThemeWallpaperSeedColor,
+    UiCouiBlurRadius,
+    UiCouiGlassOpacity,
     ShowMiIslandBlockingInterval,
     NotificationSuccessAutoClearSeconds,
     CloseSessionCountdown,
@@ -45,6 +47,8 @@ enum class BooleanSetting {
     ThemeUseDynamicColor,
     UiUseMiuixOs4,
     UiUseMiuixMonet,
+    UiUseCouiMonet,
+    UiUseCouiContourGlow,
     UiUseAppleFloatingBar,
     UiDynColorFollowPkgIcon,
     LiveActivityDynColorFollowPkgIcon,

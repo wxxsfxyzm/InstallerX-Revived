@@ -252,6 +252,7 @@ dependencies {
 
     implementation(projects.appProcess)
     implementation(projects.uiColor)
+    implementation(projects.uiCoui)
     implementation(projects.uiMd3)
     implementation(projects.uiMiuix)
 
@@ -272,6 +273,10 @@ dependencies {
     implementation(libs.miuix.preference)
     implementation(libs.miuix.icons)
     implementation(libs.miuix.navigation)
+
+    // coui
+    implementation(libs.coui.material3)
+    implementation(libs.coui.icons)
 
     // okhttp
     implementation(platform(libs.okhttp.bom))

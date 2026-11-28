@@ -21,6 +21,8 @@ on:
       - 'ui-md3/build.gradle.kts'
       - 'ui-miuix/src/**'
       - 'ui-miuix/build.gradle.kts'
+      - 'ui-coui/src/**'
+      - 'ui-coui/build.gradle.kts'
       - 'baselineprofile/src/**'
       - 'baselineprofile/build.gradle.kts'
       - 'build-plugins/src/**'

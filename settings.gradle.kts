@@ -83,6 +83,7 @@ include(
     ":hidden-api",
     ":ui-color",
     ":ui-core",
+    ":ui-coui",
     ":ui-effects",
     ":ui-md3",
     ":ui-miuix",

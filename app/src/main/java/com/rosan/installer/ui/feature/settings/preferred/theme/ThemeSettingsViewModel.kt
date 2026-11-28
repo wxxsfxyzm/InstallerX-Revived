@@ -7,6 +7,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.rosan.installer.domain.settings.model.preferences.theme.CouiOptions
 import com.rosan.installer.domain.settings.provider.SystemEnvProvider
 import com.rosan.installer.domain.settings.repository.AppSettingsRepository
 import com.rosan.installer.domain.settings.repository.BooleanSetting
@@ -77,6 +78,7 @@ class ThemeSettingsViewModel(
             colorSpec = prefs.colorSpec,
             useDynamicColor = prefs.useDynamicColor,
             miuixOptions = prefs.miuixOptions,
+            couiOptions = prefs.couiOptions,
             useAppleFloatingBar = prefs.useAppleFloatingBar,
             seedColor = effectiveSeedColor,
             availableColors = availableColors,
@@ -127,6 +129,22 @@ class ThemeSettingsViewModel(
 
             is ThemeSettingsAction.SetUseMiuixMonet -> viewModelScope.launch {
                 updateSetting(BooleanSetting.UiUseMiuixMonet, action.use)
+            }
+
+            is ThemeSettingsAction.SetUseCouiMonet -> viewModelScope.launch {
+                updateSetting(BooleanSetting.UiUseCouiMonet, action.use)
+            }
+
+            is ThemeSettingsAction.SetUseCouiContourGlow -> viewModelScope.launch {
+                updateSetting(BooleanSetting.UiUseCouiContourGlow, action.use)
+            }
+
+            is ThemeSettingsAction.SetCouiBlurRadius -> viewModelScope.launch {
+                updateSetting(IntSetting.UiCouiBlurRadius, action.radius.coerceIn(CouiOptions.BLUR_RADIUS_RANGE))
+            }
+
+            is ThemeSettingsAction.SetCouiGlassOpacity -> viewModelScope.launch {
+                updateSetting(IntSetting.UiCouiGlassOpacity, action.opacity.coerceIn(CouiOptions.GLASS_OPACITY_RANGE))
             }
 
             is ThemeSettingsAction.SetUseAppleFloatingBar -> viewModelScope.launch {

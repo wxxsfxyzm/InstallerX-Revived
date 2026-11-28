@@ -9,10 +9,11 @@ InstallerX keeps application screens, navigation, theme switching, and ViewModel
 | `ui-effects` | Floating navigation bar, glass and blur effects, and their gesture animations |
 | `ui-md3` | Material 3 Expressive widgets and the `Material3InstallerTheme` entry point |
 | `ui-miuix` | Miuix widgets, OS4 glass navigation, and the Miuix theme controller built from `ui-color` input |
+| `ui-coui` | The `CouiInstallerTheme` bridge from a Material theme to [COUI-Kit](https://github.com/itoseo/coui-kit) (ColorOS style) |
 
-Each library has its own package root: `com.rosan.installer.ui.color`, `ui.core`, `ui.effects`, `ui.md3`, and `ui.miuix`. Material 3 widgets use subpackages such as `ui.md3.widgets.card` and `ui.md3.widgets.setting`.
+Each library has its own package root: `com.rosan.installer.ui.color`, `ui.core`, `ui.effects`, `ui.md3`, `ui.miuix`, and `ui.coui`. Material 3 widgets use subpackages such as `ui.md3.widgets.card` and `ui.md3.widgets.setting`.
 
-Every UI family uses the Material `ColorScheme` from `ui-color` as its shared color contract, because Android dynamic color follows the Material color system. A family maps that scheme, or the `ColorThemeConfig` input, to its own theme. Both UI libraries depend on `ui-core` and `ui-effects`, and `ui-miuix` also depends on `ui-color`. The effects library uses Miuix's blur and rendering artifacts. The Miuix UI library also brings in the upstream window size class API.
+Every UI family uses the Material `ColorScheme` from `ui-color` as its shared color contract, because Android dynamic color follows the Material color system. A family maps that scheme, or the `ColorThemeConfig` input, to its own theme. `ui-md3` and `ui-miuix` depend on `ui-core` and `ui-effects`, and `ui-miuix` also depends on `ui-color`. `ui-coui` only depends on `ui-color` and COUI-Kit, which resolves from JitPack; place it inside a Material theme so COUI can follow the Material colors when Monet is on. The effects library uses Miuix's blur and rendering artifacts. The Miuix UI library also brings in the upstream window size class API.
 
 ## Use in another Android project
 
@@ -23,7 +24,8 @@ Publish the release AARs, sources, and dependency metadata to Maven Local.
           :ui-core:publishReleasePublicationToMavenLocal \
           :ui-effects:publishReleasePublicationToMavenLocal \
           :ui-md3:publishReleasePublicationToMavenLocal \
-          :ui-miuix:publishReleasePublicationToMavenLocal
+          :ui-miuix:publishReleasePublicationToMavenLocal \
+          :ui-coui:publishReleasePublicationToMavenLocal
 ```
 
 Add `mavenLocal()` to the consuming project's `dependencyResolutionManagement.repositories`. The consumer also needs the repositories used to resolve Compose and the selected rendering dependencies. See the [repository configuration](../settings.gradle.kts) for authentication when using artifacts from GitHub Packages.

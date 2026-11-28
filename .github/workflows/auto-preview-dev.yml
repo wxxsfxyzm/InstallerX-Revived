@@ -17,6 +17,7 @@ on:
       - 'ui-effects/**'
       - 'ui-md3/**'
       - 'ui-miuix/**'
+      - 'ui-coui/**'
       - '.editorconfig'
       - 'build.gradle.kts'
       - 'settings.gradle.kts'

@@ -36,7 +36,7 @@ InstallerX Revived is a community-maintained Android installer with:
 * support for APK, APKS, APKM, XAPK, APKs inside ZIP files, and batch APK installation,
 * profile-driven install options and install flags,
 * privileged workflows involving Root, Shizuku, Dhizuku, `app_process`, system package manager mode, and hidden APIs,
-* switchable UI families based on Material 3 Expressive and Miuix.
+* switchable UI families based on Material 3 Expressive, Miuix, and COUI (ColorOS style).
 
 Several product behaviors are intentionally flow-specific. Do **not** assume a feature supported in dialog installation is also valid for notification or automatic installation unless the existing code and docs already establish that.
 
@@ -58,7 +58,7 @@ Several product behaviors are intentionally flow-specific. Do **not** assume a f
 * `app/` — main Android application.
 * `app-process/` — privileged helper process bridge used by Root/Shizuku-style workflows.
 * `hidden-api/` — hidden API declarations/helpers consumed by the app.
-* `ui-color/`, `ui-core/`, `ui-effects/`, `ui-md3/`, and `ui-miuix/` — reusable Compose libraries. App screens, navigation, and theme policy live in `app/`. See `docs/UI-components.md` for publication and consumption.
+* `ui-color/`, `ui-core/`, `ui-effects/`, `ui-md3/`, `ui-miuix/`, and `ui-coui/` — reusable Compose libraries. App screens, navigation, and theme policy live in `app/`. See `docs/UI-components.md` for publication and consumption.
 * `build-plugins/` — shared Gradle convention plugins.
 * `baselineprofile/` — Android baseline profile generation.
 * `docs/` — localized project README files and user-facing repository documentation.
@@ -254,7 +254,7 @@ When a setting is persisted or exposed through app state, verify whether the cha
 3. data-layer storage or mapping updates,
 4. DI wiring updates,
 5. UI state/action/view-model changes where that feature is presented,
-6. both Material 3 and Miuix screen updates when both UI families expose the same setting,
+6. screen updates in every UI family (Material 3, Miuix, and COUI) that exposes the same setting,
 7. English and Simplified Chinese string updates.
 
 Do not implement only the visible switch while leaving persistence, mapping, or downstream behavior inconsistent.
@@ -263,24 +263,25 @@ Do not implement only the visible switch while leaving persistence, mapping, or 
 
 ## UI conventions
 
-### Material 3 Expressive and Miuix are separate UI families
+### Material 3 Expressive, Miuix, and COUI are separate UI families
 
 Each UI family keeps its pages, host, and main-page wrapper under its own package:
 
 * `ui/family/md3/` for Material 3 Expressive
 * `ui/family/miuix/` for Miuix
+* `ui/family/coui/` for COUI
 
 Respect that split.
 
 Do not:
 
-* leak Miuix-only components into Material 3 screens without intent,
-* rebuild Material 3 screens with Miuix assumptions,
+* leak one family's components (for example Miuix or COUI) into another family's screens without intent,
+* rebuild one family's screens with another family's assumptions,
 * change shared logic while checking only one UI family.
 
 When a feature exists in both design systems, preserve semantic consistency while allowing implementation details to remain native to each UI family.
 
-The selected family is the persisted `UiFamily` setting. Each family implements `ui/family/UiFamilyHost` to supply its theme, installer page, and a screen for every navigation `Route`. Keep view models, state, and actions shared in `ui/feature/` instead of branching on the family in shared code, and keep navigation shared by both families in `ui/navigation/`. A new family adds a `UiFamily` entry, a `ui/family/<name>/` package with its host and pages, and its own UI library module.
+The selected family is the persisted `UiFamily` setting. Each family implements `ui/family/UiFamilyHost` to supply its theme, installer page, and a screen for every navigation `Route`. Keep view models, state, and actions shared in `ui/feature/` instead of branching on the family in shared code, and keep navigation shared by all families in `ui/navigation/`. A new family adds a `UiFamily` entry, a `ui/family/<name>/` package with its host and pages, and its own UI library module.
 
 ### Reusable UI components
 
@@ -451,7 +452,7 @@ If verification was not run or did not pass, do not write the commit or handoff 
 
 ## Common mistakes to avoid
 
-* Editing one UI family and forgetting the parallel Material 3 or Miuix surface.
+* Editing one UI family and forgetting the parallel surfaces in the other families.
 * Adding a setting toggle without updating persistence or state propagation.
 * Adding repositories to module Gradle files despite centralized repository management.
 * Hardcoding dependency versions outside the version catalog.
