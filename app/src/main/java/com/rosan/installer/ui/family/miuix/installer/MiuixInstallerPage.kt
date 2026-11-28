@@ -309,7 +309,7 @@ fun MiuixInstallerPage(
                                 icon = AppMiuixIcons.Close,
                                 iconTint = MiuixTheme.colorScheme.onSurface,
                                 onClick = {
-                                    if (uiState.isConfirmationSubmitting) return@MiuixBackButton
+                                    if (uiState.isConfirmationSubmitting) return@AppMiuixBackButton
                                     if (stage.isSelfSession) {
                                         viewModel.dispatch(InstallerViewAction.ApproveSession(stage.sessionId, false))
                                     } else {
