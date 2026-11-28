@@ -8,7 +8,7 @@
 # https://mvnrepository.com/
 
 [versions]
-agp = "9.5.2"
+agp = "9.5.3"
 biometric = "1.4.0-rc01"
 focusApi = "1.4"
 kotlin = "2.4.21"
@@ -27,10 +27,10 @@ aboutLibraries = "15.3.0"
 appiconloader = "1.5.0"
 androidx-annotation = "1.11.0"
 timber = "5.0.1"
-miuix = "0.9.5-beta02"
+miuix = "0.9.5-rc02"
 okhttp = "5.5.1"
 monetcompat = "0.4.1"
-materialKolor = "6.0.0"
+materialKolor = "6.1.0"
 lifecycle = "2.11.1"
 junit = "1.3.0"
 espressoCore = "3.7.0"
@@ -47,6 +47,9 @@ composeKtlintRules = "0.6.8"
 [plugins]
 installerx-application = { id = "installerx.android.application" }
 installerx-library = { id = "installerx.android.library" }
+installerx-compose = { id = "installerx.android.compose" }
+installerx-compose-library = { id = "installerx.android.compose-library" }
+installerx-publication = { id = "installerx.publication" }
 installerx-test = { id = "installerx.android.test" }
 installerx-spotless = { id = "installerx.spotless" }
 
@@ -63,10 +66,12 @@ baselineprofile = { id = "androidx.baselineprofile", version.ref = "baselineprof
 [libraries]
 android-gradle-plugin = { module = "com.android.tools.build:gradle", version.ref = "agp" }
 kotlin-gradle-plugin = { module = "org.jetbrains.kotlin:kotlin-gradle-plugin", version.ref = "kotlin" }
+compose-compiler-gradle-plugin = { module = "org.jetbrains.kotlin:compose-compiler-gradle-plugin", version.ref = "kotlin" }
 spotless-plugin-gradle = { module = "com.diffplug.spotless:spotless-plugin-gradle", version.ref = "spotless" }
 ktlint-cli = { module = "com.pinterest.ktlint:ktlint-cli", version.ref = "ktlint" }
 compose-ktlint-rules = { module = "io.nlopez.compose.rules:ktlint", version.ref = "composeKtlintRules" }
 kotlin-test-junit = { module = "org.jetbrains.kotlin:kotlin-test-junit", version.ref = "kotlin" }
+kotlinx-coroutines-core = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-core", version.ref = "kotlinxCoroutines" }
 kotlinx-coroutines-test = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-test", version.ref = "kotlinxCoroutines" }
 androidx-biometric = { module = "androidx.biometric:biometric", version.ref = "biometric" }
 androidx-annotation = { group = "androidx.annotation", name = "annotation", version.ref = "androidx-annotation" }
@@ -74,11 +79,13 @@ androidx-core = { group = "androidx.core", name = "core-ktx", version = "1.19.1"
 androidx-compose-bom = { group = "androidx.compose", name = "compose-bom", version.ref = "composeBom" }
 androidx-activity-compose = { group = "androidx.activity", name = "activity-compose", version = "1.13.0" }
 androidx-lifecycle = { group = "androidx.lifecycle", name = "lifecycle-runtime-ktx", version.ref = "lifecycle" }
+androidx-lifecycle-runtime-compose = { module = "androidx.lifecycle:lifecycle-runtime-compose", version.ref = "lifecycle" }
 androidx-datastore-preferences = { group = "androidx.datastore", name = "datastore-preferences", version.ref = "datastore" }
 androidx-splashscreen = { group = "androidx.core", name = "core-splashscreen", version.ref = "splashScreen" }
 
 focus-api = { module = "com.xzakota.hyper.notification:focus-api", version.ref = "focusApi" }
 compose-ui = { group = "androidx.compose.ui", name = "ui", version.ref = "compose" }
+compose-foundation = { module = "androidx.compose.foundation:foundation", version.ref = "compose" }
 compose-ui-graphics = { module = "androidx.compose.ui:ui-graphics", version.ref = "compose" }
 compose-ui-tooling = { module = "androidx.compose.ui:ui-tooling", version.ref = "compose" }
 compose-ui-tooling-preview = { group = "androidx.compose.ui", name = "ui-tooling-preview", version.ref = "compose" }
@@ -120,7 +127,7 @@ appiconloader = { module = "me.zhanghai.android.appiconloader:appiconloader", ve
 
 # Dhizuku-API
 # https://github.com/iamr0s/Dhizuku-API
-iamr0s-dhizuku-api = { group = "io.github.iamr0s", name = "Dhizuku-API", version = "2.7.0" }
+iamr0s-dhizuku-api = { group = "io.github.iamr0s", name = "Dhizuku-API", version = "2.8.0" }
 
 # Core module (required for accessing library data)
 aboutlibraries-core = { module = "com.mikepenz:aboutlibraries-core", version.ref = "aboutLibraries" }
