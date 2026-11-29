@@ -460,8 +460,10 @@ class ProcessInstallationUseCase(
             addAll(fallbackAuthorizers)
         }.filter { authorizer ->
             authorizer != Authorizer.Global &&
-                (authorizer != Authorizer.Customize ||
-                    (config.authorizer == Authorizer.Customize && config.customizeAuthorizer.isNotBlank()))
+                (
+                    authorizer != Authorizer.Customize ||
+                        (config.authorizer == Authorizer.Customize && config.customizeAuthorizer.isNotBlank())
+                    )
         }.distinct()
     }
 
