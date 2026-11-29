@@ -302,6 +302,8 @@
     <string name="config_try_multiple_authorizers_on_install">Smart authorization</string>
     <string name="config_try_multiple_authorizers_on_install_desc">When the authorizer selected by the profile is unavailable, try enabled authorizers in order</string>
     <string name="lab_respect_platform_install_policy">Respect Platform Install Policy</string>
+    <string name="lab_magicos_auto_approve_fix">Fix auto-approve install sessions on MagicOS 11</string>
+    <string name="lab_magicos_auto_approve_fix_desc">Auto-approve install sessions when the system does not report the caller. Only needed on ROMs such as MagicOS 11</string>
     <string name="lab_respect_platform_install_policy_desc">Apply Android PackageInstaller source permission and user restriction checks before installing. Not available for Dhizuku or no-privilege installs</string>
     <string name="config_smart_authorizer_fallback_list">Fallback authorizer list</string>
     <string name="config_smart_authorizer_fallback_list_desc">Select and sort fallback authorizers.\nSelected authorization order: %1$s</string>

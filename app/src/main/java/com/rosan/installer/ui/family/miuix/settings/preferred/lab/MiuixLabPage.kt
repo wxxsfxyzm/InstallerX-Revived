@@ -324,8 +324,8 @@ fun MiuixLabPage(useBlur: Boolean, viewModel: LabSettingsViewModel = koinViewMod
                         }
                     }
                 }
+                item { SmallTitle(stringResource(R.string.lab_unstable_features)) }
                 if (AppConfig.isRespectPlatformInstallPolicyAvailable) {
-                    item { SmallTitle(stringResource(R.string.lab_unstable_features)) }
                     item {
                         Card(
                             modifier = Modifier
@@ -343,6 +343,24 @@ fun MiuixLabPage(useBlur: Boolean, viewModel: LabSettingsViewModel = koinViewMod
                                 },
                             )
                         }
+                    }
+                }
+                item {
+                    Card(
+                        modifier = Modifier
+                            .padding(horizontal = 12.dp)
+                            .padding(bottom = 12.dp),
+                    ) {
+                        MiuixSwitchWidget(
+                            title = stringResource(R.string.lab_magicos_auto_approve_fix),
+                            description = stringResource(R.string.lab_magicos_auto_approve_fix_desc),
+                            checked = uiState.labMagicOsAutoApproveFix,
+                            onCheckedChange = {
+                                viewModel.dispatch(
+                                    LabSettingsAction.LabChangeMagicOsAutoApproveFix(it),
+                                )
+                            },
+                        )
                     }
                 }
                 item { Spacer(Modifier.navigationBarsPadding()) }
