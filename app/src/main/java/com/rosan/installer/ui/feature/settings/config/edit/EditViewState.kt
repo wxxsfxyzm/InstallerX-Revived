@@ -106,7 +106,7 @@ data class EditViewState(
             name = this.name,
             description = this.description,
             authorizer = this.authorizer,
-            customizeAuthorizer = if (this.authorizerCustomize) this.customizeAuthorizer else "",
+            customizeAuthorizer = if (this.authorizerCustomize || this.authorizer == Authorizer.Root) this.customizeAuthorizer else "",
             installMode = this.installMode,
             autoApproveSession = this.autoApproveSession,
             toastMode = this.toastMode,

@@ -30,7 +30,11 @@ class GetResolvedConfigUseCase(
             val globalAuthorizer = getGlobalAuthorizer()
             model = model.copy(
                 authorizer = globalAuthorizer,
-                customizeAuthorizer = getGlobalCustomizeAuthorizer(),
+                customizeAuthorizer = when (globalAuthorizer) {
+                    Authorizer.Customize -> getGlobalCustomizeAuthorizer()
+                    Authorizer.Root -> ""
+                    else -> model.customizeAuthorizer
+                },
             )
         }
 

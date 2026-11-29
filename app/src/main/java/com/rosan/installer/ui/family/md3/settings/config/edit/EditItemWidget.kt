@@ -42,6 +42,7 @@ import androidx.compose.ui.window.PopupProperties
 import com.rosan.installer.R
 import com.rosan.installer.domain.device.provider.DeviceCapabilityProvider
 import com.rosan.installer.domain.settings.model.config.Authorizer
+import com.rosan.installer.domain.settings.model.config.DEFAULT_ROOT_COMMAND
 import com.rosan.installer.domain.settings.model.config.DexoptMode
 import com.rosan.installer.domain.settings.model.config.InstallMode
 import com.rosan.installer.domain.settings.model.config.InstallReason
@@ -111,10 +112,10 @@ fun SegmentedColumnScope.dataAuthorizerWidget(state: EditViewState, dispatch: (E
     // Read states outside the Composable scope is fine
     val stateAuthorizer = state.data.authorizer
     val globalAuthorizer = state.globalAuthorizer
-    val isCustomExpanded = state.data.authorizerCustomize
+    val isCommandExpanded = state.data.authorizerCustomize || stateAuthorizer == Authorizer.Root
 
     expandableItem(
-        expanded = isCustomExpanded,
+        expanded = isCommandExpanded,
         topContent = {
             val capabilityProvider = koinInject<DeviceCapabilityProvider>()
 
@@ -189,7 +190,9 @@ fun SegmentedColumnScope.dataAuthorizerWidget(state: EditViewState, dispatch: (E
             }
         },
         bottomContent = { bottomShape ->
+            val isRoot = stateAuthorizer == Authorizer.Root
             val customizeAuthorizer = state.data.customizeAuthorizer
+            val command = if (isRoot) customizeAuthorizer.ifBlank { DEFAULT_ROOT_COMMAND } else customizeAuthorizer
             BaseItemContainer {
                 TextField(
                     modifier = Modifier
@@ -201,12 +204,16 @@ fun SegmentedColumnScope.dataAuthorizerWidget(state: EditViewState, dispatch: (E
                         Icon(imageVector = Icons.TwoTone.Terminal, contentDescription = null)
                     },
                     label = {
-                        Text(text = stringResource(R.string.config_authorizer_customize))
+                        Text(
+                            text = stringResource(
+                                if (isRoot) R.string.config_authorizer_root_command else R.string.config_authorizer_customize,
+                            ),
+                        )
                     },
-                    value = customizeAuthorizer,
+                    value = command,
                     onValueChange = { dispatch(EditViewAction.ChangeDataCustomizeAuthorizer(it)) },
                     maxLines = 8,
-                    isError = state.data.errorCustomizeAuthorizer,
+                    isError = if (isRoot) false else state.data.errorCustomizeAuthorizer,
                 )
             }
         },

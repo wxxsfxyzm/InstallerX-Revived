@@ -5,6 +5,8 @@ package com.rosan.installer.domain.settings.model.config
 import androidx.annotation.StringRes
 import com.rosan.installer.R
 
+const val DEFAULT_ROOT_COMMAND = "su"
+
 /**
  * Define Authorizers used by InstallerX
  */

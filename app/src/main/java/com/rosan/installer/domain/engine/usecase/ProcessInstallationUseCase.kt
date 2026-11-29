@@ -393,7 +393,10 @@ class ProcessInstallationUseCase(
 
         var lastAuthorizerFailure: PrivilegedException? = null
         for (authorizer in candidates) {
-            val attemptConfig = config.copy(authorizer = authorizer).withAuthorizerAdjustedInstallFlags()
+            val attemptConfig = config.copy(
+                authorizer = authorizer,
+                customizeAuthorizer = if (authorizer == config.authorizer) config.customizeAuthorizer else "",
+            ).withAuthorizerAdjustedInstallFlags()
             Timber.d("Trying install with authorizer: ${attemptConfig.authorizer}")
 
             try {
@@ -457,7 +460,8 @@ class ProcessInstallationUseCase(
             addAll(fallbackAuthorizers)
         }.filter { authorizer ->
             authorizer != Authorizer.Global &&
-                (authorizer != Authorizer.Customize || config.customizeAuthorizer.isNotBlank())
+                (authorizer != Authorizer.Customize ||
+                    (config.authorizer == Authorizer.Customize && config.customizeAuthorizer.isNotBlank()))
         }.distinct()
     }
 

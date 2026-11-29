@@ -18,10 +18,14 @@ class ShellExecutionProviderImpl(private val capabilityProvider: DeviceCapabilit
     override suspend fun executeCommandArray(config: ConfigModel, command: Array<String>): String {
         return withContext(Dispatchers.IO) {
             if (config.authorizer == Authorizer.Root || config.authorizer == Authorizer.Customize) {
-                val shellParts = if (config.authorizer == Authorizer.Customize) {
-                    requireCustomizeAuthorizer(config.customizeAuthorizer).trim().split("\\s+".toRegex())
-                } else {
-                    listOf(SHELL_ROOT, SU_ARGS)
+                val shellParts = when {
+                    config.authorizer == Authorizer.Customize ->
+                        requireCustomizeAuthorizer(config.customizeAuthorizer).trim().split("\\s+".toRegex())
+
+                    config.authorizer == Authorizer.Root && config.customizeAuthorizer.isNotBlank() ->
+                        config.customizeAuthorizer.trim().split("\\s+".toRegex()) + SU_ARGS
+
+                    else -> listOf(SHELL_ROOT, SU_ARGS)
                 }
 
                 return@withContext try {

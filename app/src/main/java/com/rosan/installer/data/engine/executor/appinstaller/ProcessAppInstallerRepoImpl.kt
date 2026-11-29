@@ -16,6 +16,7 @@ import com.rosan.installer.domain.settings.model.config.Authorizer
 import com.rosan.installer.domain.settings.model.config.ConfigModel
 import com.rosan.installer.domain.settings.repository.AppSettingsRepository
 import com.rosan.installer.framework.privileged.core.execution.authorization.requireCustomizeAuthorizer
+import com.rosan.installer.framework.privileged.core.execution.authorization.resolveRootTerminal
 import com.rosan.installer.framework.privileged.core.infrastructure.process.AppProcessTerminal
 import com.rosan.installer.framework.privileged.core.infrastructure.process.SHELL_SH
 import com.rosan.installer.framework.privileged.core.infrastructure.process.ShellCommand
@@ -84,11 +85,10 @@ class ProcessAppInstallerRepoImpl(
 
     private suspend fun <T> runWithProcess(
         config: ConfigModel,
-        rootTerminal: AppProcessTerminal = AppProcessTerminal.Root,
         block: suspend () -> T,
     ): T {
         val terminal = when (config.authorizer) {
-            Authorizer.Root -> rootTerminal
+            Authorizer.Root -> resolveRootTerminal(config.customizeAuthorizer)
 
             Authorizer.Customize -> AppProcessTerminal.Customize(
                 ShellCommand.parse(requireCustomizeAuthorizer(config.customizeAuthorizer)),

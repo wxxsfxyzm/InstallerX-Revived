@@ -6,6 +6,7 @@ import com.rosan.dhizuku.api.Dhizuku
 import com.rosan.installer.domain.settings.model.config.Authorizer
 import com.rosan.installer.framework.privileged.core.execution.authorization.requireCustomizeAuthorizer
 import com.rosan.installer.framework.privileged.core.execution.authorization.requireDhizukuPermissionGranted
+import com.rosan.installer.framework.privileged.core.execution.authorization.resolveRootTerminal
 import com.rosan.installer.framework.privileged.core.execution.runtime.DefaultPrivilegedService
 import com.rosan.installer.framework.privileged.core.execution.runtime.DhizukuPrivilegedService
 import com.rosan.installer.framework.privileged.core.execution.runtime.PrivilegedOperations
@@ -46,7 +47,7 @@ fun useDirectPrivileged(
         }
 
         Authorizer.Root -> {
-            val terminal = special?.invoke() ?: AppProcessTerminal.Root
+            val terminal = special?.invoke() ?: resolveRootTerminal(customizeAuthorizer)
             val handle = koin.get<ProcessHookRecycler> { parametersOf(terminal) }.make()
             handle.use {
                 action(

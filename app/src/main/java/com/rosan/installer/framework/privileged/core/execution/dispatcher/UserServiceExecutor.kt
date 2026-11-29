@@ -8,6 +8,7 @@ import com.rosan.installer.domain.privileged.exception.PrivilegedException
 import com.rosan.installer.domain.privileged.model.PrivilegedErrorType
 import com.rosan.installer.domain.settings.model.config.Authorizer
 import com.rosan.installer.framework.privileged.core.execution.authorization.requireCustomizeAuthorizer
+import com.rosan.installer.framework.privileged.core.execution.authorization.resolveRootTerminal
 import com.rosan.installer.framework.privileged.core.execution.runtime.DefaultPrivilegedService
 import com.rosan.installer.framework.privileged.core.infrastructure.lifecycle.Recyclable
 import com.rosan.installer.framework.privileged.core.infrastructure.lifecycle.RecyclerManager
@@ -116,7 +117,7 @@ private fun getRecyclableInstance(
         Authorizer.None -> null
 
         Authorizer.Root -> {
-            val targetTerminal = specialTerminal ?: AppProcessTerminal.Root
+            val targetTerminal = specialTerminal ?: resolveRootTerminal(customizeAuthorizer)
 
             Timber.tag(TAG).d("Using ProcessUserServiceRecycler with terminal: $targetTerminal")
             koin.get<RecyclerManager<AppProcessTerminal, ProcessUserServiceRecycler>>(

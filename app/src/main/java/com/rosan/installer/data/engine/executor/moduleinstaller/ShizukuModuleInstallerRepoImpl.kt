@@ -61,6 +61,7 @@ class ShizukuModuleInstallerRepoImpl(private val capabilityProvider: DeviceCapab
             useUserService(
                 isSystemApp = capabilityProvider.isSystemApp,
                 authorizer = config.authorizer,
+                customizeAuthorizer = config.customizeAuthorizer,
             ) { userService ->
                 userService.privileged.execArrWithCallback(command, listener)
             }

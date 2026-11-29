@@ -29,6 +29,7 @@ import androidx.compose.ui.unit.dp
 import com.rosan.installer.R
 import com.rosan.installer.domain.device.provider.DeviceCapabilityProvider
 import com.rosan.installer.domain.settings.model.config.Authorizer
+import com.rosan.installer.domain.settings.model.config.DEFAULT_ROOT_COMMAND
 import com.rosan.installer.domain.settings.model.config.DexoptMode
 import com.rosan.installer.domain.settings.model.config.InstallMode
 import com.rosan.installer.domain.settings.model.config.InstallReason
@@ -163,16 +164,20 @@ fun MiuixDataAuthorizerWidget(state: EditViewState, dispatch: (EditViewAction) -
 
 @Composable
 fun MiuixDataCustomizeAuthorizerWidget(state: EditViewState, dispatch: (EditViewAction) -> Unit) {
-    if (!state.data.authorizerCustomize) return
+    val isRoot = state.data.authorizer == Authorizer.Root
+    if (!state.data.authorizerCustomize && !isRoot) return
     val customizeAuthorizer = state.data.customizeAuthorizer
+    val command = if (isRoot) customizeAuthorizer.ifBlank { DEFAULT_ROOT_COMMAND } else customizeAuthorizer
     TextField(
         modifier = Modifier
             .fillMaxWidth()
             .padding(vertical = 8.dp, horizontal = 16.dp)
             .focusable(),
-        value = customizeAuthorizer,
+        value = command,
         onValueChange = { dispatch(EditViewAction.ChangeDataCustomizeAuthorizer(it)) },
-        label = stringResource(id = R.string.config_authorizer_customize),
+        label = stringResource(
+            if (isRoot) R.string.config_authorizer_root_command else R.string.config_authorizer_customize,
+        ),
         useLabelAsPlaceholder = true,
         singleLine = false,
         maxLines = 8,

@@ -24,7 +24,7 @@ class AppOpsProviderImpl(private val capabilityProvider: DeviceCapabilityProvide
                 isSystemApp = capabilityProvider.isSystemApp,
                 authorizer = authorizer,
                 customizeAuthorizer = customizeAuthorizer,
-                special = getSpecialAuth(authorizer),
+                special = getSpecialAuth(authorizer, customizeAuthorizer),
             ) { privileged ->
                 privileged.setDefaultInstaller(component, lock)
             }
@@ -78,7 +78,7 @@ class AppOpsProviderImpl(private val capabilityProvider: DeviceCapabilityProvide
             isSystemApp = capabilityProvider.isSystemApp,
             authorizer = authorizer,
             customizeAuthorizer = customizeAuthorizer,
-            special = getSpecialAuth(authorizer),
+            special = getSpecialAuth(authorizer, customizeAuthorizer),
         ) { privileged ->
             mode = privileged.prepareUnknownSourceAppOp(uid, packageName)
         }

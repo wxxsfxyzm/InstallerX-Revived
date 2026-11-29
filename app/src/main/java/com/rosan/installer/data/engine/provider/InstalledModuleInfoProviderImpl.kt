@@ -70,10 +70,14 @@ class InstalledModuleInfoProviderImpl(private val capabilityProvider: DeviceCapa
     }
 
     private fun executeLocal(config: ConfigModel, command: Array<String>): String? {
-        val shellParts = if (config.authorizer == Authorizer.Customize) {
-            requireCustomizeAuthorizer(config.customizeAuthorizer).trim().split("\\s+".toRegex())
-        } else {
-            listOf(SHELL_ROOT, SU_ARGS)
+        val shellParts = when {
+            config.authorizer == Authorizer.Customize ->
+                requireCustomizeAuthorizer(config.customizeAuthorizer).trim().split("\\s+".toRegex())
+
+            config.authorizer == Authorizer.Root && config.customizeAuthorizer.isNotBlank() ->
+                config.customizeAuthorizer.trim().split("\\s+".toRegex()) + SU_ARGS
+
+            else -> listOf(SHELL_ROOT, SU_ARGS)
         }
 
         val escapedCommand = command.joinToString(" ") { "'" + it.replace("'", "'\\''") + "'" }
@@ -97,6 +101,7 @@ class InstalledModuleInfoProviderImpl(private val capabilityProvider: DeviceCapa
         useUserService(
             isSystemApp = capabilityProvider.isSystemApp,
             authorizer = config.authorizer,
+            customizeAuthorizer = config.customizeAuthorizer,
         ) { userService ->
             result = userService.privileged.execArr(command)
         }

@@ -34,10 +34,14 @@ class LocalModuleInstallerRepoImpl : ModuleInstallerRepository {
         // 2. Determine Shell Binary Parts
         // If customizing, we still need to split user input (e.g. "su -c") to ensure ProcessBuilder works correctly.
         // If default, we directly concatenate the constants (SHELL_ROOT + SU_ARGS).
-        val shellParts = if (config.authorizer == Authorizer.Customize) {
-            requireCustomizeAuthorizer(config.customizeAuthorizer).trim().split("\\s+".toRegex())
-        } else {
-            listOf(SHELL_ROOT, SU_ARGS)
+        val shellParts = when {
+            config.authorizer == Authorizer.Customize ->
+                requireCustomizeAuthorizer(config.customizeAuthorizer).trim().split("\\s+".toRegex())
+
+            config.authorizer == Authorizer.Root && config.customizeAuthorizer.isNotBlank() ->
+                config.customizeAuthorizer.trim().split("\\s+".toRegex()) + SU_ARGS
+
+            else -> listOf(SHELL_ROOT, SU_ARGS)
         }
 
         // 3. Construct Command String using Helper (Safe for Shell)
