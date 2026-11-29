@@ -30,6 +30,7 @@ import androidx.compose.material3.SelectableDropdownMenuItem
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TextField
+import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -192,15 +193,18 @@ fun SegmentedColumnScope.dataAuthorizerWidget(state: EditViewState, dispatch: (E
         bottomContent = { bottomShape ->
             val isRoot = stateAuthorizer == Authorizer.Root
             val customizeAuthorizer = state.data.customizeAuthorizer
-            val fieldLabel: (@Composable () -> Unit)? = if (isRoot) {
-                null
+            val fieldLabel: (@Composable () -> Unit) = if (isRoot) {
+                { Text(text = DEFAULT_ROOT_COMMAND) }
             } else {
                 { Text(text = stringResource(R.string.config_authorizer_customize)) }
             }
-            val fieldPlaceholder: (@Composable () -> Unit)? = if (isRoot) {
-                { Text(text = DEFAULT_ROOT_COMMAND) }
+            val fieldColors = if (isRoot) {
+                TextFieldDefaults.colors(
+                    focusedLabelColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                    unfocusedLabelColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
             } else {
-                null
+                TextFieldDefaults.colors()
             }
             BaseItemContainer {
                 TextField(
@@ -212,10 +216,10 @@ fun SegmentedColumnScope.dataAuthorizerWidget(state: EditViewState, dispatch: (E
                     leadingIcon = {
                         Icon(imageVector = Icons.TwoTone.Terminal, contentDescription = null)
                     },
+                    colors = fieldColors,
                     label = fieldLabel,
                     value = customizeAuthorizer,
                     onValueChange = { dispatch(EditViewAction.ChangeDataCustomizeAuthorizer(it)) },
-                    placeholder = fieldPlaceholder,
                     maxLines = 8,
                     isError = if (isRoot) false else state.data.errorCustomizeAuthorizer,
                 )
