@@ -192,7 +192,12 @@ fun SegmentedColumnScope.dataAuthorizerWidget(state: EditViewState, dispatch: (E
         bottomContent = { bottomShape ->
             val isRoot = stateAuthorizer == Authorizer.Root
             val customizeAuthorizer = state.data.customizeAuthorizer
-            val rootPlaceholder: (@Composable () -> Unit)? = if (isRoot) {
+            val fieldLabel: (@Composable () -> Unit)? = if (isRoot) {
+                null
+            } else {
+                { Text(text = stringResource(R.string.config_authorizer_customize)) }
+            }
+            val fieldPlaceholder: (@Composable () -> Unit)? = if (isRoot) {
                 { Text(text = DEFAULT_ROOT_COMMAND) }
             } else {
                 null
@@ -207,16 +212,10 @@ fun SegmentedColumnScope.dataAuthorizerWidget(state: EditViewState, dispatch: (E
                     leadingIcon = {
                         Icon(imageVector = Icons.TwoTone.Terminal, contentDescription = null)
                     },
-                    label = {
-                        Text(
-                            text = stringResource(
-                                if (isRoot) R.string.config_authorizer_root_command else R.string.config_authorizer_customize,
-                            ),
-                        )
-                    },
+                    label = fieldLabel,
                     value = customizeAuthorizer,
                     onValueChange = { dispatch(EditViewAction.ChangeDataCustomizeAuthorizer(it)) },
-                    placeholder = rootPlaceholder,
+                    placeholder = fieldPlaceholder,
                     maxLines = 8,
                     isError = if (isRoot) false else state.data.errorCustomizeAuthorizer,
                 )
