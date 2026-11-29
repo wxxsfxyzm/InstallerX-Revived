@@ -192,7 +192,11 @@ fun SegmentedColumnScope.dataAuthorizerWidget(state: EditViewState, dispatch: (E
         bottomContent = { bottomShape ->
             val isRoot = stateAuthorizer == Authorizer.Root
             val customizeAuthorizer = state.data.customizeAuthorizer
-            val command = if (isRoot) customizeAuthorizer.ifBlank { DEFAULT_ROOT_COMMAND } else customizeAuthorizer
+            val rootPlaceholder: (@Composable () -> Unit)? = if (isRoot) {
+                { Text(text = DEFAULT_ROOT_COMMAND) }
+            } else {
+                null
+            }
             BaseItemContainer {
                 TextField(
                     modifier = Modifier
@@ -210,8 +214,9 @@ fun SegmentedColumnScope.dataAuthorizerWidget(state: EditViewState, dispatch: (E
                             ),
                         )
                     },
-                    value = command,
+                    value = customizeAuthorizer,
                     onValueChange = { dispatch(EditViewAction.ChangeDataCustomizeAuthorizer(it)) },
+                    placeholder = rootPlaceholder,
                     maxLines = 8,
                     isError = if (isRoot) false else state.data.errorCustomizeAuthorizer,
                 )

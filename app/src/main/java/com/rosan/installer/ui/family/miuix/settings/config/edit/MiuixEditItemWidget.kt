@@ -167,17 +167,21 @@ fun MiuixDataCustomizeAuthorizerWidget(state: EditViewState, dispatch: (EditView
     val isRoot = state.data.authorizer == Authorizer.Root
     if (!state.data.authorizerCustomize && !isRoot) return
     val customizeAuthorizer = state.data.customizeAuthorizer
-    val command = if (isRoot) customizeAuthorizer.ifBlank { DEFAULT_ROOT_COMMAND } else customizeAuthorizer
     TextField(
         modifier = Modifier
             .fillMaxWidth()
             .padding(vertical = 8.dp, horizontal = 16.dp)
             .focusable(),
-        value = command,
+        value = customizeAuthorizer,
         onValueChange = { dispatch(EditViewAction.ChangeDataCustomizeAuthorizer(it)) },
-        label = stringResource(
-            if (isRoot) R.string.config_authorizer_root_command else R.string.config_authorizer_customize,
-        ),
+        colors = if (isRoot) {
+            TextFieldDefaults.textFieldColors(
+                labelColor = MiuixTheme.colorScheme.onSurfaceVariantSummary,
+            )
+        } else {
+            TextFieldDefaults.textFieldColors()
+        },
+        label = if (isRoot) DEFAULT_ROOT_COMMAND else stringResource(R.string.config_authorizer_customize),
         useLabelAsPlaceholder = true,
         singleLine = false,
         maxLines = 8,
