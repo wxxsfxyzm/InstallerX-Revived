@@ -42,7 +42,7 @@ commonsCompress = "1.28.0"
 xz = "1.12"
 spotless = "8.12.0"
 ktlint = "1.8.0"
-composeKtlintRules = "0.6.9"
+composeKtlintRules = "0.6.10"
 
 [plugins]
 installerx-application = { id = "installerx.android.application" }
