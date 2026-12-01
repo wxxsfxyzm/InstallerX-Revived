@@ -56,12 +56,12 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.rosan.installer.R
 import com.rosan.installer.domain.settings.model.config.ConfigModel
+import com.rosan.installer.ui.core.icons.AppIcons
 import com.rosan.installer.ui.family.md3.widget.card.ScopeTipCard
 import com.rosan.installer.ui.feature.common.AllViewEventCollector
 import com.rosan.installer.ui.feature.settings.config.all.AllViewAction
 import com.rosan.installer.ui.feature.settings.config.all.AllViewModel
 import com.rosan.installer.ui.feature.settings.config.all.AllViewState
-import com.rosan.installer.ui.icons.AppIcons
 import com.rosan.installer.ui.md3.theme.getMaterial3AppBarColor
 import com.rosan.installer.ui.md3.theme.installerMaterial3BlurEffect
 import com.rosan.installer.ui.md3.theme.rememberMaterial3BlurBackdrop

@@ -39,13 +39,13 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.rosan.installer.R
+import com.rosan.installer.ui.core.icons.AppIcons
 import com.rosan.installer.ui.effects.FloatingBottomBar
 import com.rosan.installer.ui.effects.FloatingBottomBarMode
 import com.rosan.installer.ui.family.miuix.settings.config.all.MiuixAllPage
 import com.rosan.installer.ui.family.miuix.settings.history.MiuixHistoryPage
 import com.rosan.installer.ui.family.miuix.settings.home.MiuixHomePage
 import com.rosan.installer.ui.family.miuix.settings.preferred.MiuixPreferredPage
-import com.rosan.installer.ui.icons.AppIcons
 import com.rosan.installer.ui.miuix.widgets.MiuixGlassNavigationAction
 import com.rosan.installer.ui.miuix.widgets.MiuixGlassNavigationBar
 import com.rosan.installer.ui.miuix.widgets.miuixFloatingBottomBarColors
@@ -72,7 +72,8 @@ import top.yukonga.miuix.kmp.blur.LayerBackdrop as MiuixLayerBackdrop
 import top.yukonga.miuix.kmp.blur.layerBackdrop as miuixLayerBackdrop
 import top.yukonga.miuix.kmp.blur.textureBlur
 import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.glass.Add
+import top.yukonga.miuix.kmp.icon.symbol.Add
+import top.yukonga.miuix.kmp.symbol.toImageVector
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 /**
@@ -110,7 +111,7 @@ private fun SettingsFloatingBottomBar(
                             isDark = InstallerTheme.isDark,
                         ) {
                             Icon(
-                                imageVector = MiuixIcons.Glass.Add,
+                                imageVector = MiuixIcons.Symbol.Add.toImageVector(),
                                 contentDescription = stringResource(R.string.add),
                                 modifier = Modifier.size(24.dp),
                                 tint = MiuixTheme.colorScheme.onSurface,

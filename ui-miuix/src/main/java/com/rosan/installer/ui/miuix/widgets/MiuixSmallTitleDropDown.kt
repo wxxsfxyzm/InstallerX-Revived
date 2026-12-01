@@ -31,7 +31,9 @@ import top.yukonga.miuix.kmp.basic.ListPopupColumn
 import top.yukonga.miuix.kmp.basic.PopupPositionProvider
 import top.yukonga.miuix.kmp.basic.Text
 import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.basic.ArrowUpDown
+import top.yukonga.miuix.kmp.icon.symbol.CallOutMenu
+import top.yukonga.miuix.kmp.symbol.SymbolWeights
+import top.yukonga.miuix.kmp.symbol.toImageVector
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 import top.yukonga.miuix.kmp.window.WindowListPopup
 
@@ -104,7 +106,7 @@ fun MiuixDropdown(
             }
             Image(
                 modifier = Modifier.size(10.dp, 16.dp),
-                imageVector = MiuixIcons.Basic.ArrowUpDown,
+                imageVector = MiuixIcons.Symbol.CallOutMenu.toImageVector(weight = SymbolWeights.Light),
                 colorFilter = ColorFilter.tint(iconColor),
                 contentDescription = "Toggle Dropdown",
             )

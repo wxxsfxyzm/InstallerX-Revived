@@ -24,7 +24,7 @@ plugins {
         substitute(module("top.yukonga.miuix.kmp:miuix-material-android")).using(project(":miuix-material"))
         substitute(module("top.yukonga.miuix.kmp:miuix-blur-android")).using(project(":miuix-blur"))
         substitute(module("top.yukonga.miuix.kmp:miuix-preference-android")).using(project(":miuix-preference"))
-        substitute(module("top.yukonga.miuix.kmp:miuix-icons-android")).using(project(":miuix-icons"))
+        substitute(module("top.yukonga.miuix.kmp:miuix-icons-symbol-android")).using(project(":miuix-icons-symbol"))
         substitute(module("top.yukonga.miuix.kmp:miuix-navigation3-ui-android")).using(project(":miuix-nav"))
     }
 }*/

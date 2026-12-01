@@ -46,13 +46,13 @@ import com.rosan.installer.core.env.AppConfig
 import com.rosan.installer.domain.settings.model.backup.BackupRestorePreview
 import com.rosan.installer.domain.settings.model.backup.BackupValidationIssue
 import com.rosan.installer.domain.settings.model.config.Authorizer
+import com.rosan.installer.ui.core.icons.AppIcons
 import com.rosan.installer.ui.core.widgets.util.OnLifecycleEvent
 import com.rosan.installer.ui.family.md3.widget.dialog.ErrorDisplayDialog
 import com.rosan.installer.ui.family.md3.widget.dialog.HideLauncherIconWarningDialog
 import com.rosan.installer.ui.feature.settings.preferred.PreferredViewAction
 import com.rosan.installer.ui.feature.settings.preferred.PreferredViewEvent
 import com.rosan.installer.ui.feature.settings.preferred.PreferredViewModel
-import com.rosan.installer.ui.icons.AppIcons
 import com.rosan.installer.ui.md3.theme.getMaterial3AppBarColor
 import com.rosan.installer.ui.md3.theme.installerMaterial3BlurEffect
 import com.rosan.installer.ui.md3.theme.rememberMaterial3BlurBackdrop

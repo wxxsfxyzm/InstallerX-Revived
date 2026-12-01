@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // Copyright (C) 2025-2026 InstallerX Revived contributors
-package com.rosan.installer.ui.icons
+package com.rosan.installer.ui.miuix.icons
 
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathFillType
@@ -10,25 +10,26 @@ import androidx.compose.ui.graphics.vector.PathNode
 import androidx.compose.ui.graphics.vector.group
 import androidx.compose.ui.unit.dp
 import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.extended.Back
-import top.yukonga.miuix.kmp.icon.extended.Delete
-import top.yukonga.miuix.kmp.icon.extended.Info
-import top.yukonga.miuix.kmp.icon.extended.Ok
-import top.yukonga.miuix.kmp.icon.extended.Refresh
-import top.yukonga.miuix.kmp.icon.extended.Settings
-import top.yukonga.miuix.kmp.icon.extended.Tune
+import top.yukonga.miuix.kmp.icon.symbol.ChevronBackward
+import top.yukonga.miuix.kmp.icon.symbol.Delete
+import top.yukonga.miuix.kmp.icon.symbol.Info
+import top.yukonga.miuix.kmp.icon.symbol.Ok
+import top.yukonga.miuix.kmp.icon.symbol.Refresh
+import top.yukonga.miuix.kmp.icon.symbol.Settings
+import top.yukonga.miuix.kmp.icon.symbol.Tune
+import top.yukonga.miuix.kmp.symbol.toImageVector
 
 object AppMiuixIcons {
     // --- App Icons ---
-    val Settings = MiuixIcons.Regular.Settings
-    val Info = MiuixIcons.Regular.Info
-    val Refresh = MiuixIcons.Regular.Refresh
-    val Ok = MiuixIcons.Regular.Ok
-    val Delete = MiuixIcons.Regular.Delete
-    val Tune = MiuixIcons.Regular.Tune
+    val Settings = MiuixIcons.Symbol.Settings.toImageVector()
+    val Info = MiuixIcons.Symbol.Info.toImageVector()
+    val Refresh = MiuixIcons.Symbol.Refresh.toImageVector()
+    val Ok = MiuixIcons.Symbol.Ok.toImageVector()
+    val Delete = MiuixIcons.Symbol.Delete.toImageVector()
+    val Tune = MiuixIcons.Symbol.Tune.toImageVector()
 
     // --- Navigation Icons ---
-    val Back = MiuixIcons.Regular.Back
+    val Back = MiuixIcons.Symbol.ChevronBackward.toImageVector()
 
     val Close: ImageVector
         get() {

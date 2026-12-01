@@ -51,6 +51,7 @@ import com.rosan.installer.domain.engine.model.packageinfo.AppEntity
 import com.rosan.installer.domain.engine.model.packageinfo.PackageAnalysisResult
 import com.rosan.installer.domain.engine.model.source.DataType
 import com.rosan.installer.domain.session.model.SelectInstallEntity
+import com.rosan.installer.ui.core.icons.AppIcons
 import com.rosan.installer.ui.core.theme.bottomShape
 import com.rosan.installer.ui.core.theme.middleShape
 import com.rosan.installer.ui.core.theme.singleShape
@@ -63,7 +64,6 @@ import com.rosan.installer.ui.family.md3.installer.dialog.dialogButtons
 import com.rosan.installer.ui.family.md3.widget.card.AppInfoTipCard
 import com.rosan.installer.ui.feature.installer.InstallerViewAction
 import com.rosan.installer.ui.feature.installer.InstallerViewModel
-import com.rosan.installer.ui.icons.AppIcons
 import com.rosan.installer.ui.md3.widgets.setting.NavigationItemWidget
 import com.rosan.installer.ui.md3.widgets.setting.SegmentedColumn
 import com.rosan.installer.ui.util.getSupportSubtitle

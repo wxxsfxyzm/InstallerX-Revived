@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // Copyright (C) 2025-2026 InstallerX Revived contributors
-package com.rosan.installer.ui.icons
+package com.rosan.installer.ui.core.icons
 
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.PlaylistAddCheck
@@ -96,7 +96,6 @@ import androidx.compose.material.icons.twotone.TouchApp
 import androidx.compose.material.icons.twotone.VerifiedUser
 import androidx.compose.material.icons.twotone.WebAsset
 import androidx.compose.material.icons.twotone.Widgets
-import com.rosan.installer.R
 
 /**
  * Manages all icons in a single object

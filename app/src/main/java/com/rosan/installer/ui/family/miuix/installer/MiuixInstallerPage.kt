@@ -67,7 +67,7 @@ import com.rosan.installer.ui.feature.installer.InstallerStage
 import com.rosan.installer.ui.feature.installer.InstallerViewAction
 import com.rosan.installer.ui.feature.installer.InstallerViewModel
 import com.rosan.installer.ui.feature.installer.rememberUnknownSourcePermissionActionVisible
-import com.rosan.installer.ui.icons.AppMiuixIcons
+import com.rosan.installer.ui.miuix.icons.AppMiuixIcons
 import com.rosan.installer.ui.miuix.theme.rememberMiuixThemeController
 import com.rosan.installer.ui.miuix.widgets.DropdownItem
 import com.rosan.installer.ui.theme.InstallerTheme

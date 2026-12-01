@@ -69,9 +69,9 @@ import top.yukonga.miuix.kmp.basic.SnackbarHostState
 import top.yukonga.miuix.kmp.basic.Text
 import top.yukonga.miuix.kmp.basic.TextButton
 import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.extended.Close
-import top.yukonga.miuix.kmp.icon.extended.Ok
-import top.yukonga.miuix.kmp.icon.glass.Ok
+import top.yukonga.miuix.kmp.icon.symbol.Close1
+import top.yukonga.miuix.kmp.icon.symbol.Ok
+import top.yukonga.miuix.kmp.symbol.toImageVector
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 import top.yukonga.miuix.kmp.utils.scrollEndHaptic
 import top.yukonga.miuix.kmp.window.WindowDialog
@@ -194,7 +194,7 @@ fun MiuixEditPage(id: Long? = null, viewModel: EditViewModel = koinViewModel { p
                 title = stringResource(id?.let { R.string.update } ?: R.string.add),
                 navigationIcon = {
                     InstallerMiuixBackButton(
-                        icon = MiuixIcons.Regular.Close,
+                        icon = MiuixIcons.Symbol.Close1.toImageVector(),
                         onClick = { navigator.pop() },
                     )
                 },
@@ -204,7 +204,7 @@ fun MiuixEditPage(id: Long? = null, viewModel: EditViewModel = koinViewModel { p
                             onClick = { dispatch(EditViewAction.SaveData) },
                         ) {
                             Icon(
-                                imageVector = MiuixIcons.Glass.Ok,
+                                imageVector = MiuixIcons.Symbol.Ok.toImageVector(),
                                 contentDescription = stringResource(R.string.save),
                                 modifier = Modifier.size(24.dp),
                                 tint = MiuixTheme.colorScheme.onSurface,
@@ -215,7 +215,7 @@ fun MiuixEditPage(id: Long? = null, viewModel: EditViewModel = koinViewModel { p
                             onClick = { dispatch(EditViewAction.SaveData) },
                         ) {
                             Icon(
-                                imageVector = MiuixIcons.Regular.Ok,
+                                imageVector = MiuixIcons.Symbol.Ok.toImageVector(),
                                 contentDescription = stringResource(R.string.save),
                             )
                         }

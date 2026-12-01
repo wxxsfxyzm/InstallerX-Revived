@@ -15,5 +15,6 @@ dependencies {
     api(platform(libs.androidx.compose.bom))
     api(libs.androidx.lifecycle.runtime.compose)
     api(libs.compose.foundation)
+    api(libs.compose.materialIcons)
     api(libs.compose.ui)
 }

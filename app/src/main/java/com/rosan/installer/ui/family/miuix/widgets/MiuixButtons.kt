@@ -6,7 +6,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import com.rosan.installer.R
-import com.rosan.installer.ui.icons.AppMiuixIcons
+import com.rosan.installer.ui.miuix.icons.AppMiuixIcons
 import com.rosan.installer.ui.miuix.widgets.MiuixBackButton
 import top.yukonga.miuix.kmp.theme.LocalContentColor
 

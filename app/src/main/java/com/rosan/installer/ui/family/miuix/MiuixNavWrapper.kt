@@ -18,11 +18,11 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.rosan.installer.R
 import com.rosan.installer.domain.settings.model.preferences.ThemeState
 import com.rosan.installer.domain.settings.repository.ConfigRepository
+import com.rosan.installer.ui.core.icons.AppIcons
 import com.rosan.installer.ui.effects.FloatingBottomBarMode
 import com.rosan.installer.ui.family.miuix.settings.SettingsCompactLayout
 import com.rosan.installer.ui.family.miuix.settings.SettingsWideScreenLayout
 import com.rosan.installer.ui.feature.settings.SettingsSharedViewModel
-import com.rosan.installer.ui.icons.AppIcons
 import com.rosan.installer.ui.miuix.theme.rememberMiuixBlurBackdrop
 import com.rosan.installer.ui.navigation.LocalNavigator
 import com.rosan.installer.ui.navigation.MainScreenBackHandler

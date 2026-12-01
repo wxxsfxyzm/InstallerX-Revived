@@ -81,6 +81,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.rosan.installer.R
+import com.rosan.installer.ui.core.icons.AppIcons
 import com.rosan.installer.ui.family.miuix.widgets.AppMiuixBackButton
 import com.rosan.installer.ui.family.miuix.widgets.InstallerMiuixBackButton
 import com.rosan.installer.ui.family.miuix.widgets.InstallerMiuixTopAppBar
@@ -91,7 +92,6 @@ import com.rosan.installer.ui.feature.settings.config.apply.ApplyViewApp
 import com.rosan.installer.ui.feature.settings.config.apply.ApplyViewModel
 import com.rosan.installer.ui.feature.settings.config.apply.ApplyViewState
 import com.rosan.installer.ui.feature.settings.config.apply.ViewContent
-import com.rosan.installer.ui.icons.AppIcons
 import com.rosan.installer.ui.miuix.theme.getMiuixAppBarColor
 import com.rosan.installer.ui.miuix.theme.installerMiuixBlurEffect
 import com.rosan.installer.ui.miuix.theme.rememberMiuixBlurBackdrop
@@ -132,16 +132,16 @@ import top.yukonga.miuix.kmp.glass.glassPopupAnchorContent
 import top.yukonga.miuix.kmp.glass.glassPopupAnchorValue
 import top.yukonga.miuix.kmp.glass.rememberGlassPopupAnchor
 import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.basic.ArrowUpDown
-import top.yukonga.miuix.kmp.icon.extended.Close
-import top.yukonga.miuix.kmp.icon.extended.More
-import top.yukonga.miuix.kmp.icon.glass.Close
-import top.yukonga.miuix.kmp.icon.glass.More
-import top.yukonga.miuix.kmp.icon.glass.Search
+import top.yukonga.miuix.kmp.icon.symbol.CallOutMenu
+import top.yukonga.miuix.kmp.icon.symbol.Close1
+import top.yukonga.miuix.kmp.icon.symbol.More
+import top.yukonga.miuix.kmp.icon.symbol.Search
 import top.yukonga.miuix.kmp.material.GlassDefaults
 import top.yukonga.miuix.kmp.material.GlassShape
 import top.yukonga.miuix.kmp.material.drawGlassShadow
 import top.yukonga.miuix.kmp.menu.WindowIconDropdownMenu
+import top.yukonga.miuix.kmp.symbol.SymbolWeights
+import top.yukonga.miuix.kmp.symbol.toImageVector
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 import top.yukonga.miuix.kmp.utils.scrollEndHaptic
 
@@ -216,7 +216,7 @@ fun MiuixApplyPage(id: Long, useBlur: Boolean, viewModel: ApplyViewModel = koinV
                         title = stringResource(R.string.config_scope),
                         navigationIcon = {
                             InstallerMiuixBackButton(
-                                icon = MiuixIcons.Glass.Close,
+                                icon = MiuixIcons.Symbol.Close1.toImageVector(),
                                 onClick = { navigator.pop() },
                             )
                         },
@@ -230,7 +230,7 @@ fun MiuixApplyPage(id: Long, useBlur: Boolean, viewModel: ApplyViewModel = koinV
                                 ),
                             ) {
                                 Icon(
-                                    imageVector = MiuixIcons.Glass.More,
+                                    imageVector = MiuixIcons.Symbol.More.toImageVector(),
                                     contentDescription = stringResource(R.string.menu),
                                     modifier = Modifier
                                         .size(24.dp)
@@ -270,7 +270,7 @@ fun MiuixApplyPage(id: Long, useBlur: Boolean, viewModel: ApplyViewModel = koinV
                             title = stringResource(R.string.config_scope),
                             navigationIcon = {
                                 AppMiuixBackButton(
-                                    icon = MiuixIcons.Regular.Close,
+                                    icon = MiuixIcons.Symbol.Close1.toImageVector(),
                                     onClick = { navigator.pop() },
                                 )
                             },
@@ -569,7 +569,7 @@ fun MiuixApplyPage(id: Long, useBlur: Boolean, viewModel: ApplyViewModel = koinV
                 anchor = moreMenuAnchor,
                 anchorContent = {
                     Icon(
-                        imageVector = MiuixIcons.Glass.More,
+                        imageVector = MiuixIcons.Symbol.More.toImageVector(),
                         contentDescription = stringResource(R.string.menu),
                         modifier = Modifier.size(24.dp),
                         tint = MiuixTheme.colorScheme.onSurface,
@@ -655,7 +655,7 @@ private fun GlassSearchBar(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     Icon(
-                        imageVector = MiuixIcons.Glass.Search,
+                        imageVector = MiuixIcons.Symbol.Search.toImageVector(),
                         contentDescription = null,
                         modifier = Modifier.size(28.dp),
                         tint = mutedColor,
@@ -713,7 +713,7 @@ private fun GlassOrderSelector(
             )
             Image(
                 modifier = Modifier.size(10.dp, 16.dp),
-                imageVector = MiuixIcons.Basic.ArrowUpDown,
+                imageVector = MiuixIcons.Symbol.CallOutMenu.toImageVector(weight = SymbolWeights.Light),
                 colorFilter = ColorFilter.tint(MiuixTheme.colorScheme.onSurfaceVariantActions),
                 contentDescription = null,
             )
@@ -904,7 +904,7 @@ private fun TopAppBarActions(menuEntries: List<DropdownEntry>) {
         collapseOnSelection = false,
     ) {
         Icon(
-            imageVector = MiuixIcons.Regular.More,
+            imageVector = MiuixIcons.Symbol.More.toImageVector(),
             tint = MiuixTheme.colorScheme.onBackground,
             contentDescription = stringResource(R.string.menu),
         )

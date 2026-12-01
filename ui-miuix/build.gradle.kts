@@ -16,12 +16,11 @@ dependencies {
     api(projects.uiCore)
     api(projects.uiEffects)
     api(libs.miuix.core)
+    api(libs.miuix.icons.symbol)
     api(libs.miuix.ui)
 
     implementation(libs.androidx.activity.compose)
-    implementation(libs.compose.materialIcons)
     implementation(libs.miuix.glass)
-    implementation(libs.miuix.icons)
     implementation(libs.miuix.material)
     implementation(libs.miuix.preference)
 }

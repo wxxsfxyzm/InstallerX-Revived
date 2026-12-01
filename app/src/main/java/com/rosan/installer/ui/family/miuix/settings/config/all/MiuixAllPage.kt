@@ -58,9 +58,10 @@ import top.yukonga.miuix.kmp.basic.SnackbarResult
 import top.yukonga.miuix.kmp.basic.Text
 import top.yukonga.miuix.kmp.blur.layerBackdrop
 import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.extended.Delete
-import top.yukonga.miuix.kmp.icon.extended.Edit
-import top.yukonga.miuix.kmp.icon.extended.SelectAll
+import top.yukonga.miuix.kmp.icon.symbol.Delete
+import top.yukonga.miuix.kmp.icon.symbol.Edit
+import top.yukonga.miuix.kmp.icon.symbol.SelectAll
+import top.yukonga.miuix.kmp.symbol.toImageVector
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 @Composable
@@ -239,7 +240,7 @@ private fun DataItemWidget(viewModel: AllViewModel, entity: ConfigModel, isDefau
             ) {
                 Icon(
                     modifier = Modifier.size(20.dp),
-                    imageVector = MiuixIcons.Regular.Edit,
+                    imageVector = MiuixIcons.Symbol.Edit.toImageVector(),
                     tint = MiuixTheme.colorScheme.onSurface.copy(alpha = if (isSystemInDarkTheme()) 0.7f else 0.9f),
                     contentDescription = stringResource(id = R.string.edit),
                 )
@@ -253,7 +254,7 @@ private fun DataItemWidget(viewModel: AllViewModel, entity: ConfigModel, isDefau
                 ) {
                     Icon(
                         modifier = Modifier.size(20.dp),
-                        imageVector = MiuixIcons.Regular.Delete,
+                        imageVector = MiuixIcons.Symbol.Delete.toImageVector(),
                         tint = MiuixTheme.colorScheme.onSurface.copy(alpha = if (isSystemInDarkTheme()) 0.7f else 0.9f),
                         contentDescription = stringResource(id = R.string.delete),
                     )
@@ -274,7 +275,7 @@ private fun DataItemWidget(viewModel: AllViewModel, entity: ConfigModel, isDefau
                     ) {
                         Icon(
                             modifier = Modifier.size(20.dp),
-                            imageVector = MiuixIcons.Regular.SelectAll,
+                            imageVector = MiuixIcons.Symbol.SelectAll.toImageVector(),
                             tint = MiuixTheme.colorScheme.onSurface.copy(alpha = if (isSystemInDarkTheme()) 0.7f else 0.9f),
                             contentDescription = stringResource(id = R.string.apply),
                         )

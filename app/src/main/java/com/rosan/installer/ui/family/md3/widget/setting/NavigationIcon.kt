@@ -9,7 +9,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import com.rosan.installer.R
-import com.rosan.installer.ui.icons.AppIcons
+import com.rosan.installer.ui.core.icons.AppIcons
 import com.rosan.installer.ui.md3.widgets.setting.ExpressiveBackButton
 
 @Composable

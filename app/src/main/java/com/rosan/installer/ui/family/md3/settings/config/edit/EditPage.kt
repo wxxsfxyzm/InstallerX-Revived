@@ -49,13 +49,13 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.rosan.installer.R
 import com.rosan.installer.core.env.AppConfig
 import com.rosan.installer.domain.settings.model.config.BiometricAuthMode
+import com.rosan.installer.ui.core.icons.AppIcons
 import com.rosan.installer.ui.family.md3.widget.card.AppInfoTipCard
 import com.rosan.installer.ui.family.md3.widget.dialog.UnsavedChangesDialog
 import com.rosan.installer.ui.family.md3.widget.setting.AppExpressiveBackButton
 import com.rosan.installer.ui.family.md3.widget.util.EditEventCollector
 import com.rosan.installer.ui.feature.settings.config.edit.EditViewAction
 import com.rosan.installer.ui.feature.settings.config.edit.EditViewModel
-import com.rosan.installer.ui.icons.AppIcons
 import com.rosan.installer.ui.md3.theme.getMaterial3AppBarColor
 import com.rosan.installer.ui.md3.theme.installerMaterial3BlurEffect
 import com.rosan.installer.ui.md3.theme.rememberMaterial3BlurBackdrop

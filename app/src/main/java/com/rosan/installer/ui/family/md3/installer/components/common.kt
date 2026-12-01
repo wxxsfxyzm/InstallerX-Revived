@@ -47,7 +47,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.rosan.installer.core.env.AppConfig
-import com.rosan.installer.ui.icons.AppIcons
+import com.rosan.installer.ui.core.icons.AppIcons
 import com.rosan.installer.util.help
 
 val permissionIcon: @Composable () -> Unit = {

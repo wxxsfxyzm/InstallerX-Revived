@@ -45,13 +45,13 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.rosan.installer.BuildConfig
 import com.rosan.installer.R
 import com.rosan.installer.core.env.AppConfig
+import com.rosan.installer.ui.core.icons.AppIcons
 import com.rosan.installer.ui.family.md3.widget.card.StatusWidget
 import com.rosan.installer.ui.family.md3.widget.setting.AppExpressiveBackButton
 import com.rosan.installer.ui.family.md3.widget.setting.UpdateLoadingIndicator
 import com.rosan.installer.ui.feature.common.LogEventCollector
 import com.rosan.installer.ui.feature.settings.preferred.about.AboutAction
 import com.rosan.installer.ui.feature.settings.preferred.about.AboutViewModel
-import com.rosan.installer.ui.icons.AppIcons
 import com.rosan.installer.ui.md3.theme.getMaterial3AppBarColor
 import com.rosan.installer.ui.md3.theme.installerMaterial3BlurEffect
 import com.rosan.installer.ui.md3.theme.rememberMaterial3BlurBackdrop

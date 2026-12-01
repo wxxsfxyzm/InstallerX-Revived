@@ -36,6 +36,7 @@ import com.rosan.installer.R
 import com.rosan.installer.core.bitmask.hasFlag
 import com.rosan.installer.domain.engine.model.install.UninstallFlags
 import com.rosan.installer.ui.activity.UninstallerActivity
+import com.rosan.installer.ui.core.icons.AppIcons
 import com.rosan.installer.ui.family.miuix.widgets.InstallerMiuixBackButton
 import com.rosan.installer.ui.family.miuix.widgets.InstallerMiuixTopAppBar
 import com.rosan.installer.ui.family.miuix.widgets.MiuixUninstallPackageDialog
@@ -43,7 +44,6 @@ import com.rosan.installer.ui.family.miuix.widgets.installerMiuixTopBarScroll
 import com.rosan.installer.ui.feature.settings.preferred.uninstaller.UninstallerSettingsAction
 import com.rosan.installer.ui.feature.settings.preferred.uninstaller.UninstallerSettingsEvent
 import com.rosan.installer.ui.feature.settings.preferred.uninstaller.UninstallerSettingsViewModel
-import com.rosan.installer.ui.icons.AppIcons
 import com.rosan.installer.ui.miuix.theme.rememberMiuixBlurBackdrop
 import com.rosan.installer.ui.miuix.widgets.InstallerMiuixBackdropSurface
 import com.rosan.installer.ui.miuix.widgets.MiuixNavigationItemWidget

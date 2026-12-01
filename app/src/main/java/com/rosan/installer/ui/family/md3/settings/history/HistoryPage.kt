@@ -66,6 +66,7 @@ import com.rosan.installer.R
 import com.rosan.installer.domain.history.model.InstallMethod
 import com.rosan.installer.domain.history.model.OperationHistoryModel
 import com.rosan.installer.domain.history.model.OperationStatus
+import com.rosan.installer.ui.core.icons.AppIcons
 import com.rosan.installer.ui.core.theme.bottomShape
 import com.rosan.installer.ui.core.theme.middleShape
 import com.rosan.installer.ui.core.theme.singleShape
@@ -78,7 +79,6 @@ import com.rosan.installer.ui.feature.settings.history.formatHistoryTime
 import com.rosan.installer.ui.feature.settings.history.historyAuthorizerText
 import com.rosan.installer.ui.feature.settings.history.historyBadgeType
 import com.rosan.installer.ui.feature.settings.history.labelRes
-import com.rosan.installer.ui.icons.AppIcons
 import com.rosan.installer.ui.md3.theme.getMaterial3AppBarColor
 import com.rosan.installer.ui.md3.theme.installerMaterial3BlurEffect
 import com.rosan.installer.ui.md3.theme.rememberMaterial3BlurBackdrop

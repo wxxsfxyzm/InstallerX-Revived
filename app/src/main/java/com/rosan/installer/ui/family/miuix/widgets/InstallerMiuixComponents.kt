@@ -17,7 +17,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.rosan.installer.R
-import com.rosan.installer.ui.icons.AppMiuixIcons
+import com.rosan.installer.ui.miuix.icons.AppMiuixIcons
 import com.rosan.installer.ui.miuix.theme.rememberMiuixBlurBackdrop
 import com.rosan.installer.ui.miuix.widgets.MiuixAdaptiveSpinnerPreference
 import com.rosan.installer.ui.miuix.widgets.MiuixAdaptiveTopAppBar
@@ -31,8 +31,9 @@ import top.yukonga.miuix.kmp.blur.LayerBackdrop
 import top.yukonga.miuix.kmp.blur.layerBackdrop
 import top.yukonga.miuix.kmp.glass.GlassIconButton
 import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.glass.ChevronBackward
+import top.yukonga.miuix.kmp.icon.symbol.ChevronBackward
 import top.yukonga.miuix.kmp.material.isRenderEffectSupported
+import top.yukonga.miuix.kmp.symbol.toImageVector
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 internal data class MiuixComponentScope(
@@ -118,7 +119,7 @@ internal fun InstallerMiuixBackButton(
     if (LocalMiuixComponentScope.current.useOs4 || InstallerTheme.useMiuixOs4) {
         InstallerMiuixTopBarIconButton(onClick = onClick, modifier = modifier, surfaceAlpha = surfaceAlpha) {
             Icon(
-                imageVector = icon ?: MiuixIcons.Glass.ChevronBackward,
+                imageVector = icon ?: MiuixIcons.Symbol.ChevronBackward.toImageVector(),
                 contentDescription = stringResource(R.string.back),
                 modifier = Modifier.size(24.dp),
                 tint = iconTint,

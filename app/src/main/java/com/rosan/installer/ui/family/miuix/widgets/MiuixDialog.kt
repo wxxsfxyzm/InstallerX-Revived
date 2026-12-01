@@ -40,8 +40,10 @@ import top.yukonga.miuix.kmp.basic.Text
 import top.yukonga.miuix.kmp.basic.TextButton
 import top.yukonga.miuix.kmp.basic.TextField
 import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.basic.Check
-import top.yukonga.miuix.kmp.icon.extended.Close
+import top.yukonga.miuix.kmp.icon.symbol.Close1
+import top.yukonga.miuix.kmp.icon.symbol.Ok
+import top.yukonga.miuix.kmp.symbol.SymbolWeights
+import top.yukonga.miuix.kmp.symbol.toImageVector
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 import top.yukonga.miuix.kmp.window.WindowDialog
 
@@ -259,7 +261,7 @@ fun ErrorDisplaySheet(
     MiuixErrorMessageSheet(
         show = showState.value,
         title = title,
-        closeIcon = MiuixIcons.Regular.Close,
+        closeIcon = MiuixIcons.Symbol.Close1.toImageVector(),
         closeLabel = stringResource(R.string.close),
         closeContentDescription = stringResource(R.string.back),
         cancelLabel = stringResource(R.string.cancel),
@@ -367,7 +369,7 @@ private fun SelectableRow(text: String, isSelected: Boolean, onClick: () -> Unit
 
         Icon(
             modifier = Modifier.size(20.dp),
-            imageVector = MiuixIcons.Basic.Check,
+            imageVector = MiuixIcons.Symbol.Ok.toImageVector(weight = SymbolWeights.Max),
             contentDescription = if (isSelected) "Selected" else null,
             tint = indicatorColor,
         )

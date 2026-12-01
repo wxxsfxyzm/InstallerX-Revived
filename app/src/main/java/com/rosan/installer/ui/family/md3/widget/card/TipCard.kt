@@ -17,9 +17,9 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.rosan.installer.R
+import com.rosan.installer.ui.core.icons.AppIcons
 import com.rosan.installer.ui.feature.settings.config.all.AllViewAction
 import com.rosan.installer.ui.feature.settings.config.all.AllViewModel
-import com.rosan.installer.ui.icons.AppIcons
 import com.rosan.installer.ui.md3.widgets.card.InfoTipCard
 import com.rosan.installer.ui.md3.widgets.card.TipCard
 import com.rosan.installer.ui.md3.widgets.card.TitleTipCard

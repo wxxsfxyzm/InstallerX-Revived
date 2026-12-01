@@ -17,7 +17,6 @@ dependencies {
     api(libs.compose.material3)
 
     implementation(libs.androidx.activity.compose)
-    implementation(libs.compose.materialIcons)
     implementation(libs.miuix.material)
 
     testImplementation(libs.kotlin.test.junit)

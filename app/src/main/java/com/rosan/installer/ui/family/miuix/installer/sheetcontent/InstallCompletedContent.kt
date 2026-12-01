@@ -26,7 +26,7 @@ import androidx.compose.ui.unit.dp
 import com.rosan.installer.R
 import com.rosan.installer.domain.engine.model.packageinfo.AppEntity
 import com.rosan.installer.domain.session.model.InstallResult
-import com.rosan.installer.ui.icons.AppMiuixIcons
+import com.rosan.installer.ui.miuix.icons.AppMiuixIcons
 import com.rosan.installer.ui.theme.miuixSheetCardColors
 import com.rosan.installer.ui.util.isGestureNavigation
 import com.rosan.installer.util.help

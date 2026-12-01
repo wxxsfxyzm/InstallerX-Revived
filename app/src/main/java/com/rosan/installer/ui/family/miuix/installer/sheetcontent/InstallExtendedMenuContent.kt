@@ -28,6 +28,7 @@ import com.rosan.installer.R
 import com.rosan.installer.domain.settings.model.app.NamedPackage
 import com.rosan.installer.domain.settings.model.config.Authorizer
 import com.rosan.installer.domain.settings.model.config.InstallerMode
+import com.rosan.installer.ui.core.icons.AppIcons
 import com.rosan.installer.ui.feature.installer.InstallerViewAction
 import com.rosan.installer.ui.feature.installer.InstallerViewAction.SetInstaller
 import com.rosan.installer.ui.feature.installer.InstallerViewAction.SetTargetUser
@@ -36,7 +37,6 @@ import com.rosan.installer.ui.feature.installer.components.rememberInstallOption
 import com.rosan.installer.ui.feature.installer.menu.ExtendedMenuEntity
 import com.rosan.installer.ui.feature.installer.menu.ExtendedMenuItemEntity
 import com.rosan.installer.ui.feature.installer.menu.InstallExtendedMenuAction
-import com.rosan.installer.ui.icons.AppIcons
 import com.rosan.installer.ui.miuix.widgets.MiuixSwitchWidget
 import com.rosan.installer.ui.theme.miuixSheetCardColors
 import com.rosan.installer.ui.util.isGestureNavigation

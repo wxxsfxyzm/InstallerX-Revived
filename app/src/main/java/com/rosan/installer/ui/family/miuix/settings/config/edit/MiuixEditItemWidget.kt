@@ -36,11 +36,11 @@ import com.rosan.installer.domain.settings.model.config.InstallRequesterMode
 import com.rosan.installer.domain.settings.model.config.InstallerMode
 import com.rosan.installer.domain.settings.model.config.PackageSource
 import com.rosan.installer.domain.settings.model.config.ToastMode
+import com.rosan.installer.ui.core.icons.AppIcons
 import com.rosan.installer.ui.family.miuix.widgets.InstallerMiuixSpinnerPreference
 import com.rosan.installer.ui.feature.settings.config.edit.EditViewAction
 import com.rosan.installer.ui.feature.settings.config.edit.EditViewState
 import com.rosan.installer.ui.feature.settings.config.edit.dhizukuAwareDescription
-import com.rosan.installer.ui.icons.AppIcons
 import com.rosan.installer.ui.miuix.widgets.MiuixHintTextField
 import com.rosan.installer.ui.miuix.widgets.MiuixSwitchWidget
 import com.rosan.installer.ui.util.isSystemPackageInstallerActive

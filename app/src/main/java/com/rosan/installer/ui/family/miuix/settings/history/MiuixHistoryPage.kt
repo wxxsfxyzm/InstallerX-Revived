@@ -59,7 +59,7 @@ import com.rosan.installer.ui.feature.settings.history.formatHistoryTime
 import com.rosan.installer.ui.feature.settings.history.historyAuthorizerText
 import com.rosan.installer.ui.feature.settings.history.historyBadgeType
 import com.rosan.installer.ui.feature.settings.history.labelRes
-import com.rosan.installer.ui.icons.AppMiuixIcons
+import com.rosan.installer.ui.miuix.icons.AppMiuixIcons
 import com.rosan.installer.ui.miuix.theme.rememberMiuixBlurBackdrop
 import com.rosan.installer.ui.miuix.widgets.InstallerMiuixBackdropSurface
 import com.rosan.installer.ui.miuix.widgets.MiuixBadge
@@ -87,10 +87,11 @@ import top.yukonga.miuix.kmp.glass.glassPopupAnchor
 import top.yukonga.miuix.kmp.glass.glassPopupAnchorContent
 import top.yukonga.miuix.kmp.glass.rememberGlassPopupAnchor
 import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.glass.Delete
-import top.yukonga.miuix.kmp.icon.glass.Tune
+import top.yukonga.miuix.kmp.icon.symbol.Delete
+import top.yukonga.miuix.kmp.icon.symbol.Tune
 import top.yukonga.miuix.kmp.material.GlassDefaults
 import top.yukonga.miuix.kmp.menu.OverlayIconDropdownMenu
+import top.yukonga.miuix.kmp.symbol.toImageVector
 import top.yukonga.miuix.kmp.theme.LocalDismissState
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 import top.yukonga.miuix.kmp.utils.PressFeedbackType
@@ -182,7 +183,7 @@ fun MiuixHistoryPage(
                                 if (canClearHistory) {
                                     InstallerMiuixTopBarIconButton(onClick = { showClearConfirmDialog = true }) {
                                         Icon(
-                                            imageVector = MiuixIcons.Glass.Delete,
+                                            imageVector = MiuixIcons.Symbol.Delete.toImageVector(),
                                             contentDescription = stringResource(R.string.history_clear),
                                             modifier = Modifier.size(24.dp),
                                             tint = MiuixTheme.colorScheme.onSurface,
@@ -196,7 +197,7 @@ fun MiuixHistoryPage(
                                         minHeight = GlassTopAppBarDefaults.ButtonSize,
                                     ) {
                                         Icon(
-                                            imageVector = MiuixIcons.Glass.Delete,
+                                            imageVector = MiuixIcons.Symbol.Delete.toImageVector(),
                                             contentDescription = stringResource(R.string.history_clear),
                                             modifier = Modifier.size(24.dp),
                                             tint = MiuixTheme.colorScheme.disabledOnSecondaryVariant,
@@ -212,7 +213,7 @@ fun MiuixHistoryPage(
                                     ),
                                 ) {
                                     Icon(
-                                        imageVector = MiuixIcons.Glass.Tune,
+                                        imageVector = MiuixIcons.Symbol.Tune.toImageVector(),
                                         contentDescription = stringResource(R.string.history_recording),
                                         modifier = Modifier
                                             .size(24.dp)
@@ -325,7 +326,7 @@ fun MiuixHistoryPage(
                 anchor = historyMenuAnchor,
                 anchorContent = {
                     Icon(
-                        imageVector = MiuixIcons.Glass.Tune,
+                        imageVector = MiuixIcons.Symbol.Tune.toImageVector(),
                         contentDescription = stringResource(R.string.history_recording),
                         modifier = Modifier.size(24.dp),
                         tint = MiuixTheme.colorScheme.onSurface,

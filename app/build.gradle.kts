@@ -225,7 +225,6 @@ dependencies {
             exclude(group = "androidx.navigation", module = "navigationevent-compose")
         }*/
 
-    implementation(libs.compose.materialIcons)
     // Preview support only for debug builds
     debugImplementation(libs.compose.ui.tooling)
     debugImplementation(libs.compose.ui.test.manifest)
@@ -268,9 +267,7 @@ dependencies {
     implementation(libs.miuix.material)
     implementation(libs.miuix.blur)
     implementation(libs.miuix.glass)
-    implementation(libs.miuix.glass.icons)
     implementation(libs.miuix.preference)
-    implementation(libs.miuix.icons)
     implementation(libs.miuix.navigation)
 
     // okhttp

@@ -55,6 +55,7 @@ import com.rosan.installer.domain.engine.model.source.DataType
 import com.rosan.installer.domain.settings.model.app.NamedPackage
 import com.rosan.installer.domain.settings.model.config.Authorizer
 import com.rosan.installer.domain.settings.model.config.InstallerMode
+import com.rosan.installer.ui.core.icons.AppIcons
 import com.rosan.installer.ui.family.md3.installer.components.permissionIcon
 import com.rosan.installer.ui.family.md3.installer.dialog.DialogButton
 import com.rosan.installer.ui.family.md3.installer.dialog.DialogInnerParams
@@ -68,7 +69,6 @@ import com.rosan.installer.ui.feature.installer.menu.ExtendedMenuEntity
 import com.rosan.installer.ui.feature.installer.menu.ExtendedMenuItemEntity
 import com.rosan.installer.ui.feature.installer.menu.InstallExtendedMenuAction
 import com.rosan.installer.ui.feature.installer.menu.InstallExtendedSubMenuId
-import com.rosan.installer.ui.icons.AppIcons
 import com.rosan.installer.util.pm.getBestPermissionLabel
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)

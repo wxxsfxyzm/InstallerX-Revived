@@ -36,6 +36,7 @@ import com.rosan.installer.domain.engine.model.packageinfo.AppEntity
 import com.rosan.installer.domain.engine.model.packageinfo.sortedBest
 import com.rosan.installer.domain.engine.model.source.DataType
 import com.rosan.installer.domain.engine.usecase.AnalyzeInstallStateUseCase
+import com.rosan.installer.ui.core.icons.AppIcons
 import com.rosan.installer.ui.family.md3.installer.components.WarningTextBlock
 import com.rosan.installer.ui.family.md3.installer.components.failedIcon
 import com.rosan.installer.ui.family.md3.installer.dialog.DialogButton
@@ -47,7 +48,6 @@ import com.rosan.installer.ui.feature.installer.InstallerViewAction
 import com.rosan.installer.ui.feature.installer.InstallerViewModel
 import com.rosan.installer.ui.feature.installer.mapper.InstallNoticeResources
 import com.rosan.installer.ui.feature.installer.mapper.InstallStateUiMapper
-import com.rosan.installer.ui.icons.AppIcons
 import com.rosan.installer.ui.md3.widgets.chip.Chip
 import com.rosan.installer.ui.md3.widgets.chip.InstallInfoChipGroup
 import org.koin.compose.koinInject
