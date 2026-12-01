@@ -1,7 +1,7 @@
 // Copyright 2026, compose-miuix-ui contributors
 // SPDX-License-Identifier: Apache-2.0
 
-package com.rosan.installer.ui.core.effects.blend
+package com.rosan.installer.ui.miuix.blend
 
 class BlurToken {
     class BlendColor {

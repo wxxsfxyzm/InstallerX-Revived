@@ -78,7 +78,6 @@ import com.rosan.installer.BuildConfig
 import com.rosan.installer.R
 import com.rosan.installer.core.device.model.Level
 import com.rosan.installer.core.env.AppConfig
-import com.rosan.installer.ui.core.effects.blend.ColorBlendToken
 import com.rosan.installer.ui.family.miuix.widgets.ErrorDisplaySheet
 import com.rosan.installer.ui.family.miuix.widgets.InstallerMiuixBackButton
 import com.rosan.installer.ui.family.miuix.widgets.InstallerMiuixComponentHost
@@ -90,6 +89,7 @@ import com.rosan.installer.ui.feature.settings.preferred.about.AboutAction
 import com.rosan.installer.ui.feature.settings.preferred.about.AboutEvent
 import com.rosan.installer.ui.feature.settings.preferred.about.AboutState
 import com.rosan.installer.ui.feature.settings.preferred.about.AboutViewModel
+import com.rosan.installer.ui.miuix.blend.ColorBlendToken
 import com.rosan.installer.ui.miuix.effect.BgEffectBackground
 import com.rosan.installer.ui.miuix.effect.DeviceType
 import com.rosan.installer.ui.miuix.theme.installerMiuixBlurEffect
