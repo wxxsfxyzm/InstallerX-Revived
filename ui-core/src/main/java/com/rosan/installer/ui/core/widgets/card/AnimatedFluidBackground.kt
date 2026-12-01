@@ -2,36 +2,43 @@
 // Copyright (C) 2026 InstallerX Revived contributors
 package com.rosan.installer.ui.core.widgets.card
 
-import androidx.compose.animation.animateColor
 import androidx.compose.animation.core.CubicBezierEasing
+import androidx.compose.animation.core.Easing
 import androidx.compose.animation.core.FastOutLinearInEasing
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.LinearOutSlowInEasing
-import androidx.compose.animation.core.RepeatMode
-import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.FloatState
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.compositeOver
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.util.lerp as lerpFloat
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.compose.currentStateAsState
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.sin
 
+/**
+ * An animated gradient background for highlighted cards.
+ *
+ * The animation only advances while the hosting lifecycle is resumed, so it stops rendering when
+ * its screen is covered by another one or the app goes to the background, and continues from the
+ * same frame when it comes back.
+ */
 @Composable
 fun AnimatedFluidBackground(baseColor: Color, enabled: Boolean, modifier: Modifier = Modifier) {
     if (!enabled) return
@@ -43,110 +50,84 @@ fun AnimatedFluidBackground(baseColor: Color, enabled: Boolean, modifier: Modifi
     }
 }
 
+/** Eases a fraction from 0 to 1 and back, matching an infinite tween that repeats in reverse. */
+internal class PingPong(private val durationMillis: Int, private val easing: Easing) {
+    fun fraction(elapsedSeconds: Float): Float {
+        val phase = (elapsedSeconds * 1000f / durationMillis) % 2f
+        return easing.transform(if (phase <= 1f) phase else 2f - phase)
+    }
+}
+
+private class ColorFlow(val from: Color, val to: Color, val timing: PingPong) {
+    fun at(elapsedSeconds: Float): Color = lerp(from, to, timing.fraction(elapsedSeconds))
+}
+
+private class FloatFlow(val from: Float, val to: Float, val timing: PingPong) {
+    fun at(elapsedSeconds: Float): Float = lerpFloat(from, to, timing.fraction(elapsedSeconds))
+}
+
+private class FluidFlows(baseColor: Color) {
+    val primary = ColorFlow(
+        from = baseColor.copy(alpha = 0.9f),
+        to = baseColor.copy(alpha = 0.6f).compositeOver(Color.Magenta.copy(alpha = 0.2f)),
+        timing = PingPong(4500, FastOutSlowInEasing),
+    )
+    val secondary = ColorFlow(
+        from = baseColor.copy(alpha = 0.7f).compositeOver(Color.Cyan.copy(alpha = 0.25f)),
+        to = baseColor.copy(alpha = 0.85f).compositeOver(Color.Blue.copy(alpha = 0.15f)),
+        timing = PingPong(3800, LinearOutSlowInEasing),
+    )
+    val accent = ColorFlow(
+        from = baseColor.copy(alpha = 0.6f).compositeOver(Color.Yellow.copy(alpha = 0.1f)),
+        to = baseColor.copy(alpha = 0.8f).compositeOver(Color.Green.copy(alpha = 0.18f)),
+        timing = PingPong(5200, CubicBezierEasing(0.4f, 0f, 0.2f, 1f)),
+    )
+    val complement = ColorFlow(
+        from = baseColor.copy(alpha = 0.5f).compositeOver(Color.Red.copy(alpha = 0.12f)),
+        to = baseColor.copy(alpha = 0.75f).compositeOver(Color(0xFFFF6B35).copy(alpha = 0.2f)),
+        timing = PingPong(4200, FastOutLinearInEasing),
+    )
+    val layerAlpha1 = FloatFlow(0.6f, 1f, PingPong(8000, FastOutSlowInEasing))
+    val layerAlpha2 = FloatFlow(1f, 0.7f, PingPong(12000, LinearOutSlowInEasing))
+    val layerAlpha3 = FloatFlow(0.8f, 1f, PingPong(10000, FastOutLinearInEasing))
+}
+
+/** Seconds the animation has run, advancing only while [running]. */
 @Composable
-private fun AnimatedFluidBackgroundLayers(baseColor: Color) {
-    val transition = rememberInfiniteTransition(label = "fluid_background_transition")
-
-    val primaryFlow by transition.animateColor(
-        initialValue = baseColor.copy(alpha = 0.9f),
-        targetValue = baseColor.copy(alpha = 0.6f)
-            .compositeOver(Color.Magenta.copy(alpha = 0.2f)),
-        animationSpec = infiniteRepeatable(
-            animation = tween(4500, easing = FastOutSlowInEasing),
-            repeatMode = RepeatMode.Reverse,
-        ),
-        label = "primary_flow",
-    )
-
-    val secondaryFlow by transition.animateColor(
-        initialValue = baseColor.copy(alpha = 0.7f)
-            .compositeOver(Color.Cyan.copy(alpha = 0.25f)),
-        targetValue = baseColor.copy(alpha = 0.85f)
-            .compositeOver(Color.Blue.copy(alpha = 0.15f)),
-        animationSpec = infiniteRepeatable(
-            animation = tween(3800, easing = LinearOutSlowInEasing),
-            repeatMode = RepeatMode.Reverse,
-        ),
-        label = "secondary_flow",
-    )
-
-    val accentFlow by transition.animateColor(
-        initialValue = baseColor.copy(alpha = 0.6f)
-            .compositeOver(Color.Yellow.copy(alpha = 0.1f)),
-        targetValue = baseColor.copy(alpha = 0.8f)
-            .compositeOver(Color.Green.copy(alpha = 0.18f)),
-        animationSpec = infiniteRepeatable(
-            animation = tween(
-                durationMillis = 5200,
-                easing = CubicBezierEasing(0.4f, 0f, 0.2f, 1f),
-            ),
-            repeatMode = RepeatMode.Reverse,
-        ),
-        label = "accent_flow",
-    )
-
-    val complementFlow by transition.animateColor(
-        initialValue = baseColor.copy(alpha = 0.5f)
-            .compositeOver(Color.Red.copy(alpha = 0.12f)),
-        targetValue = baseColor.copy(alpha = 0.75f)
-            .compositeOver(Color(0xFFFF6B35).copy(alpha = 0.2f)),
-        animationSpec = infiniteRepeatable(
-            animation = tween(4200, easing = FastOutLinearInEasing),
-            repeatMode = RepeatMode.Reverse,
-        ),
-        label = "complement_flow",
-    )
-
-    var timeState by remember { mutableFloatStateOf(0f) }
-
-    LaunchedEffect(Unit) {
-        while (true) {
-            withFrameNanos { frameTimeNanos ->
-                timeState = (frameTimeNanos / 1_000_000_000.0).toFloat()
+private fun rememberRunningSeconds(running: Boolean): FloatState {
+    val seconds = remember { mutableFloatStateOf(0f) }
+    if (running) {
+        LaunchedEffect(Unit) {
+            var lastFrame = -1L
+            while (true) {
+                withFrameNanos { frame ->
+                    if (lastFrame >= 0) seconds.floatValue += (frame - lastFrame) / 1_000_000_000f
+                    lastFrame = frame
+                }
             }
         }
     }
+    return seconds
+}
 
-    val time1 = timeState * 0.1f
-    val time2 = timeState * 0.133f
-    val time3 = timeState * 0.167f
-    val microTime = timeState * 0.2f
-
-    val layerAlpha1 by transition.animateFloat(
-        initialValue = 0.6f,
-        targetValue = 1f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(8000, easing = FastOutSlowInEasing),
-            repeatMode = RepeatMode.Reverse,
-        ),
-        label = "layer_alpha_1",
-    )
-
-    val layerAlpha2 by transition.animateFloat(
-        initialValue = 1f,
-        targetValue = 0.7f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(12000, easing = LinearOutSlowInEasing),
-            repeatMode = RepeatMode.Reverse,
-        ),
-        label = "layer_alpha_2",
-    )
-
-    val layerAlpha3 by transition.animateFloat(
-        initialValue = 0.8f,
-        targetValue = 1f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(10000, easing = FastOutLinearInEasing),
-            repeatMode = RepeatMode.Reverse,
-        ),
-        label = "layer_alpha_3",
-    )
+@Composable
+private fun AnimatedFluidBackgroundLayers(baseColor: Color) {
+    val lifecycleState by LocalLifecycleOwner.current.lifecycle.currentStateAsState()
+    val seconds = rememberRunningSeconds(running = lifecycleState.isAtLeast(Lifecycle.State.RESUMED))
+    val flows = remember(baseColor) { FluidFlows(baseColor) }
 
     Canvas(
         modifier = Modifier
             .fillMaxSize()
-            .alpha(layerAlpha1),
+            .graphicsLayer { alpha = flows.layerAlpha1.at(seconds.floatValue) },
     ) {
+        val time = FluidTime(seconds.floatValue)
+        val primaryFlow = flows.primary.at(time.seconds)
+        val secondaryFlow = flows.secondary.at(time.seconds)
+        val accentFlow = flows.accent.at(time.seconds)
+        val time1 = time.time1
+        val time2 = time.time2
+        val microTime = time.microTime
         val width = size.width
         val height = size.height
         val centerX = width / 2
@@ -209,8 +190,16 @@ private fun AnimatedFluidBackgroundLayers(baseColor: Color) {
     Canvas(
         modifier = Modifier
             .fillMaxSize()
-            .alpha(layerAlpha2),
+            .graphicsLayer { alpha = flows.layerAlpha2.at(seconds.floatValue) },
     ) {
+        val time = FluidTime(seconds.floatValue)
+        val primaryFlow = flows.primary.at(time.seconds)
+        val secondaryFlow = flows.secondary.at(time.seconds)
+        val accentFlow = flows.accent.at(time.seconds)
+        val complementFlow = flows.complement.at(time.seconds)
+        val time2 = time.time2
+        val time3 = time.time3
+        val microTime = time.microTime
         val width = size.width
         val height = size.height
         val centerX = width / 2
@@ -266,8 +255,15 @@ private fun AnimatedFluidBackgroundLayers(baseColor: Color) {
     Canvas(
         modifier = Modifier
             .fillMaxSize()
-            .alpha(layerAlpha3),
+            .graphicsLayer { alpha = flows.layerAlpha3.at(seconds.floatValue) },
     ) {
+        val time = FluidTime(seconds.floatValue)
+        val primaryFlow = flows.primary.at(time.seconds)
+        val secondaryFlow = flows.secondary.at(time.seconds)
+        val accentFlow = flows.accent.at(time.seconds)
+        val complementFlow = flows.complement.at(time.seconds)
+        val time1 = time.time1
+        val microTime = time.microTime
         val width = size.width
         val height = size.height
         val centerX = width / 2
@@ -324,6 +320,7 @@ private fun AnimatedFluidBackgroundLayers(baseColor: Color) {
     }
 
     Canvas(modifier = Modifier.fillMaxSize()) {
+        val time1 = FluidTime(seconds.floatValue).time1
         val width = size.width
         val height = size.height
         val maxRadius = maxOf(width, height)
@@ -349,4 +346,12 @@ private fun AnimatedFluidBackgroundLayers(baseColor: Color) {
             radius = glowRadius,
         )
     }
+}
+
+/** The phase clocks every layer derives its motion from. */
+private class FluidTime(val seconds: Float) {
+    val time1 = seconds * 0.1f
+    val time2 = seconds * 0.133f
+    val time3 = seconds * 0.167f
+    val microTime = seconds * 0.2f
 }
