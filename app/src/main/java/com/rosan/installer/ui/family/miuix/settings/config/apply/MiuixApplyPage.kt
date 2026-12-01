@@ -76,6 +76,7 @@ import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
@@ -479,25 +480,11 @@ fun MiuixApplyPage(id: Long, useBlur: Boolean, viewModel: ApplyViewModel = koinV
                                     key = { _, app -> app.packageName },
                                     contentType = { _, _ -> "app_item" },
                                 ) { index, app ->
-                                    val cardRadius = CardDefaults.CornerRadius
                                     val shape = when {
-                                        apps.size == 1 -> RoundedCornerShape(cardRadius)
-
-                                        index == 0 -> RoundedCornerShape(
-                                            topStart = cardRadius,
-                                            topEnd = cardRadius,
-                                            bottomStart = 0.dp,
-                                            bottomEnd = 0.dp,
-                                        )
-
-                                        index == apps.lastIndex -> RoundedCornerShape(
-                                            topStart = 0.dp,
-                                            topEnd = 0.dp,
-                                            bottomStart = cardRadius,
-                                            bottomEnd = cardRadius,
-                                        )
-
-                                        else -> RoundedCornerShape(0.dp)
+                                        apps.size == 1 -> AppCardShapes.single
+                                        index == 0 -> AppCardShapes.top
+                                        index == apps.lastIndex -> AppCardShapes.bottom
+                                        else -> AppCardShapes.middle
                                     }
 
                                     val isApplied = appliedPackageSet.contains(app.packageName)
@@ -770,6 +757,8 @@ private fun ItemWidget(
                 Text(
                     text = app.label ?: app.packageName,
                     style = MiuixTheme.textStyles.title4,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
                 )
                 AnimatedVisibility(showPackageName) {
                     Text(
@@ -904,4 +893,12 @@ private fun TopAppBarActions(menuEntries: List<DropdownEntry>) {
             contentDescription = stringResource(R.string.menu),
         )
     }
+}
+
+/** Shapes for grouped app cards, created once instead of in every row. */
+private object AppCardShapes {
+    val single = RoundedCornerShape(CardDefaults.CornerRadius)
+    val top = RoundedCornerShape(topStart = CardDefaults.CornerRadius, topEnd = CardDefaults.CornerRadius)
+    val bottom = RoundedCornerShape(bottomStart = CardDefaults.CornerRadius, bottomEnd = CardDefaults.CornerRadius)
+    val middle = RoundedCornerShape(0.dp)
 }

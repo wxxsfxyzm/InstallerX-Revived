@@ -37,6 +37,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.rosan.installer.ui.core.icons.AppIcons
 import com.rosan.installer.ui.feature.settings.config.apply.ApplyViewApp
@@ -115,6 +116,8 @@ fun ApplyItemWidget(
                 } else {
                     MaterialTheme.typography.titleMedium
                 },
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
             )
 
             AnimatedVisibility(visible = showPackageName) {
