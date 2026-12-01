@@ -72,9 +72,6 @@ jobs:
           # CodeQL 分析只读缓存
           cache-read-only: true
 
-      - name: Grant execute permission for gradlew
-        run: chmod +x ./gradlew
-
       - name: Build Android Project
         env:
           GITHUB_ACTOR: ${{ github.actor }}

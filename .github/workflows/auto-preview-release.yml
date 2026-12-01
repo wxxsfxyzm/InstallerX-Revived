@@ -29,6 +29,11 @@ on:
       - 'gradlew'
       - 'gradlew.bat'
 
+# Publishing replaces the previous preview, so runs must not overlap.
+concurrency:
+  group: preview-release
+  cancel-in-progress: false
+
 jobs:
   build_and_prerelease:
     name: Build and Publish Preview
@@ -38,6 +43,7 @@ jobs:
       !startsWith(github.event.head_commit.message, 'chore(release)') &&
       !contains(github.event.head_commit.message, '[skip preview]')
     runs-on: ubuntu-latest
+    timeout-minutes: 60
     permissions:
       contents: write
       packages: read
@@ -71,9 +77,6 @@ jobs:
           cache-read-only: false
           cache-encryption-key: ${{ secrets.GRADLE_CACHE_ENCRYPTION_KEY }}
 
-      - name: Grant execute permission for gradlew
-        run: chmod +x ./gradlew
-
       - name: Decode and set up signing key
         env:
           SIGNING_KEY_STORE_BASE64: ${{ secrets.SIGNING_KEY_STORE_BASE64 }}
@@ -96,6 +99,24 @@ jobs:
           GITHUB_ACTOR: ${{ github.actor }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: ./gradlew assemblePreviewRelease
+
+      - name: Name mapping after the version
+        id: mapping
+        run: |
+          # R8 writes the mapping per variant under outputs/mapping, not next to the APK.
+          MAPPING="app/build/outputs/mapping/PreviewRelease/mapping-${{ steps.vars.outputs.YY_MM }}.${{ steps.vars.outputs.SHORT_SHA }}.txt"
+          cp app/build/outputs/mapping/PreviewRelease/mapping.txt "$MAPPING"
+          echo "path=$MAPPING" >> "$GITHUB_OUTPUT"
+
+      - name: Upload mapping
+        uses: actions/upload-artifact@v7
+        with:
+          name: mapping
+          path: ${{ steps.mapping.outputs.path }}
+          if-no-files-found: error
+          # The preview release is replaced on the next push, so the artifact outlives it for older installs.
+          retention-days: 90
+          archive: false
 
       - name: Find and Rename Preview APKs
         id: rename_apks
@@ -125,20 +146,6 @@ jobs:
 
           echo "apk=${NEW_APK_PATH}" >> $GITHUB_OUTPUT
           echo "version_tag=${VERSION_TAG}" >> $GITHUB_OUTPUT
-
-      - name: Delete old preview release and tag
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          # Use regex to find tags ending with a hex hash of 7 or more characters
-          # Stable tags like 26.03 or 26.03.01 will not match this regex
-          LATEST_TAG=$(git tag --list --sort=-creatordate | grep -E '^[0-9]+\.[0-9]+\.[a-f0-9]{7,}$' | head -n 1)
-          if [[ -n "$LATEST_TAG" ]]; then
-            gh release delete "$LATEST_TAG" --yes || echo "No previous preview release found to delete."
-            git push origin --delete "$LATEST_TAG" || echo "No previous preview tag found to delete."
-          else
-            echo "No preview tag to delete."
-          fi
 
       - name: Generate changelog
         id: changelog
@@ -209,6 +216,21 @@ jobs:
           files: |
             ${{ steps.rename_apks.outputs.apk }}
 
+      - name: Delete older preview releases and tags
+        # Runs after the new release exists, so a failed publish never leaves the repository without a preview.
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          CURRENT_TAG: ${{ steps.rename_apks.outputs.version_tag }}
+        run: |
+          # Preview tags end with a hex hash of 7 or more characters; stable tags like 26.03 or 26.03.01 do not match.
+          for TAG in $(git tag --list | grep -E '^[0-9]+\.[0-9]+\.[a-f0-9]{7,}$'); do
+            if [ "$TAG" = "$CURRENT_TAG" ]; then
+              continue
+            fi
+            gh release delete "$TAG" --yes || echo "No release found for $TAG."
+            git push origin --delete "$TAG" || echo "No remote tag found for $TAG."
+          done
+
       - name: Upload to Telegram
         env:
           API_ID: ${{ secrets.API_ID }}
@@ -220,11 +242,3 @@ jobs:
           pip3 install telethon
           python3 .github/bot.py "${{ steps.rename_apks.outputs.apk }}"
 
-      - name: Upload mapping
-        uses: actions/upload-artifact@v7
-        with:
-          name: mapping
-          # R8 writes the mapping per variant under outputs/mapping, not next to the APK.
-          path: app/build/outputs/mapping/PreviewRelease/mapping.txt
-          retention-days: 15
-          archive: false
