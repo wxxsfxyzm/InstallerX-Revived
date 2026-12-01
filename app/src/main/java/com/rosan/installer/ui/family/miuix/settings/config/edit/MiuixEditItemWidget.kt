@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -44,6 +45,7 @@ import com.rosan.installer.ui.feature.settings.config.edit.dhizukuAwareDescripti
 import com.rosan.installer.ui.miuix.widgets.MiuixHintTextField
 import com.rosan.installer.ui.miuix.widgets.MiuixSwitchWidget
 import com.rosan.installer.ui.util.isSystemPackageInstallerActive
+import com.rosan.installer.ui.util.rememberHoistedTextFieldState
 import org.koin.compose.koinInject
 import top.yukonga.miuix.kmp.basic.ButtonDefaults
 import top.yukonga.miuix.kmp.basic.DropdownItem
@@ -164,18 +166,18 @@ fun MiuixDataAuthorizerWidget(state: EditViewState, dispatch: (EditViewAction) -
 @Composable
 fun MiuixDataCustomizeAuthorizerWidget(state: EditViewState, dispatch: (EditViewAction) -> Unit) {
     if (!state.data.authorizerCustomize) return
-    val customizeAuthorizer = state.data.customizeAuthorizer
+    val textState = rememberHoistedTextFieldState(state.data.customizeAuthorizer) {
+        dispatch(EditViewAction.ChangeDataCustomizeAuthorizer(it))
+    }
     TextField(
         modifier = Modifier
             .fillMaxWidth()
             .padding(vertical = 8.dp, horizontal = 16.dp)
             .focusable(),
-        value = customizeAuthorizer,
-        onValueChange = { dispatch(EditViewAction.ChangeDataCustomizeAuthorizer(it)) },
+        state = textState,
         label = stringResource(id = R.string.config_authorizer_customize),
         useLabelAsPlaceholder = true,
-        singleLine = false,
-        maxLines = 8,
+        lineLimits = TextFieldLineLimits.MultiLine(maxHeightInLines = 8),
     )
 }
 
@@ -454,21 +456,21 @@ fun MiuixDataInstallRequesterWidget(state: EditViewState, dispatch: (EditViewAct
                 .fillMaxWidth()
                 .padding(bottom = 12.dp),
         ) {
+            val textState = rememberHoistedTextFieldState(packageName) {
+                dispatch(EditViewAction.ChangeDataInstallRequester(it))
+            }
             TextField(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(vertical = 8.dp, horizontal = 16.dp)
                     .focusable(),
-                value = packageName,
-                onValueChange = {
-                    dispatch(EditViewAction.ChangeDataInstallRequester(it))
-                },
+                state = textState,
                 colors = TextFieldDefaults.textFieldColors(
                     borderColor = if (isError) MiuixTheme.colorScheme.error else MiuixTheme.colorScheme.primary,
                 ),
                 label = stringResource(id = R.string.config_install_requester),
                 useLabelAsPlaceholder = true,
-                singleLine = true,
+                lineLimits = TextFieldLineLimits.SingleLine,
             )
 
             val displayText = if (packageName.isNotEmpty()) {
@@ -575,19 +577,21 @@ fun MiuixDataInstallerWidget(state: EditViewState, dispatch: (EditViewAction) ->
             .fillMaxWidth()
             .padding(bottom = 12.dp),
     ) {
+        val textState = rememberHoistedTextFieldState(currentInstaller) {
+            dispatch(EditViewAction.ChangeDataInstaller(it))
+        }
         TextField(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(vertical = 8.dp, horizontal = 16.dp)
                 .focusable(),
-            value = currentInstaller,
-            onValueChange = { dispatch(EditViewAction.ChangeDataInstaller(it)) },
+            state = textState,
             colors = TextFieldDefaults.textFieldColors(
                 borderColor = if (isError) MiuixTheme.colorScheme.error else MiuixTheme.colorScheme.primary,
             ),
             label = stringResource(id = R.string.config_installer),
             useLabelAsPlaceholder = true,
-            singleLine = true,
+            lineLimits = TextFieldLineLimits.SingleLine,
         )
 
         if (isError) {

@@ -41,8 +41,8 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
-import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -99,6 +99,7 @@ import com.rosan.installer.ui.miuix.widgets.MiuixDropdown
 import com.rosan.installer.ui.miuix.widgets.rememberMiuixPopupBackdropActive
 import com.rosan.installer.ui.navigation.LocalNavigator
 import com.rosan.installer.ui.theme.InstallerTheme
+import com.rosan.installer.ui.util.rememberHoistedTextFieldState
 import kotlinx.coroutines.launch
 import org.koin.androidx.compose.koinViewModel
 import org.koin.core.parameter.parametersOf
@@ -611,19 +612,20 @@ private fun GlassSearchBar(
         label = "applySearchPillMaterial",
     )
 
+    val textState = rememberHoistedTextFieldState(query, onQueryChange)
+
     BasicTextField(
-        value = query,
-        onValueChange = onQueryChange,
+        state = textState,
         modifier = modifier
             .fillMaxWidth()
             .height(GlassSearchOverlayDefaults.BarHeight)
             .focusRequester(focusRequester),
-        singleLine = true,
+        lineLimits = TextFieldLineLimits.SingleLine,
         textStyle = MiuixTheme.textStyles.body1.copy(color = colors.onSurface),
         cursorBrush = SolidColor(colors.primary),
         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
-        keyboardActions = KeyboardActions(onDone = { keyboard?.hide() }),
-        decorationBox = { field ->
+        onKeyboardAction = { keyboard?.hide() },
+        decorator = { field ->
             Box(
                 modifier = Modifier
                     .fillMaxSize()
@@ -659,12 +661,12 @@ private fun GlassSearchBar(
                         tint = mutedColor,
                     )
                     Box(modifier = Modifier.weight(1f)) {
-                        if (query.isEmpty()) {
+                        if (textState.text.isEmpty()) {
                             Text(text = label, color = mutedColor, style = MiuixTheme.textStyles.body1)
                         }
                         field()
                     }
-                    if (query.isNotEmpty()) {
+                    if (textState.text.isNotEmpty()) {
                         SearchClearButton(
                             onClick = {
                                 onQueryChange("")

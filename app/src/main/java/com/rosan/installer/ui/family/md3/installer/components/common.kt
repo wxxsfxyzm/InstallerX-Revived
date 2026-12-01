@@ -23,6 +23,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.ErrorOutline
 import androidx.compose.material3.ContainedLoadingIndicator
@@ -129,9 +130,9 @@ fun ErrorTextBlock(error: Throwable, modifier: Modifier = Modifier, suggestions:
                     }.trim()
                     Column {
                         Spacer(modifier = Modifier.height(8.dp))
+                        val textState = remember(textToShow) { TextFieldState(textToShow) }
                         BasicTextField(
-                            value = textToShow,
-                            onValueChange = {},
+                            state = textState,
                             readOnly = true,
                             textStyle = LocalTextStyle.current.copy(color = LocalContentColor.current),
                         )

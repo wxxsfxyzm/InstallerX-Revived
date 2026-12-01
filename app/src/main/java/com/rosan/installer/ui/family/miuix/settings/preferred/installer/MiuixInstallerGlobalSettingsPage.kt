@@ -37,6 +37,8 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -547,8 +549,10 @@ private fun MiuixManagedPackagesWidget(
  */
 @Composable
 private fun MiuixAddPackageDialog(onDismiss: () -> Unit, onConfirm: (NamedPackage) -> Unit) {
-    var name by remember { mutableStateOf("") }
-    var packageName by remember { mutableStateOf("") }
+    val nameState = rememberTextFieldState()
+    val name = nameState.text.toString()
+    val packageNameState = rememberTextFieldState()
+    val packageName = packageNameState.text.toString()
     val isConfirmEnabled = name.isNotBlank() && packageName.isNotBlank()
     val showState = remember { mutableStateOf(true) }
 
@@ -560,19 +564,17 @@ private fun MiuixAddPackageDialog(onDismiss: () -> Unit, onConfirm: (NamedPackag
             Column {
                 Spacer(modifier = Modifier.height(8.dp))
                 TextField(
-                    value = name,
-                    onValueChange = { name = it },
+                    state = nameState,
                     label = stringResource(R.string.config_name),
                     useLabelAsPlaceholder = true,
-                    singleLine = true,
+                    lineLimits = TextFieldLineLimits.SingleLine,
                 )
                 Spacer(modifier = Modifier.height(16.dp))
                 TextField(
-                    value = packageName,
-                    onValueChange = { packageName = it },
+                    state = packageNameState,
                     label = stringResource(R.string.config_package_name),
                     useLabelAsPlaceholder = true,
-                    singleLine = true,
+                    lineLimits = TextFieldLineLimits.SingleLine,
                 )
                 Spacer(modifier = Modifier.height(24.dp))
                 Row(
@@ -757,8 +759,10 @@ private fun MiuixManagedUidsWidget(
  */
 @Composable
 private fun MiuixAddUidDialog(onDismiss: () -> Unit, onConfirm: (SharedUid) -> Unit) {
-    var uidName by remember { mutableStateOf("") }
-    var uidValueString by remember { mutableStateOf("") }
+    val uidNameState = rememberTextFieldState()
+    val uidName = uidNameState.text.toString()
+    val uidValueStringState = rememberTextFieldState()
+    val uidValueString = uidValueStringState.text.toString()
     val showState = remember { mutableStateOf(true) }
 
     // Confirm button is enabled if both name and value are not blank and value is a valid integer.
@@ -772,19 +776,17 @@ private fun MiuixAddUidDialog(onDismiss: () -> Unit, onConfirm: (SharedUid) -> U
             Column {
                 Spacer(modifier = Modifier.height(8.dp))
                 TextField(
-                    value = uidName,
-                    onValueChange = { uidName = it },
+                    state = uidNameState,
                     label = stringResource(R.string.config_shared_uid_name),
                     useLabelAsPlaceholder = true,
-                    singleLine = true,
+                    lineLimits = TextFieldLineLimits.SingleLine,
                 )
                 Spacer(modifier = Modifier.height(16.dp))
                 TextField(
-                    value = uidValueString,
-                    onValueChange = { uidValueString = it },
+                    state = uidValueStringState,
                     label = stringResource(R.string.config_shared_uid_value),
                     useLabelAsPlaceholder = true,
-                    singleLine = true,
+                    lineLimits = TextFieldLineLimits.SingleLine,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                 )
                 Spacer(modifier = Modifier.height(24.dp))

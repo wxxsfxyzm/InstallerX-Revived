@@ -12,6 +12,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import androidx.compose.foundation.text.input.TextFieldState
+import androidx.compose.foundation.text.input.clearText
+import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.MutableState
@@ -378,7 +382,8 @@ private fun SelectableRow(text: String, isSelected: Boolean, onClick: () -> Unit
 
 @Composable
 fun MiuixUninstallPackageDialog(showState: MutableState<Boolean>, onDismiss: () -> Unit, onConfirm: (String) -> Unit) {
-    var packageName by remember { mutableStateOf("") }
+    val packageNameState = rememberTextFieldState()
+    val packageName = packageNameState.text.toString()
     val isConfirmEnabled = packageName.isNotBlank()
 
     WindowDialog(
@@ -389,11 +394,10 @@ fun MiuixUninstallPackageDialog(showState: MutableState<Boolean>, onDismiss: () 
             Column {
                 Spacer(modifier = Modifier.height(8.dp))
                 TextField(
-                    value = packageName,
-                    onValueChange = { packageName = it },
+                    state = packageNameState,
                     label = stringResource(R.string.config_package_name),
                     useLabelAsPlaceholder = true,
-                    singleLine = true,
+                    lineLimits = TextFieldLineLimits.SingleLine,
                 )
                 Spacer(modifier = Modifier.height(24.dp))
                 Row(
@@ -413,7 +417,7 @@ fun MiuixUninstallPackageDialog(showState: MutableState<Boolean>, onDismiss: () 
                         text = stringResource(R.string.confirm),
                         onClick = {
                             onConfirm(packageName)
-                            packageName = ""
+                            packageNameState.clearText()
                         },
                         enabled = isConfirmEnabled,
                         colors = ButtonDefaults.textButtonColorsPrimary(),
@@ -505,7 +509,8 @@ fun MiuixCustomGithubProxyUrlDialog(
     onDismiss: () -> Unit,
     onConfirm: (String) -> Unit,
 ) {
-    var url by remember { mutableStateOf(initialUrl) }
+    val urlState = rememberTextFieldState(initialUrl)
+    val url = urlState.text.toString()
     val isConfirmEnabled = url.isNotBlank()
 
     WindowDialog(
@@ -516,11 +521,10 @@ fun MiuixCustomGithubProxyUrlDialog(
             Column {
                 Spacer(modifier = Modifier.height(8.dp))
                 TextField(
-                    value = url,
-                    onValueChange = { url = it },
+                    state = urlState,
                     label = "GHProxy URL",
                     useLabelAsPlaceholder = true,
-                    singleLine = true,
+                    lineLimits = TextFieldLineLimits.SingleLine,
                 )
                 Spacer(modifier = Modifier.height(24.dp))
                 Row(
@@ -558,7 +562,8 @@ fun MiuixCustomAuthorizerDialog(
     onDismiss: () -> Unit,
     onConfirm: (String) -> Unit,
 ) {
-    var authorizer by remember(initialAuthorizer) { mutableStateOf(initialAuthorizer) }
+    val authorizerState = remember(initialAuthorizer) { TextFieldState(initialAuthorizer) }
+    val authorizer = authorizerState.text.toString()
 
     WindowDialog(
         show = showState.value,
@@ -568,12 +573,10 @@ fun MiuixCustomAuthorizerDialog(
             Column {
                 Spacer(modifier = Modifier.height(8.dp))
                 TextField(
-                    value = authorizer,
-                    onValueChange = { authorizer = it },
+                    state = authorizerState,
                     label = stringResource(R.string.config_authorizer_customize),
                     useLabelAsPlaceholder = true,
-                    singleLine = false,
-                    maxLines = 4,
+                    lineLimits = TextFieldLineLimits.MultiLine(maxHeightInLines = 4),
                 )
                 Spacer(modifier = Modifier.height(24.dp))
                 Row(
