@@ -17,7 +17,9 @@ internal class ApplyAppIndexEntry(val app: ApplyViewApp) {
 /**
  * Compares labels so Chinese sorts by pinyin and Latin letters alphabetically, ignoring case.
  *
- * Keys come from one collator so every load compares with the same rules.
+ * The order between scripts comes from the platform: Android's ICU collation places Chinese labels
+ * before Latin ones, while the JVM places Latin first. Keys come from one collator so every load
+ * compares with the same rules.
  */
 internal object LabelCollation {
     private val collator = Collator.getInstance(Locale.SIMPLIFIED_CHINESE).apply {

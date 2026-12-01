@@ -75,19 +75,27 @@ class ApplyAppFilterTest {
         )
     }
 
+    private suspend fun sortedLabels(vararg labels: String) = filterAndSortApps(
+        labels.map { app(it, it) }.toApplyIndex(),
+        emptySet(),
+        "",
+        false,
+        OrderType.Label,
+        false,
+        false,
+    ).map { it.packageName }
+
+    // The order between Latin and Chinese differs between the JVM and Android, so only orders within
+    // one script are checked here.
     @Test
-    fun `labels sort Latin alphabetically ignoring case, then Chinese by pinyin`() = runTest {
-        val mixed = listOf(
-            app("t", "腾讯"),
-            app("z", "zebra"),
-            app("b", "百度"),
-            app("B", "Bilibili"),
-            app("a", "alipay"),
-            app("y", "阿里"),
-        ).toApplyIndex()
-        val sorted = filterAndSortApps(mixed, emptySet(), "", false, OrderType.Label, false, false)
-        // Chinese collation places Latin before Han: alipay, Bilibili, zebra, 阿 (a), 百 (bai), 腾 (teng)
-        assertEquals(listOf("a", "B", "z", "y", "b", "t"), sorted.map { it.packageName })
+    fun `Latin labels sort alphabetically ignoring case`() = runTest {
+        assertEquals(listOf("alipay", "Bilibili", "zebra"), sortedLabels("zebra", "Bilibili", "alipay"))
+    }
+
+    @Test
+    fun `Chinese labels sort by pinyin`() = runTest {
+        // 阿 (a), 百 (bai), 腾 (teng)
+        assertEquals(listOf("阿里", "百度", "腾讯"), sortedLabels("腾讯", "百度", "阿里"))
     }
 
     @Test
