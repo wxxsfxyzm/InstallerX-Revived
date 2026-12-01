@@ -17,20 +17,29 @@ import com.rosan.installer.domain.settings.repository.BooleanSetting
 import com.rosan.installer.domain.settings.repository.StringSetting
 import com.rosan.installer.domain.settings.usecase.config.ToggleAppTargetConfigUseCase
 import com.rosan.installer.domain.settings.usecase.settings.UpdateSettingUseCase
+import java.util.concurrent.ConcurrentHashMap
+import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.debounce
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.flow.stateIn
-import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import org.koin.core.component.KoinComponent
 
+@OptIn(FlowPreview::class, ExperimentalCoroutinesApi::class)
 class ApplyViewModel(
     private val id: Long,
     appSettingsRepo: AppSettingsRepository,
@@ -52,9 +61,9 @@ class ApplyViewModel(
     )
     private val _search = MutableStateFlow("")
 
-    // Map to hold loaded icons as ImageBitmap for Compose
-    private val _displayIcons = MutableStateFlow<Map<String, ImageBitmap?>>(emptyMap())
-    private val iconJobs = mutableMapOf<String, Job>()
+    // Loaded icons, read by each list row. Not part of the UI state, so a finished icon only
+    // recomposes its own row. Bitmaps are shared with AppIconCache, which owns the memory budget.
+    private val loadedIcons = ConcurrentHashMap<String, ImageBitmap>()
 
     // Helper data class to group the specific apply settings
     private data class ApplyPrefs(
@@ -82,73 +91,47 @@ class ApplyViewModel(
         prefs.copy(showUnknownScope = showUnknownScope)
     }
 
-    // Heavy lifting: filter and sort apps on a background thread to prevent UI stuttering
+    // Search text is computed once per loaded app list, not on every keystroke.
+    private val appIndexFlow = _apps
+        .map { it.data }
+        .distinctUntilChanged { old, new -> old === new }
+        .map { it.toApplyIndex() }
+        .flowOn(Dispatchers.Default)
+
+    // Typing waits briefly before filtering; clearing the query applies at once.
+    private val searchQueryFlow = _search.debounce { if (it.isEmpty()) 0.milliseconds else SEARCH_DEBOUNCE }
+
+    private data class FilterInput(
+        val index: List<ApplyAppIndexEntry>,
+        val selectedPackages: Set<String>,
+        val query: String,
+        val prefs: ApplyPrefs,
+    )
+
+    // Filter and sort on a background thread, cancelling the previous pass when the input changes.
     private val processedAppsFlow = combine(
-        _apps,
+        appIndexFlow,
         _appEntities,
-        _search,
+        searchQueryFlow,
         applyPrefsFlow,
-    ) { appsState, entitiesState, searchQuery, prefs ->
-        val rawApps = appsState.data
-        if (rawApps.isEmpty()) return@combine emptyList<ApplyViewApp>()
-
-        // Pre-build a set for O(1) lookup performance
-        val selectedPackages = entitiesState.data.mapNotNull { it.packageName }.toSet()
-        val orderType = runCatching { ApplyViewState.OrderType.valueOf(prefs.orderTypeStr) }
-            .getOrDefault(ApplyViewState.OrderType.Label)
-
-        // Filter apps based on settings and search query
-        val filtered = rawApps.filter { app ->
-            val matchSystem = prefs.showSystemApp || !app.isSystemApp
-            val matchSearch = searchQuery.isEmpty() ||
-                app.packageName.contains(searchQuery, ignoreCase = true) ||
-                (app.label?.contains(searchQuery, ignoreCase = true) == true)
-            matchSystem && matchSearch
-        }
-
-        // Build sorting comparators
-        val comparators = mutableListOf<(ApplyViewApp) -> Comparable<*>?>()
-
-        // Priority 1: Selected apps first
-        if (prefs.selectedFirst) {
-            comparators.add { app -> if (selectedPackages.contains(app.packageName)) 0 else 1 }
-        }
-
-        val getProperty: (ApplyViewApp, ApplyViewState.OrderType) -> Comparable<*>? = { app, type ->
-            when (type) {
-                ApplyViewState.OrderType.Label -> app.label ?: ""
-                ApplyViewState.OrderType.PackageName -> app.packageName
-                ApplyViewState.OrderType.FirstInstallTime -> app.firstInstallTime
-            }
-        }
-
-        // Priority 2: Primary selected sort order
-        comparators.add { app -> getProperty(app, orderType) }
-
-        // Priority 3: Fallback properties to maintain deterministic ordering
-        ApplyViewState.OrderType.entries.filter { it != orderType }.forEach { fallbackType ->
-            comparators.add { app -> getProperty(app, fallbackType) }
-        }
-
-        // Execute sorting
-        var finalComparator = compareBy(*comparators.toTypedArray())
-        if (prefs.orderInReverse) {
-            finalComparator = finalComparator.reversed()
-        }
-
-        filtered.sortedWith(finalComparator)
+    ) { index, entitiesState, searchQuery, prefs ->
+        FilterInput(index, entitiesState.data.mapNotNull { it.packageName }.toSet(), searchQuery, prefs)
+    }.mapLatest { input ->
+        filterAndSortApps(
+            index = input.index,
+            selectedPackages = input.selectedPackages,
+            query = input.query,
+            showSystemApp = input.prefs.showSystemApp,
+            orderType = input.prefs.orderType(),
+            orderInReverse = input.prefs.orderInReverse,
+            selectedFirst = input.prefs.selectedFirst,
+        )
     }.flowOn(Dispatchers.Default)
 
     // Intermediate state to avoid exceeding combine's argument limit
-    private data class UiStateData(val applyPrefs: ApplyPrefs, val search: String, val icons: Map<String, ImageBitmap?>)
+    private data class UiStateData(val applyPrefs: ApplyPrefs, val search: String)
 
-    private val uiStateFlow = combine(
-        applyPrefsFlow,
-        _search,
-        _displayIcons,
-    ) { prefs, search, icons ->
-        UiStateData(prefs, search, icons)
-    }
+    private val uiStateFlow = combine(applyPrefsFlow, _search, ::UiStateData)
 
     // Combine all flows to generate the final UI state
     val state: StateFlow<ApplyViewState> = combine(
@@ -157,15 +140,11 @@ class ApplyViewModel(
         _appEntities,
         processedAppsFlow,
     ) { uiData, apps, appEntities, checkedApps ->
-        val orderType = runCatching { ApplyViewState.OrderType.valueOf(uiData.applyPrefs.orderTypeStr) }
-            .getOrDefault(ApplyViewState.OrderType.Label)
-
         ApplyViewState(
             apps = apps,
             appEntities = appEntities,
             checkedApps = checkedApps,
-            displayIcons = uiData.icons,
-            orderType = orderType,
+            orderType = uiData.applyPrefs.orderType(),
             orderInReverse = uiData.applyPrefs.orderInReverse,
             selectedFirst = uiData.applyPrefs.selectedFirst,
             showSystemApp = uiData.applyPrefs.showSystemApp,
@@ -189,8 +168,6 @@ class ApplyViewModel(
             ApplyViewAction.LoadApps -> loadApps()
 
             ApplyViewAction.LoadAppEntities -> collectAppEntities()
-
-            is ApplyViewAction.LoadIcon -> loadAppIcon(action.packageName)
 
             is ApplyViewAction.ApplyPackageName -> applyPackageName(action.packageName, action.applied)
 
@@ -227,6 +204,7 @@ class ApplyViewModel(
         loadAppsJob = viewModelScope.launch(Dispatchers.IO) {
             _apps.value = _apps.value.copy(progress = ViewContent.Progress.Loading)
             clearAppIconCache(sessionId = SETTINGS_APP_LIST)
+            loadedIcons.clear()
             if (_apps.value.data.isNotEmpty()) delay(1.5.seconds)
             val list = systemAppProvider.getInstalledApps()
             _apps.value = _apps.value.copy(data = list, progress = ViewContent.Progress.Loaded)
@@ -254,23 +232,30 @@ class ApplyViewModel(
         }
     }
 
-    private fun loadAppIcon(packageName: String) {
-        if (_displayIcons.value.containsKey(packageName) || iconJobs[packageName]?.isActive == true) return
+    /** The icon already loaded for [app], read synchronously so a row recomposed while scrolling does not flash. */
+    fun peekIcon(app: ApplyViewApp): ImageBitmap? = loadedIcons[app.iconKey]
 
-        // Set initial state to null to indicate loading
-        _displayIcons.update { it + (packageName to null) }
-
-        iconJobs[packageName] = viewModelScope.launch(Dispatchers.IO) {
-            val iconBitmap = getAppIcon(
+    /** Load the icon for [app]. Concurrent requests share one load in [GetAppIconUseCase]. */
+    suspend fun loadIcon(app: ApplyViewApp): ImageBitmap? {
+        loadedIcons[app.iconKey]?.let { return it }
+        val bitmap = withContext(Dispatchers.IO) {
+            getAppIcon(
                 sessionId = SETTINGS_APP_LIST,
-                packageName = packageName,
-                iconSizePx = 144,
+                packageName = app.packageName,
+                iconSizePx = ICON_SIZE_PX,
                 preferSystemIcon = true,
             )
+        } ?: return null
+        return loadedIcons.getOrPut(app.iconKey) { bitmap.asImageBitmap() }
+    }
 
-            val finalImageBitmap = iconBitmap?.asImageBitmap()
+    private val ApplyViewApp.iconKey: String get() = "$packageName:$lastUpdateTime"
 
-            _displayIcons.update { it + (packageName to finalImageBitmap) }
-        }
+    private fun ApplyPrefs.orderType(): ApplyViewState.OrderType = runCatching { ApplyViewState.OrderType.valueOf(orderTypeStr) }
+        .getOrDefault(ApplyViewState.OrderType.Label)
+
+    private companion object {
+        const val ICON_SIZE_PX = 144
+        val SEARCH_DEBOUNCE = 120.milliseconds
     }
 }

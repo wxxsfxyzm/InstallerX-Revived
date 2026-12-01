@@ -10,21 +10,37 @@ import com.rosan.installer.domain.settings.provider.SystemAppProvider
 import com.rosan.installer.util.pm.compatVersionCode
 import com.rosan.installer.util.pm.getCompatInstalledPackages
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 
 class SystemAppProviderImpl(private val context: Context) : SystemAppProvider {
+    private val labelCache = AppLabelCache()
+    private val labelCacheMutex = Mutex()
+
     override suspend fun getInstalledApps(): List<InstalledAppTarget> = withContext(Dispatchers.IO) {
-        val packageManager = context.packageManager
-        packageManager.getCompatInstalledPackages(0).map {
-            InstalledAppTarget(
-                packageName = it.packageName,
-                versionName = it.versionName,
-                versionCode = it.compatVersionCode,
-                firstInstallTime = it.firstInstallTime,
-                lastUpdateTime = it.lastUpdateTime,
-                isSystemApp = it.applicationInfo!!.flags.hasFlag(ApplicationInfo.FLAG_SYSTEM),
-                label = it.applicationInfo?.loadLabel(packageManager)?.toString() ?: "",
-            )
+        labelCacheMutex.withLock {
+            labelCache.useConfiguration(context.resources.configuration.locales.toLanguageTags())
+            val packageManager = context.packageManager
+            val apps = packageManager.getCompatInstalledPackages(0).map {
+                currentCoroutineContext().ensureActive()
+                val appInfo = it.applicationInfo
+                InstalledAppTarget(
+                    packageName = it.packageName,
+                    versionName = it.versionName,
+                    versionCode = it.compatVersionCode,
+                    firstInstallTime = it.firstInstallTime,
+                    lastUpdateTime = it.lastUpdateTime,
+                    isSystemApp = appInfo!!.flags.hasFlag(ApplicationInfo.FLAG_SYSTEM),
+                    label = labelCache.getOrLoad(it.packageName, it.lastUpdateTime, appInfo.sourceDir) {
+                        appInfo.loadLabel(packageManager).toString()
+                    },
+                )
+            }
+            labelCache.retain(apps.mapTo(HashSet()) { it.packageName })
+            apps
         }
     }
 }

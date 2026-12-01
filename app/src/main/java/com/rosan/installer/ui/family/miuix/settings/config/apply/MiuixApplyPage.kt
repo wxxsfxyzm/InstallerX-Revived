@@ -92,6 +92,7 @@ import com.rosan.installer.ui.feature.settings.config.apply.ApplyViewApp
 import com.rosan.installer.ui.feature.settings.config.apply.ApplyViewModel
 import com.rosan.installer.ui.feature.settings.config.apply.ApplyViewState
 import com.rosan.installer.ui.feature.settings.config.apply.ViewContent
+import com.rosan.installer.ui.feature.settings.config.apply.rememberApplyAppIcon
 import com.rosan.installer.ui.miuix.theme.getMiuixAppBarColor
 import com.rosan.installer.ui.miuix.theme.installerMiuixBlurEffect
 import com.rosan.installer.ui.miuix.theme.rememberMiuixBlurBackdrop
@@ -500,13 +501,7 @@ fun MiuixApplyPage(id: Long, useBlur: Boolean, viewModel: ApplyViewModel = koinV
                                     }
 
                                     val isApplied = appliedPackageSet.contains(app.packageName)
-                                    // Dispatch action to load the icon when the item becomes visible
-                                    LaunchedEffect(app.packageName) {
-                                        viewModel.dispatch(ApplyViewAction.LoadIcon(app.packageName))
-                                    }
-
-                                    // Retrieve the dynamically loaded icon from the state
-                                    val iconBitmap = uiState.displayIcons[app.packageName]
+                                    val iconBitmap by rememberApplyAppIcon(viewModel, app)
 
                                     ItemWidget(
                                         modifier = Modifier

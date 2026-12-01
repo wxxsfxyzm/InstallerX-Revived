@@ -2,7 +2,6 @@
 // Copyright (C) 2023-2026 iamr0s InstallerX Revived contributors
 package com.rosan.installer.ui.feature.settings.config.apply
 
-import androidx.compose.ui.graphics.ImageBitmap
 import com.rosan.installer.domain.settings.model.app.AppModel
 
 data class ApplyViewState(
@@ -17,8 +16,6 @@ data class ApplyViewState(
     ),
 
     val checkedApps: List<ApplyViewApp> = emptyList(),
-
-    val displayIcons: Map<String, ImageBitmap?> = emptyMap(),
 
     val orderType: OrderType = OrderType.Label,
     val orderInReverse: Boolean = false,

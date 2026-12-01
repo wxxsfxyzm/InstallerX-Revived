@@ -3,7 +3,6 @@ package com.rosan.installer.ui.feature.settings.config.apply
 sealed interface ApplyViewAction {
     data object LoadApps : ApplyViewAction
     data object LoadAppEntities : ApplyViewAction
-    data class LoadIcon(val packageName: String) : ApplyViewAction
     data class ApplyPackageName(val packageName: String?, val applied: Boolean) : ApplyViewAction
 
     data class Order(val type: ApplyViewState.OrderType) : ApplyViewAction

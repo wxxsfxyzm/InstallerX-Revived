@@ -78,6 +78,7 @@ import com.rosan.installer.ui.feature.settings.config.apply.ApplyViewAction
 import com.rosan.installer.ui.feature.settings.config.apply.ApplyViewModel
 import com.rosan.installer.ui.feature.settings.config.apply.ApplyViewState
 import com.rosan.installer.ui.feature.settings.config.apply.ViewContent
+import com.rosan.installer.ui.feature.settings.config.apply.rememberApplyAppIcon
 import com.rosan.installer.ui.md3.theme.getMaterial3AppBarColor
 import com.rosan.installer.ui.md3.theme.installerMaterial3BlurEffect
 import com.rosan.installer.ui.md3.theme.rememberMaterial3BlurBackdrop
@@ -376,13 +377,7 @@ private fun ItemsWidget(
 
             val isApplied = appliedPackageSet.contains(app.packageName)
 
-            // Dispatch action to load the icon dynamically when the item becomes visible
-            LaunchedEffect(app.packageName) {
-                viewModel.dispatch(ApplyViewAction.LoadIcon(app.packageName))
-            }
-
-            // Retrieve the dynamically loaded icon from the managed state
-            val iconBitmap = uiState.displayIcons[app.packageName]
+            val iconBitmap by rememberApplyAppIcon(viewModel, app)
 
             ApplyItemWidget(
                 modifier = Modifier.animateItem(
