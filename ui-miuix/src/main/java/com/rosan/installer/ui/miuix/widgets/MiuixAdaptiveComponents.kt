@@ -66,7 +66,7 @@ fun MiuixAdaptiveTopAppBar(
             isContentScrolled = isContentScrolled ?: hasContentScroll,
             modifier = modifier,
             expandable = !isWide,
-            progressiveBlur = true,
+            progressiveBlur = backdrop != null,
             backdrop = backdrop,
             style = GlassDefaults.style(isDark),
             scrollBehavior = scrollBehavior,

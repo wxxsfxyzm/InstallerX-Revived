@@ -62,8 +62,9 @@ internal fun InstallerMiuixComponentHost(
     content: @Composable (MiuixComponentScope) -> Unit,
 ) {
     val useGlass = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && useOs4 && isRenderEffectSupported()
-    val contentBackdrop = rememberMiuixBlurBackdrop(useGlass || useBlur)
-    val pageBackdrop = rememberMiuixBlurBackdrop(useGlass)
+    // Without blur, OS4 glass components receive no backdrop and draw their solid fallback.
+    val contentBackdrop = rememberMiuixBlurBackdrop(useBlur)
+    val pageBackdrop = rememberMiuixBlurBackdrop(useGlass && useBlur)
     val scope = remember(useGlass, contentBackdrop, pageBackdrop, popupInRootScaffold) {
         MiuixComponentScope(useGlass, contentBackdrop, pageBackdrop, popupInRootScaffold)
     }

@@ -86,77 +86,77 @@ internal fun InstallerNavContainer(uiState: ThemeState, backdropColor: Color, pa
             effects = effects,
         ) {
             entry<Route.Main> { key ->
-                InstallerNavEntry(pageTheme, interceptPredictiveBack, onBack) {
+                InstallerNavEntry(pageTheme, interceptPredictiveBack, uiState.useBlur, onBack) {
                     host.RouteContent(key, uiState, sharedViewModel)
                 }
             }
             entry<Route.EditConfig>(swipeDismiss = NavSwipeDirection.None) { key ->
-                InstallerNavEntry(pageTheme, interceptPredictiveBack, onBack, hostGlassDropdowns = true) {
+                InstallerNavEntry(pageTheme, interceptPredictiveBack, uiState.useBlur, onBack, hostGlassDropdowns = true) {
                     host.RouteContent(key, uiState, sharedViewModel)
                 }
             }
             entry<Route.ApplyConfig>(swipeDismiss = swipeBackDirection) { key ->
-                InstallerNavEntry(pageTheme, interceptPredictiveBack, onBack) {
+                InstallerNavEntry(pageTheme, interceptPredictiveBack, uiState.useBlur, onBack) {
                     host.RouteContent(key, uiState, sharedViewModel)
                 }
             }
             entry<Route.About>(swipeDismiss = swipeBackDirection) { key ->
-                InstallerNavEntry(pageTheme, interceptPredictiveBack, onBack) {
+                InstallerNavEntry(pageTheme, interceptPredictiveBack, uiState.useBlur, onBack) {
                     host.RouteContent(key, uiState, sharedViewModel)
                 }
             }
             entry<Route.OpenSourceLicense>(swipeDismiss = swipeBackDirection) { key ->
-                InstallerNavEntry(pageTheme, interceptPredictiveBack, onBack) {
+                InstallerNavEntry(pageTheme, interceptPredictiveBack, uiState.useBlur, onBack) {
                     host.RouteContent(key, uiState, sharedViewModel)
                 }
             }
             entry<Route.Theme>(swipeDismiss = swipeBackDirection) { key ->
-                InstallerNavEntry(pageTheme, interceptPredictiveBack, onBack) {
+                InstallerNavEntry(pageTheme, interceptPredictiveBack, uiState.useBlur, onBack) {
                     host.RouteContent(key, uiState, sharedViewModel)
                 }
             }
             entry<Route.Network>(swipeDismiss = swipeBackDirection) { key ->
-                InstallerNavEntry(pageTheme, interceptPredictiveBack, onBack, hostGlassDropdowns = true) {
+                InstallerNavEntry(pageTheme, interceptPredictiveBack, uiState.useBlur, onBack, hostGlassDropdowns = true) {
                     host.RouteContent(key, uiState, sharedViewModel)
                 }
             }
             entry<Route.InstallerGlobal>(swipeDismiss = swipeBackDirection) { key ->
-                InstallerNavEntry(pageTheme, interceptPredictiveBack, onBack, hostGlassDropdowns = true) {
+                InstallerNavEntry(pageTheme, interceptPredictiveBack, uiState.useBlur, onBack, hostGlassDropdowns = true) {
                     host.RouteContent(key, uiState, sharedViewModel)
                 }
             }
             entry<Route.AuthorizerCust>(swipeDismiss = swipeBackDirection) { key ->
-                InstallerNavEntry(pageTheme, interceptPredictiveBack, onBack) {
+                InstallerNavEntry(pageTheme, interceptPredictiveBack, uiState.useBlur, onBack) {
                     host.RouteContent(key, uiState, sharedViewModel)
                 }
             }
             entry<Route.DialogSettings>(swipeDismiss = swipeBackDirection) { key ->
-                InstallerNavEntry(pageTheme, interceptPredictiveBack, onBack, hostGlassDropdowns = true) {
+                InstallerNavEntry(pageTheme, interceptPredictiveBack, uiState.useBlur, onBack, hostGlassDropdowns = true) {
                     host.RouteContent(key, uiState, sharedViewModel)
                 }
             }
             entry<Route.NotificationSettings>(swipeDismiss = swipeBackDirection) { key ->
-                InstallerNavEntry(pageTheme, interceptPredictiveBack, onBack, hostGlassDropdowns = true) {
+                InstallerNavEntry(pageTheme, interceptPredictiveBack, uiState.useBlur, onBack, hostGlassDropdowns = true) {
                     host.RouteContent(key, uiState, sharedViewModel)
                 }
             }
             entry<Route.UninstallerGlobal>(swipeDismiss = swipeBackDirection) { key ->
-                InstallerNavEntry(pageTheme, interceptPredictiveBack, onBack) {
+                InstallerNavEntry(pageTheme, interceptPredictiveBack, uiState.useBlur, onBack) {
                     host.RouteContent(key, uiState, sharedViewModel)
                 }
             }
             entry<Route.Lab>(swipeDismiss = swipeBackDirection) { key ->
-                InstallerNavEntry(pageTheme, interceptPredictiveBack, onBack, hostGlassDropdowns = true) {
+                InstallerNavEntry(pageTheme, interceptPredictiveBack, uiState.useBlur, onBack, hostGlassDropdowns = true) {
                     host.RouteContent(key, uiState, sharedViewModel)
                 }
             }
             entry<Route.DefaultInstaller>(swipeDismiss = swipeBackDirection) { key ->
-                InstallerNavEntry(pageTheme, interceptPredictiveBack, onBack) {
+                InstallerNavEntry(pageTheme, interceptPredictiveBack, uiState.useBlur, onBack) {
                     host.RouteContent(key, uiState, sharedViewModel)
                 }
             }
             entry<Route.Priv>(swipeDismiss = swipeBackDirection) { key ->
-                InstallerNavEntry(pageTheme, interceptPredictiveBack, onBack) {
+                InstallerNavEntry(pageTheme, interceptPredictiveBack, uiState.useBlur, onBack) {
                     host.RouteContent(key, uiState, sharedViewModel)
                 }
             }
@@ -168,6 +168,7 @@ internal fun InstallerNavContainer(uiState: ThemeState, backdropColor: Color, pa
 private fun InstallerNavEntry(
     pageTheme: SettingsPageTheme,
     interceptPredictiveBack: Boolean,
+    useBlur: Boolean,
     onBack: () -> Unit,
     hostGlassDropdowns: Boolean = false,
     content: @Composable () -> Unit,
@@ -185,7 +186,7 @@ private fun InstallerNavEntry(
         if (hostGlassDropdowns && InstallerTheme.useMiuixOs4) {
             InstallerMiuixComponentHost(
                 useOs4 = true,
-                useBlur = true,
+                useBlur = useBlur,
                 modifier = Modifier.fillMaxSize(),
                 containerColor = Color.Transparent,
             ) { scope ->

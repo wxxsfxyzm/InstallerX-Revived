@@ -189,7 +189,7 @@ fun MiuixApplyPage(id: Long, useBlur: Boolean, viewModel: ApplyViewModel = koinV
 
     val topBarBackdrop = rememberMiuixBlurBackdrop(useBlur)
     // OS4 popups sample the whole page, bars included, so they are hosted outside the Scaffold.
-    val menuBackdrop = rememberMiuixBlurBackdrop(useOs4)
+    val menuBackdrop = rememberMiuixBlurBackdrop(useOs4 && useBlur)
     val moreMenuAnchor = rememberGlassPopupAnchor()
     var showMoreMenu by remember { mutableStateOf(false) }
     val orderMenuAnchor = rememberGlassPopupAnchor()

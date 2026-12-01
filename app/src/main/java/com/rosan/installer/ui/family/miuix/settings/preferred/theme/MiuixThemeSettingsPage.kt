@@ -177,7 +177,7 @@ fun MiuixThemeSettingsPage(
                                 checked = uiState.useAmoled,
                                 onCheckedChange = { viewModel.dispatch(ThemeSettingsAction.SetUseAmoled(it)) },
                             )
-                            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && !useOs4) {
+                            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
                                 MiuixSwitchWidget(
                                     title = stringResource(R.string.theme_settings_use_blur),
                                     description = stringResource(R.string.theme_settings_use_blur_desc),

@@ -115,7 +115,7 @@ fun MiuixHistoryPage(
     }
     val layoutDirection = LocalLayoutDirection.current
     val topBarBackdrop = rememberMiuixBlurBackdrop(enableBlur)
-    val menuBackdrop = rememberMiuixBlurBackdrop(useOs4)
+    val menuBackdrop = rememberMiuixBlurBackdrop(useOs4 && enableBlur)
     val historyMenuAnchor = rememberGlassPopupAnchor()
     var showHistoryMenu by remember { mutableStateOf(false) }
     val historyMenuActive = rememberMiuixPopupBackdropActive(showHistoryMenu)

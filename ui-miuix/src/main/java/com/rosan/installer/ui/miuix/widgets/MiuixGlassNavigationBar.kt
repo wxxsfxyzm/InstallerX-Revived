@@ -32,7 +32,7 @@ fun MiuixGlassNavigationBar(
     items: List<NavigationItem>,
     selectedIndex: Int,
     onSelect: (Int) -> Unit,
-    backdrop: Backdrop,
+    backdrop: Backdrop?,
     isDark: Boolean,
     modifier: Modifier = Modifier,
     trailingAction: (@Composable () -> Unit)? = null,
@@ -132,7 +132,7 @@ fun MiuixGlassNavigationBar(
 @Composable
 fun MiuixGlassNavigationAction(
     onClick: () -> Unit,
-    backdrop: Backdrop,
+    backdrop: Backdrop?,
     isDark: Boolean,
     modifier: Modifier = Modifier,
     content: @Composable () -> Unit,

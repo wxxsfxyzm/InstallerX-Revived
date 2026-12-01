@@ -86,8 +86,11 @@ private fun SettingsFloatingBottomBar(
     useOs4: Boolean,
     floatingBottomBarMode: FloatingBottomBarMode,
     floatingBackdrop: MiuixLayerBackdrop,
+    useBlur: Boolean,
 ) {
     val navigator = LocalNavigator.current
+    // Without blur, the glass bar and its action draw the solid fallback.
+    val glassBackdrop = floatingBackdrop.takeIf { useBlur }
     Box(
         modifier = Modifier.fillMaxWidth(),
     ) {
@@ -101,13 +104,13 @@ private fun SettingsFloatingBottomBar(
                 items = navigationItems,
                 selectedIndex = mainPagerState.selectedPage,
                 onSelect = { mainPagerState.animateToPage(it) },
-                backdrop = floatingBackdrop,
+                backdrop = glassBackdrop,
                 isDark = InstallerTheme.isDark,
                 trailingAction = if (mainPagerState.selectedPage == 1) {
                     {
                         MiuixGlassNavigationAction(
                             onClick = { navigator.push(Route.EditConfig(-1)) },
-                            backdrop = floatingBackdrop,
+                            backdrop = glassBackdrop,
                             isDark = InstallerTheme.isDark,
                         ) {
                             Icon(
@@ -193,6 +196,7 @@ fun SettingsCompactLayout(
                     useOs4 = useOs4,
                     floatingBottomBarMode = floatingBottomBarMode,
                     floatingBackdrop = floatingBackdrop,
+                    useBlur = miuixBackdrop != null,
                 )
             } else if (!useFloatingBottomBar) {
                 val blurActive = miuixBackdrop != null
@@ -387,6 +391,7 @@ private fun SettingsWideContent(
                     useOs4 = useOs4,
                     floatingBottomBarMode = floatingBottomBarMode,
                     floatingBackdrop = floatingBackdrop,
+                    useBlur = miuixBackdrop != null,
                 )
             }
         },
@@ -456,7 +461,8 @@ private fun SettingsPagerContent(
         overscrollEffect = null,
         beyondViewportPageCount = 1,
         modifier = modifier
-            .then(if (useFloatingBottomBar && floatingBackdrop != null) Modifier.miuixLayerBackdrop(floatingBackdrop) else Modifier)
+            // The floating bar only samples this layer while blur is on.
+            .then(if (useFloatingBottomBar && floatingBackdrop != null && miuixBackdrop != null) Modifier.miuixLayerBackdrop(floatingBackdrop) else Modifier)
             .then(if (!useFloatingBottomBar && miuixBackdrop != null) Modifier.miuixLayerBackdrop(miuixBackdrop) else Modifier),
     ) { page ->
         val useBlur = floatingBackdrop != null && miuixBackdrop != null
