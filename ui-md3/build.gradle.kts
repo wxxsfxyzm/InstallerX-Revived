@@ -13,7 +13,6 @@ android {
 
 dependencies {
     api(projects.uiCore)
-    api(projects.uiEffects)
     api(libs.compose.material3)
 
     implementation(libs.androidx.activity.compose)

@@ -210,6 +210,7 @@ dependencies {
     implementation(libs.androidx.core)
     implementation(libs.androidx.biometric)
     implementation(libs.androidx.lifecycle)
+    implementation(libs.androidx.lifecycle.runtime.compose)
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.datastore.preferences)
     implementation(libs.androidx.splashscreen)
@@ -250,7 +251,7 @@ dependencies {
     implementation(libs.iamr0s.dhizuku.api)
 
     implementation(projects.appProcess)
-    implementation(projects.uiColor)
+    implementation(projects.uiCore)
     implementation(projects.uiMd3)
     implementation(projects.uiMiuix)
 

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // Copyright (C) 2026 InstallerX Revived contributors
-package com.rosan.installer.ui.color
+package com.rosan.installer.ui.core.color
 
 import androidx.compose.runtime.Immutable
 import androidx.compose.ui.graphics.Color

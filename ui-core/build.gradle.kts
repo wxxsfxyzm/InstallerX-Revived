@@ -4,7 +4,7 @@ plugins {
 }
 
 installerxPublication {
-    description.set("Design-system-independent Compose primitives from InstallerX")
+    description.set("Shared colors, icons, effects, and primitives for InstallerX UI families")
 }
 
 android {
@@ -13,8 +13,15 @@ android {
 
 dependencies {
     api(platform(libs.androidx.compose.bom))
-    api(libs.androidx.lifecycle.runtime.compose)
     api(libs.compose.foundation)
     api(libs.compose.materialIcons)
     api(libs.compose.ui)
+    // ColorScheme is the color contract shared by every UI family.
+    api(libs.compose.material3)
+    api(libs.miuix.blur)
+
+    implementation(libs.androidx.annotation)
+    implementation(libs.kotlinx.coroutines.core)
+    implementation(libs.materialKolor)
+    implementation(libs.miuix.material)
 }

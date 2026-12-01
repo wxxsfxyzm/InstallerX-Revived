@@ -51,7 +51,6 @@ import com.rosan.installer.core.env.DeviceConfig
 import com.rosan.installer.domain.settings.model.config.Authorizer
 import com.rosan.installer.domain.settings.model.preferences.RootMode
 import com.rosan.installer.ui.core.widgets.card.AnimatedFluidBackground
-import com.rosan.installer.ui.core.widgets.util.OnLifecycleEvent
 import com.rosan.installer.ui.feature.settings.home.HomePageViewAction
 import com.rosan.installer.ui.feature.settings.home.HomePageViewModel
 import com.rosan.installer.ui.md3.theme.getMaterial3AppBarColor
@@ -61,6 +60,7 @@ import com.rosan.installer.ui.md3.widgets.setting.BaseWidget
 import com.rosan.installer.ui.md3.widgets.setting.SegmentedColumn
 import com.rosan.installer.ui.navigation.LocalNavigator
 import com.rosan.installer.ui.navigation.Route
+import com.rosan.installer.ui.util.OnLifecycleEvent
 import org.koin.androidx.compose.koinViewModel
 import top.yukonga.miuix.kmp.blur.layerBackdrop
 

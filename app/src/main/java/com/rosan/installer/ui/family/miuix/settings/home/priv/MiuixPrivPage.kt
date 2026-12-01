@@ -29,7 +29,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.rosan.installer.R
 import com.rosan.installer.domain.settings.model.config.Authorizer
 import com.rosan.installer.domain.settings.model.preferences.RootMode
-import com.rosan.installer.ui.core.widgets.util.OnLifecycleEvent
 import com.rosan.installer.ui.family.miuix.widgets.InstallerMiuixBackButton
 import com.rosan.installer.ui.family.miuix.widgets.InstallerMiuixTopAppBar
 import com.rosan.installer.ui.family.miuix.widgets.MiuixCustomAuthorizerDialog
@@ -40,6 +39,7 @@ import com.rosan.installer.ui.miuix.theme.rememberMiuixBlurBackdrop
 import com.rosan.installer.ui.miuix.widgets.InstallerMiuixBackdropSurface
 import com.rosan.installer.ui.miuix.widgets.MiuixSettingsTipCard
 import com.rosan.installer.ui.navigation.LocalNavigator
+import com.rosan.installer.ui.util.OnLifecycleEvent
 import org.koin.androidx.compose.koinViewModel
 import top.yukonga.miuix.kmp.basic.Card
 import top.yukonga.miuix.kmp.basic.MiuixScrollBehavior

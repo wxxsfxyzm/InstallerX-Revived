@@ -63,7 +63,7 @@ import com.rosan.installer.domain.settings.model.preferences.PredictiveBackExitD
 import com.rosan.installer.domain.settings.model.preferences.theme.PaletteStyle
 import com.rosan.installer.domain.settings.model.preferences.theme.ThemeMode
 import com.rosan.installer.domain.settings.model.preferences.theme.UiFamily
-import com.rosan.installer.ui.color.PresetColors
+import com.rosan.installer.ui.core.color.PresetColors
 import com.rosan.installer.ui.core.icons.AppIcons
 import com.rosan.installer.ui.family.md3.widget.card.ColorSwatchPreview
 import com.rosan.installer.ui.family.md3.widget.setting.AppExpressiveBackButton

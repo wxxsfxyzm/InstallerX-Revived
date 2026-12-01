@@ -3,7 +3,7 @@
 //
 // Adapted from compose-miuix-ui example (IosLiquidGlassNavigationBar) — Apache 2.0.
 // Portions of the migration follow KernelSU commit f261dc4a3dc3f137ebbf38cd1fcbd06d2858c494.
-package com.rosan.installer.ui.effects
+package com.rosan.installer.ui.core.effects
 
 import android.os.Build
 import androidx.compose.animation.core.Animatable
@@ -68,13 +68,13 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.util.fastCoerceIn
 import androidx.compose.ui.util.fastRoundToInt
 import androidx.compose.ui.util.lerp
-import com.rosan.installer.ui.effects.animation.DampedDragAnimation
-import com.rosan.installer.ui.effects.animation.InteractiveHighlight
-import com.rosan.installer.ui.effects.liquid.InnerShadow
-import com.rosan.installer.ui.effects.liquid.innerShadow
-import com.rosan.installer.ui.effects.liquid.lens
-import com.rosan.installer.ui.effects.liquid.rememberCombinedBackdrop
-import com.rosan.installer.ui.effects.liquid.vibrancy
+import com.rosan.installer.ui.core.effects.animation.DampedDragAnimation
+import com.rosan.installer.ui.core.effects.animation.InteractiveHighlight
+import com.rosan.installer.ui.core.effects.liquid.InnerShadow
+import com.rosan.installer.ui.core.effects.liquid.innerShadow
+import com.rosan.installer.ui.core.effects.liquid.lens
+import com.rosan.installer.ui.core.effects.liquid.rememberCombinedBackdrop
+import com.rosan.installer.ui.core.effects.liquid.vibrancy
 import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.atan2

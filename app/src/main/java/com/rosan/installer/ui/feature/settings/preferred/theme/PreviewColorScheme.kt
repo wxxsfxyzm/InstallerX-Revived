@@ -10,7 +10,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.toArgb
 import com.rosan.installer.domain.settings.model.preferences.theme.PaletteStyle
 import com.rosan.installer.domain.settings.model.preferences.theme.ThemeColorSpec
-import com.rosan.installer.ui.color.RawColor
+import com.rosan.installer.ui.core.color.RawColor
 import com.rosan.installer.ui.theme.dynamicColorScheme
 import java.util.concurrent.ConcurrentHashMap
 import kotlinx.coroutines.Dispatchers

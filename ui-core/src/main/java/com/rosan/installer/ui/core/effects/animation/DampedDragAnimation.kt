@@ -5,7 +5,7 @@
 // (https://github.com/tiann/KernelSU)
 // Copyright (C) KernelSU contributors
 // Licensed under GPL-3.0
-package com.rosan.installer.ui.effects.animation
+package com.rosan.installer.ui.core.effects.animation
 
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.spring
@@ -16,7 +16,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.pointer.util.VelocityTracker
 import androidx.compose.ui.unit.IntSize
-import com.rosan.installer.ui.effects.util.inspectDragGestures
+import com.rosan.installer.ui.core.effects.util.inspectDragGestures
 import kotlin.math.abs
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.android.awaitFrame

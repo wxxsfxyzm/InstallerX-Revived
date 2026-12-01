@@ -8,11 +8,11 @@ import androidx.compose.ui.graphics.Color
 import com.rosan.installer.domain.settings.model.preferences.theme.PaletteStyle
 import com.rosan.installer.domain.settings.model.preferences.theme.ThemeColorSpec
 import com.rosan.installer.domain.settings.model.preferences.theme.ThemeMode
-import com.rosan.installer.ui.color.ColorPaletteStyle
-import com.rosan.installer.ui.color.ColorSpecVersion
-import com.rosan.installer.ui.color.ColorThemeConfig
-import com.rosan.installer.ui.color.ColorThemeMode
-import com.rosan.installer.ui.color.dynamicColorScheme as generateColorScheme
+import com.rosan.installer.ui.core.color.ColorPaletteStyle
+import com.rosan.installer.ui.core.color.ColorSpecVersion
+import com.rosan.installer.ui.core.color.ColorThemeConfig
+import com.rosan.installer.ui.core.color.ColorThemeMode
+import com.rosan.installer.ui.core.color.dynamicColorScheme as generateColorScheme
 
 /** Generate a color scheme from saved theme preferences, using the spec that [style] supports. */
 @Stable

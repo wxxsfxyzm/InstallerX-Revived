@@ -9,7 +9,7 @@ import com.rosan.installer.R
 import com.rosan.installer.domain.engine.model.install.MmzSelectionMode
 import com.rosan.installer.domain.engine.model.source.DataType
 import com.rosan.installer.domain.settings.model.preferences.theme.UiFamily
-import com.rosan.installer.ui.color.RawColor
+import com.rosan.installer.ui.core.color.RawColor
 
 @Composable
 fun DataType.getSupportTitle() = when (this) {

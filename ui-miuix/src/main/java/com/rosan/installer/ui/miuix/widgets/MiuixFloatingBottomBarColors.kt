@@ -4,7 +4,7 @@ package com.rosan.installer.ui.miuix.widgets
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
-import com.rosan.installer.ui.effects.FloatingBottomBarColors
+import com.rosan.installer.ui.core.effects.FloatingBottomBarColors
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 @Composable

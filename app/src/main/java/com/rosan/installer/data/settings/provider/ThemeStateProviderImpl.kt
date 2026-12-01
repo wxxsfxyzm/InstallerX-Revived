@@ -8,7 +8,7 @@ import com.kieronquinn.monetcompat.core.MonetCompat
 import com.rosan.installer.domain.settings.model.preferences.ThemeState
 import com.rosan.installer.domain.settings.provider.ThemeStateProvider
 import com.rosan.installer.domain.settings.repository.AppSettingsRepository
-import com.rosan.installer.ui.color.PresetColors
+import com.rosan.installer.ui.core.color.PresetColors
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow

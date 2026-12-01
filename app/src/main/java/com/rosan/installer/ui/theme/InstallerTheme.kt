@@ -26,8 +26,8 @@ import com.rosan.installer.domain.settings.model.preferences.theme.PaletteStyle
 import com.rosan.installer.domain.settings.model.preferences.theme.ThemeColorSpec
 import com.rosan.installer.domain.settings.model.preferences.theme.ThemeMode
 import com.rosan.installer.domain.settings.model.preferences.theme.UiFamily
-import com.rosan.installer.ui.color.ColorThemeConfig
-import com.rosan.installer.ui.color.rememberColorScheme
+import com.rosan.installer.ui.core.color.ColorThemeConfig
+import com.rosan.installer.ui.core.color.rememberColorScheme
 import com.rosan.installer.ui.family.host
 import top.yukonga.miuix.kmp.material.isRenderEffectSupported
 

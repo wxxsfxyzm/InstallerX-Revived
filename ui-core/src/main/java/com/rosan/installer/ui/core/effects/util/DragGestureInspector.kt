@@ -5,7 +5,7 @@
 // (https://github.com/tiann/KernelSU)
 // Copyright (C) KernelSU contributors
 // Licensed under GPL-3.0
-package com.rosan.installer.ui.effects.util
+package com.rosan.installer.ui.core.effects.util
 
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown

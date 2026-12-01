@@ -7,7 +7,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
 import com.rosan.installer.domain.settings.model.preferences.theme.PaletteStyle
 import com.rosan.installer.domain.settings.model.preferences.theme.ThemeColorSpec
-import com.rosan.installer.ui.color.RawColor
+import com.rosan.installer.ui.core.color.RawColor
 import com.rosan.installer.ui.feature.settings.preferred.theme.rememberPreviewColorScheme
 import com.rosan.installer.ui.md3.widgets.card.ColorSwatch
 import com.rosan.installer.ui.util.getDisplayName

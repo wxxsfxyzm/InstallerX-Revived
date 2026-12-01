@@ -19,9 +19,9 @@ import com.rosan.installer.domain.session.model.ProgressEntity
 import com.rosan.installer.domain.session.repository.InstallerSessionRepository
 import com.rosan.installer.domain.settings.model.config.InstallMode
 import com.rosan.installer.framework.notification.NotificationHelper
-import com.rosan.installer.ui.color.ColorPaletteStyle
-import com.rosan.installer.ui.color.ColorSpecVersion
-import com.rosan.installer.ui.color.dynamicColorScheme as generateColorScheme
+import com.rosan.installer.ui.core.color.ColorPaletteStyle
+import com.rosan.installer.ui.core.color.ColorSpecVersion
+import com.rosan.installer.ui.core.color.dynamicColorScheme as generateColorScheme
 import com.rosan.installer.util.getErrorMessage
 import kotlin.reflect.KClass
 

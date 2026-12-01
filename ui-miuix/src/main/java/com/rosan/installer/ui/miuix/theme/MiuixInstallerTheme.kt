@@ -5,11 +5,11 @@ package com.rosan.installer.ui.miuix.theme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.Color
-import com.rosan.installer.ui.color.ColorPaletteStyle
-import com.rosan.installer.ui.color.ColorSpecVersion
-import com.rosan.installer.ui.color.ColorThemeConfig
-import com.rosan.installer.ui.color.ColorThemeMode
-import com.rosan.installer.ui.color.rememberKeyColor
+import com.rosan.installer.ui.core.color.ColorPaletteStyle
+import com.rosan.installer.ui.core.color.ColorSpecVersion
+import com.rosan.installer.ui.core.color.ColorThemeConfig
+import com.rosan.installer.ui.core.color.ColorThemeMode
+import com.rosan.installer.ui.core.color.rememberKeyColor
 import top.yukonga.miuix.kmp.theme.ColorSchemeMode
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 import top.yukonga.miuix.kmp.theme.ThemeColorSpec as MiuixColorSpec

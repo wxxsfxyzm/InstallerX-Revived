@@ -12,9 +12,7 @@ android {
 }
 
 dependencies {
-    api(projects.uiColor)
     api(projects.uiCore)
-    api(projects.uiEffects)
     api(libs.miuix.core)
     api(libs.miuix.icons.symbol)
     api(libs.miuix.ui)

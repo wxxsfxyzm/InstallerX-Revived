@@ -50,7 +50,7 @@ import com.rosan.installer.domain.settings.model.preferences.theme.PaletteStyle
 import com.rosan.installer.domain.settings.model.preferences.theme.ThemeColorSpec
 import com.rosan.installer.domain.settings.model.preferences.theme.ThemeMode
 import com.rosan.installer.domain.settings.model.preferences.theme.UiFamily
-import com.rosan.installer.ui.color.PresetColors
+import com.rosan.installer.ui.core.color.PresetColors
 import com.rosan.installer.ui.family.miuix.widgets.InstallerMiuixBackButton
 import com.rosan.installer.ui.family.miuix.widgets.InstallerMiuixComponentHost
 import com.rosan.installer.ui.family.miuix.widgets.InstallerMiuixSpinnerPreference

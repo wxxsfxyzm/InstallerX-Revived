@@ -13,8 +13,8 @@ import com.rosan.installer.domain.settings.repository.BooleanSetting
 import com.rosan.installer.domain.settings.repository.IntSetting
 import com.rosan.installer.domain.settings.repository.StringSetting
 import com.rosan.installer.domain.settings.usecase.settings.UpdateSettingUseCase
-import com.rosan.installer.ui.color.PresetColors
-import com.rosan.installer.ui.color.RawColor
+import com.rosan.installer.ui.core.color.PresetColors
+import com.rosan.installer.ui.core.color.RawColor
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine

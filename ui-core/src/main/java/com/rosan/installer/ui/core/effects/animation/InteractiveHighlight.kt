@@ -5,7 +5,7 @@
 // (https://github.com/tiann/KernelSU)
 // Copyright (C) KernelSU contributors
 // Licensed under GPL-3.0
-package com.rosan.installer.ui.effects.animation
+package com.rosan.installer.ui.core.effects.animation
 
 import android.annotation.SuppressLint
 import android.graphics.RuntimeShader
@@ -23,7 +23,7 @@ import androidx.compose.ui.graphics.ShaderBrush
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.util.fastCoerceIn
-import com.rosan.installer.ui.effects.util.inspectDragGestures
+import com.rosan.installer.ui.core.effects.util.inspectDragGestures
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 import org.intellij.lang.annotations.Language

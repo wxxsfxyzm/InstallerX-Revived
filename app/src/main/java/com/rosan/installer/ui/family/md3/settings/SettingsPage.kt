@@ -53,9 +53,9 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.rosan.installer.ui.core.effects.FloatingBottomBar
+import com.rosan.installer.ui.core.effects.FloatingBottomBarMode
 import com.rosan.installer.ui.core.icons.AppIcons
-import com.rosan.installer.ui.effects.FloatingBottomBar
-import com.rosan.installer.ui.effects.FloatingBottomBarMode
 import com.rosan.installer.ui.family.md3.NavigationTab
 import com.rosan.installer.ui.family.md3.settings.config.all.AllPage
 import com.rosan.installer.ui.family.md3.settings.history.HistoryPage

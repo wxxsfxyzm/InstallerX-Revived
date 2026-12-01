@@ -39,9 +39,9 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.rosan.installer.R
+import com.rosan.installer.ui.core.effects.FloatingBottomBar
+import com.rosan.installer.ui.core.effects.FloatingBottomBarMode
 import com.rosan.installer.ui.core.icons.AppIcons
-import com.rosan.installer.ui.effects.FloatingBottomBar
-import com.rosan.installer.ui.effects.FloatingBottomBarMode
 import com.rosan.installer.ui.family.miuix.settings.config.all.MiuixAllPage
 import com.rosan.installer.ui.family.miuix.settings.history.MiuixHistoryPage
 import com.rosan.installer.ui.family.miuix.settings.home.MiuixHomePage

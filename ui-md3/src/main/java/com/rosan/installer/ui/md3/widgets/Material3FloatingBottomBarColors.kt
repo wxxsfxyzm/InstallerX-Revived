@@ -5,7 +5,7 @@ package com.rosan.installer.ui.md3.widgets
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
-import com.rosan.installer.ui.effects.FloatingBottomBarColors
+import com.rosan.installer.ui.core.effects.FloatingBottomBarColors
 
 @Composable
 fun material3FloatingBottomBarColors(

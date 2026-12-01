@@ -81,9 +81,7 @@ include(
     ":app",
     ":app-process",
     ":hidden-api",
-    ":ui-color",
     ":ui-core",
-    ":ui-effects",
     ":ui-md3",
     ":ui-miuix",
 )

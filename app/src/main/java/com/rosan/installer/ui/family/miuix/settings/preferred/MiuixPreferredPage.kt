@@ -46,7 +46,6 @@ import com.rosan.installer.domain.settings.model.backup.BackupRestorePreview
 import com.rosan.installer.domain.settings.model.backup.BackupValidationIssue
 import com.rosan.installer.domain.settings.model.config.Authorizer
 import com.rosan.installer.ui.core.icons.AppIcons
-import com.rosan.installer.ui.core.widgets.util.OnLifecycleEvent
 import com.rosan.installer.ui.family.miuix.widgets.ErrorDisplaySheet
 import com.rosan.installer.ui.family.miuix.widgets.InstallerMiuixTopAppBar
 import com.rosan.installer.ui.family.miuix.widgets.installerMiuixTopBarScroll
@@ -60,6 +59,7 @@ import com.rosan.installer.ui.miuix.widgets.MiuixSettingsTipCard
 import com.rosan.installer.ui.miuix.widgets.MiuixSwitchWidget
 import com.rosan.installer.ui.navigation.LocalNavigator
 import com.rosan.installer.ui.navigation.Route
+import com.rosan.installer.ui.util.OnLifecycleEvent
 import com.rosan.installer.ui.util.readBackupText
 import com.rosan.installer.ui.util.writeBackupText
 import kotlinx.coroutines.launch
