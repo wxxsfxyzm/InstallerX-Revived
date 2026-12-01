@@ -2,13 +2,30 @@
 // Copyright (C) 2026 InstallerX Revived contributors
 package com.rosan.installer.ui.feature.settings.config.apply
 
+import java.text.CollationKey
+import java.text.Collator
 import java.util.Locale
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 
-/** An installed app with its search text computed once per load instead of on every keystroke. */
+/** An installed app with its search text and label sort key computed once per load instead of on every keystroke. */
 internal class ApplyAppIndexEntry(val app: ApplyViewApp) {
     val searchText: String = "${app.label.orEmpty()}\n${app.packageName}".lowercase(Locale.ROOT)
+    val labelKey: CollationKey = LabelCollation.key(app.label.orEmpty())
+}
+
+/**
+ * Compares labels so Chinese sorts by pinyin and Latin letters alphabetically, ignoring case.
+ *
+ * Keys come from one collator so every load compares with the same rules.
+ */
+internal object LabelCollation {
+    private val collator = Collator.getInstance(Locale.SIMPLIFIED_CHINESE).apply {
+        strength = Collator.SECONDARY
+        decomposition = Collator.CANONICAL_DECOMPOSITION
+    }
+
+    fun key(label: String): CollationKey = synchronized(collator) { collator.getCollationKey(label) }
 }
 
 internal fun List<ApplyViewApp>.toApplyIndex(): List<ApplyAppIndexEntry> = map(::ApplyAppIndexEntry)
@@ -29,11 +46,11 @@ internal suspend fun filterAndSortApps(
     selectedFirst: Boolean,
 ): List<ApplyViewApp> {
     val term = query.lowercase(Locale.ROOT)
-    val filtered = ArrayList<ApplyViewApp>(index.size)
+    val filtered = ArrayList<ApplyAppIndexEntry>(index.size)
     for (entry in index) {
         currentCoroutineContext().ensureActive()
         if ((showSystemApp || !entry.app.isSystemApp) && (term.isEmpty() || term in entry.searchText)) {
-            filtered.add(entry.app)
+            filtered.add(entry)
         }
     }
 
@@ -42,16 +59,16 @@ internal suspend fun filterAndSortApps(
         .filter { it != orderType }
         .forEach { comparator = comparator.then(orderComparator(it)) }
     if (selectedFirst) {
-        comparator = compareBy<ApplyViewApp> { if (it.packageName in selectedPackages) 0 else 1 }.then(comparator)
+        comparator = compareBy<ApplyAppIndexEntry> { if (it.app.packageName in selectedPackages) 0 else 1 }.then(comparator)
     }
     if (orderInReverse) comparator = comparator.reversed()
 
     filtered.sortWith(comparator)
-    return filtered
+    return filtered.map { it.app }
 }
 
-private fun orderComparator(type: ApplyViewState.OrderType): Comparator<ApplyViewApp> = when (type) {
-    ApplyViewState.OrderType.Label -> compareBy { it.label.orEmpty() }
-    ApplyViewState.OrderType.PackageName -> compareBy { it.packageName }
-    ApplyViewState.OrderType.FirstInstallTime -> compareBy { it.firstInstallTime }
+private fun orderComparator(type: ApplyViewState.OrderType): Comparator<ApplyAppIndexEntry> = when (type) {
+    ApplyViewState.OrderType.Label -> compareBy { it.labelKey }
+    ApplyViewState.OrderType.PackageName -> compareBy { it.app.packageName }
+    ApplyViewState.OrderType.FirstInstallTime -> compareBy { it.app.firstInstallTime }
 }

@@ -76,6 +76,21 @@ class ApplyAppFilterTest {
     }
 
     @Test
+    fun `labels sort Latin alphabetically ignoring case, then Chinese by pinyin`() = runTest {
+        val mixed = listOf(
+            app("t", "腾讯"),
+            app("z", "zebra"),
+            app("b", "百度"),
+            app("B", "Bilibili"),
+            app("a", "alipay"),
+            app("y", "阿里"),
+        ).toApplyIndex()
+        val sorted = filterAndSortApps(mixed, emptySet(), "", false, OrderType.Label, false, false)
+        // Chinese collation places Latin before Han: alipay, Bilibili, zebra, 阿 (a), 百 (bai), 腾 (teng)
+        assertEquals(listOf("a", "B", "z", "y", "b", "t"), sorted.map { it.packageName })
+    }
+
+    @Test
     fun `ties fall back to the other order types`() = runTest {
         val twins = listOf(app("b.pkg", "Same", installed = 1), app("a.pkg", "Same", installed = 2)).toApplyIndex()
         val sorted = filterAndSortApps(twins, emptySet(), "", false, OrderType.Label, false, false)
