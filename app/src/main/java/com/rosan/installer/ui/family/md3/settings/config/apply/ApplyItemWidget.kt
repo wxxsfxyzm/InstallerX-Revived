@@ -34,6 +34,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.graphicsLayer
@@ -82,6 +83,9 @@ fun ApplyItemWidget(
                 this.alpha = progress
                 // Slight vertical slide-in effect (50px -> 0px)
                 this.translationY = 50f * (1f - progress)
+                // Fade each draw call instead of rendering the row offscreen first; with a screen of
+                // rows entering together, offscreen layers made these frames GPU-bound.
+                compositingStrategy = CompositingStrategy.ModulateAlpha
             }
             .background(containerColor, shape)
             .clip(shape)
