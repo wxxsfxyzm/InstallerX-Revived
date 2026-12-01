@@ -7,7 +7,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.computedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -47,12 +47,12 @@ fun MiuixAdaptiveTopAppBar(
 ) {
     if (useGlass) {
         val hasContentScroll by remember(scrollBehavior) {
-            derivedStateOf { (scrollBehavior?.state?.contentOffset ?: 0f) < -1f }
+            computedStateOf { (scrollBehavior?.state?.contentOffset ?: 0f) < -1f }
         }
         val windowInfo = LocalWindowInfo.current
         val density = LocalDensity.current
         val isWide by remember(windowInfo, density) {
-            derivedStateOf {
+            computedStateOf {
                 val windowSize = windowInfo.containerSize
                 with(density) {
                     val width = windowSize.width.toDp()

@@ -8,7 +8,7 @@
 package com.rosan.installer.ui.navigation
 
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.computedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.navigationevent.NavigationEventInfo
@@ -18,7 +18,7 @@ import androidx.navigationevent.compose.rememberNavigationEventState
 @Composable
 fun MainScreenBackHandler(mainPagerState: MainPagerState, navController: Navigator) {
     val isPagerBackHandlerEnabled by remember {
-        derivedStateOf {
+        computedStateOf {
             navController.current() is Route.Main && navController.backStackSize() == 1 && mainPagerState.selectedPage != 0
         }
     }

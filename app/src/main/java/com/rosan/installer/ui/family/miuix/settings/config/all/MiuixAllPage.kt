@@ -22,7 +22,7 @@ import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.computedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -76,7 +76,7 @@ fun MiuixAllPage(
     val navigator = LocalNavigator.current
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val listState = rememberLazyGridState()
-    val isContentScrolled by remember { derivedStateOf { listState.canScrollBackward } }
+    val isContentScrolled by remember { computedStateOf { listState.canScrollBackward } }
     val scrollBehavior = MiuixScrollBehavior()
 
     AllViewEventCollector(

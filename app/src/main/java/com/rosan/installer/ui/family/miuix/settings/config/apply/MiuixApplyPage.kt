@@ -46,7 +46,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.computedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -166,17 +166,17 @@ fun MiuixApplyPage(id: Long, useBlur: Boolean, viewModel: ApplyViewModel = koinV
     val useOs4 = InstallerTheme.useMiuixOs4
 
     val showFloating by remember {
-        derivedStateOf {
+        computedStateOf {
             lazyListState.firstVisibleItemIndex > 0 || lazyListState.firstVisibleItemScrollOffset > 0
         }
     }
     val isContentScrolled by remember(lazyListState, scrollBehavior) {
-        derivedStateOf { lazyListState.canScrollBackward || scrollBehavior.state.overscrollOffset < -1f }
+        computedStateOf { lazyListState.canScrollBackward || scrollBehavior.state.overscrollOffset < -1f }
     }
     // The list starts SearchListTopGap below the bar, so the search pill is only overlapped past that gap.
     val searchGapPx = with(LocalDensity.current) { SearchListTopGap.toPx() }
     val searchHasOverlap by remember(searchGapPx) {
-        derivedStateOf {
+        computedStateOf {
             lazyListState.firstVisibleItemIndex > 0 || lazyListState.firstVisibleItemScrollOffset > searchGapPx
         }
     }
@@ -383,10 +383,8 @@ fun MiuixApplyPage(id: Long, useBlur: Boolean, viewModel: ApplyViewModel = koinV
                     else -> {
                         val refreshing = uiState.apps.progress is ViewContent.Progress.Loading
 
-                        val appliedPackageSet by remember(uiState.appEntities.data) {
-                            derivedStateOf {
-                                uiState.appEntities.data.map { it.packageName }.toHashSet()
-                            }
+                        val appliedPackageSet = remember(uiState.appEntities.data) {
+                            uiState.appEntities.data.map { it.packageName }.toHashSet()
                         }
                         val unknownLabel = stringResource(R.string.config_scope_unknown)
 

@@ -11,7 +11,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.computedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableFloatStateOf
@@ -71,14 +71,10 @@ fun <T> MiuixDraggableList(
     var itemHeightPx by remember { mutableFloatStateOf(0f) }
     val itemGapPx = with(LocalDensity.current) { 10.dp.toPx() }
 
-    val itemStepPx by remember(itemHeightPx, itemGapPx) {
-        derivedStateOf {
-            if (itemHeightPx > 0f) itemHeightPx + itemGapPx else 0f
-        }
-    }
+    val itemStepPx = if (itemHeightPx > 0f) itemHeightPx + itemGapPx else 0f
 
     val targetIndex by remember(itemStepPx, localItems.size) {
-        derivedStateOf {
+        computedStateOf {
             if (draggedIndex == null || itemStepPx <= 0f) {
                 null
             } else {

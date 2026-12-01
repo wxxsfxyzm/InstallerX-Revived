@@ -50,7 +50,7 @@ import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
-import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.computedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -99,7 +99,7 @@ fun ApplyPage(id: Long, useBlur: Boolean, viewModel: ApplyViewModel = koinViewMo
     val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
     var showOptionsMenu by remember { mutableStateOf(false) }
     val showFloating by remember {
-        derivedStateOf {
+        computedStateOf {
             lazyListState.firstVisibleItemIndex > 0 || lazyListState.firstVisibleItemScrollOffset > 0
         }
     }
@@ -293,10 +293,8 @@ private fun ItemsWidget(
     val unknownLabel = stringResource(R.string.config_scope_unknown)
     val unknownGroupLabel = stringResource(R.string.config_scope_unknown_group)
     val appsGroupLabel = stringResource(R.string.config_scope_apps)
-    val appliedPackageSet by remember(uiState.appEntities.data) {
-        derivedStateOf {
-            uiState.appEntities.data.map { it.packageName }.toHashSet()
-        }
+    val appliedPackageSet = remember(uiState.appEntities.data) {
+        uiState.appEntities.data.map { it.packageName }.toHashSet()
     }
 
     LazyColumn(

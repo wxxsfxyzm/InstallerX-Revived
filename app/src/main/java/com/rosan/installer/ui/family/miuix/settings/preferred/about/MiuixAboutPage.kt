@@ -43,7 +43,7 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.computedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableFloatStateOf
@@ -243,7 +243,7 @@ private fun MiuixAboutPageInternal(
     var logoHeightPx by remember { mutableIntStateOf(0) }
 
     val scrollProgress by remember {
-        derivedStateOf {
+        computedStateOf {
             if (logoHeightPx <= 0) {
                 0f
             } else {

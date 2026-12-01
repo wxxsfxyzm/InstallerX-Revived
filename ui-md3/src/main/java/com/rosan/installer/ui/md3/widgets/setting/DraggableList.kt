@@ -23,7 +23,7 @@ import androidx.compose.material3.SegmentedListItem
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.computedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableFloatStateOf
@@ -97,7 +97,7 @@ fun <T> DraggableList(
     var itemHeightPx by remember { mutableFloatStateOf(0f) }
 
     val targetIndex by remember(itemHeightPx, localItems.size) {
-        derivedStateOf {
+        computedStateOf {
             if (draggedIndex == null || itemHeightPx <= 0f) {
                 null
             } else {

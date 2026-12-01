@@ -23,7 +23,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.computedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -105,7 +105,7 @@ fun MiuixPreferredPage(
         Level.UNSTABLE -> stringResource(id = R.string.unstable)
     }
     val listState = rememberLazyListState()
-    val isContentScrolled by remember { derivedStateOf { listState.canScrollBackward } }
+    val isContentScrolled by remember { computedStateOf { listState.canScrollBackward } }
     val scrollBehavior = MiuixScrollBehavior()
 
     var errorDialogInfo by remember {
