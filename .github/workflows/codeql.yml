@@ -1,12 +1,36 @@
 name: "CodeQL"
 
-# CodeQL often lags behind new Kotlin releases, so scanning every push or pull request breaks
-# whenever the project updates Kotlin. Scan only the code that ships in a stable release.
+# CodeQL often lags behind new Kotlin releases, so scanning every dev push or pull request breaks
+# whenever the project updates Kotlin. Scan the code that main publishes instead.
 on:
-  # Publishing a stable draft triggers the scan. Preview releases are created with GITHUB_TOKEN,
-  # which does not trigger other workflows.
-  release:
-    types: [ published ]
+  # Same trigger as the Preview Release workflow: every main push that builds a release.
+  # Keep the paths in sync with auto-preview-release.yml.
+  push:
+    branches: [ "main" ]
+    paths:
+      - 'app/src/**'
+      - 'app/build.gradle.kts'
+      - 'app-process/src/**'
+      - 'app-process/build.gradle.kts'
+      - 'hidden-api/src/**'
+      - 'hidden-api/build.gradle.kts'
+      - 'ui-core/src/**'
+      - 'ui-core/build.gradle.kts'
+      - 'ui-md3/src/**'
+      - 'ui-md3/build.gradle.kts'
+      - 'ui-miuix/src/**'
+      - 'ui-miuix/build.gradle.kts'
+      - 'baselineprofile/src/**'
+      - 'baselineprofile/build.gradle.kts'
+      - 'build-plugins/src/**'
+      - 'build-plugins/build.gradle.kts'
+      - 'build-plugins/settings.gradle.kts'
+      - 'build.gradle.kts'
+      - 'settings.gradle.kts'
+      - 'gradle.properties'
+      - 'gradle/**'
+      - 'gradlew'
+      - 'gradlew.bat'
   # Run manually, for example once CodeQL supports a newer Kotlin version.
   workflow_dispatch:
 
@@ -17,6 +41,13 @@ concurrency:
 jobs:
   analyze:
     name: Analyze Java/Kotlin
+    # Skip the same commits the Preview Release workflow skips.
+    if: |
+      github.event_name == 'workflow_dispatch' || (
+        !startsWith(github.event.head_commit.message, 'chore: bump version') &&
+        !startsWith(github.event.head_commit.message, 'chore(release)') &&
+        !contains(github.event.head_commit.message, '[skip preview]')
+      )
     runs-on: ubuntu-latest
     timeout-minutes: 60
     permissions:
@@ -57,7 +88,7 @@ jobs:
           build-scan-publish: false
           cache-read-only: true
 
-      - name: Compile Stable Release sources
+      - name: Compile Preview Release sources
         env:
           GITHUB_ACTOR: ${{ github.actor }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -65,7 +96,7 @@ jobs:
         # task is restored from it, and keep the Kotlin compiler in-process so it can be observed.
         # Compiling the app also compiles every library module it depends on; packaging is not needed.
         run: >-
-          ./gradlew :app:compileStableReleaseJavaWithJavac
+          ./gradlew :app:compilePreviewReleaseJavaWithJavac
           --no-daemon --no-build-cache
           -Pkotlin.compiler.execution.strategy=in-process
 
