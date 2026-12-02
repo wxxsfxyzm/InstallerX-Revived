@@ -1,38 +1,24 @@
 name: "CodeQL"
 
+# CodeQL often lags behind new Kotlin releases, so scanning every push or pull request breaks
+# whenever the project updates Kotlin. Scan only the code that ships in a stable release.
 on:
-  push:
-    branches: [ "main", "dev" ]
-  pull_request:
-    branches: [ "main", "dev" ]
-  schedule:
-    - cron: '30 1 * * 0'
+  # Publishing a stable draft triggers the scan. Preview releases are created with GITHUB_TOKEN,
+  # which does not trigger other workflows.
+  release:
+    types: [ published ]
+  # Run manually, for example once CodeQL supports a newer Kotlin version.
+  workflow_dispatch:
+
+concurrency:
+  group: codeql-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
-  pre_job:
-    name: Duplicate Check
-    # Do not skip if triggered by schedule, AND skip if the PR source branch is 'weblate-dev'
-    if: github.event_name != 'schedule' && github.head_ref != 'weblate-dev'
-    runs-on: ubuntu-latest
-    permissions:
-      actions: read
-      contents: read
-    outputs:
-      should_skip: ${{ steps.skip_check.outputs.should_skip }}
-    steps:
-      - id: skip_check
-        uses: fkirc/skip-duplicate-actions@v5
-        with:
-          skip_after_successful_duplicate: 'true'
-          concurrent_skipping: 'never'
-
   analyze:
     name: Analyze Java/Kotlin
-    # 依赖检查
-    needs: pre_job
-    # 如果是定时任务(schedule)直接跑，或者 skip 检查说不跳过才跑
-    if: github.event_name == 'schedule' || needs.pre_job.outputs.should_skip != 'true'
     runs-on: ubuntu-latest
+    timeout-minutes: 60
     permissions:
       actions: read
       contents: read
@@ -69,14 +55,19 @@ jobs:
           build-scan-terms-of-use-url: "https://gradle.com/help/legal-terms-of-use"
           build-scan-terms-of-use-agree: "yes"
           build-scan-publish: false
-          # CodeQL 分析只读缓存
           cache-read-only: true
 
-      - name: Build Android Project
+      - name: Compile Stable Release sources
         env:
           GITHUB_ACTOR: ${{ github.actor }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: ./gradlew assemblePreviewDebug --no-daemon
+        # CodeQL extracts only what the compiler actually compiles: skip the build cache so no compile
+        # task is restored from it, and keep the Kotlin compiler in-process so it can be observed.
+        # Compiling the app also compiles every library module it depends on; packaging is not needed.
+        run: >-
+          ./gradlew :app:compileStableReleaseJavaWithJavac
+          --no-daemon --no-build-cache
+          -Pkotlin.compiler.execution.strategy=in-process
 
       - name: Perform CodeQL Analysis
         uses: github/codeql-action/analyze@v4
