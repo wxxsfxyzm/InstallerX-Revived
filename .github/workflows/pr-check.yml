@@ -8,7 +8,9 @@ on:
       - dev
 
 concurrency:
-  group: pr-check-${{ github.event.pull_request.number }}
+  # Edits run in their own group: a description edit right after a push (as Renovate does) must not
+  # cancel the run that tests the pushed code, because the edit run itself skips the build.
+  group: pr-check-${{ github.event.pull_request.number }}-${{ github.event.action == 'edited' && 'edited' || 'code' }}
   cancel-in-progress: true
 
 # Set the absolute minimum permissions for the GITHUB_TOKEN
