@@ -179,13 +179,13 @@ class EditViewModel(
     }
 
     private fun changeDataName(name: String) {
-        if (name.length > 20) return
+        if (name.length > MAX_NAME_LENGTH) return
         if (name.lines().size > 1) return
         _data.update { it.copy(name = name) }
     }
 
     private fun changeDataDescription(description: String) {
-        if (description.length > 4096) return
+        if (description.length > MAX_DESCRIPTION_LENGTH) return
         if (description.lines().size > 8) return
         _data.update { it.copy(description = description) }
     }
@@ -456,5 +456,13 @@ class EditViewModel(
                 }
             }
         }
+    }
+
+    companion object {
+        /** Longest profile name the editor accepts. */
+        const val MAX_NAME_LENGTH = 20
+
+        /** Longest profile description the editor accepts. */
+        const val MAX_DESCRIPTION_LENGTH = 4096
     }
 }

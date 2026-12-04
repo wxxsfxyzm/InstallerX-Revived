@@ -12,6 +12,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.input.InputTransformation
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -25,8 +28,18 @@ import androidx.compose.ui.unit.dp
 import top.yukonga.miuix.kmp.basic.Text
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
+/**
+ * A single-line Miuix text field with [labelText] on the start side and the text aligned to the end.
+ *
+ * @param inputTransformation Filters edits before they reach [state], for example to limit the length.
+ */
 @Composable
-fun MiuixHintTextField(value: String, onValueChange: (String) -> Unit, labelText: String, modifier: Modifier = Modifier) {
+fun MiuixHintTextField(
+    state: TextFieldState,
+    labelText: String,
+    modifier: Modifier = Modifier,
+    inputTransformation: InputTransformation? = null,
+) {
     // Setup InteractionSource to detect focus changes.
     val interactionSource = remember { MutableInteractionSource() }
     val isFocused by interactionSource.collectIsFocusedAsState()
@@ -45,8 +58,7 @@ fun MiuixHintTextField(value: String, onValueChange: (String) -> Unit, labelText
     )
 
     BasicTextField(
-        value = value,
-        onValueChange = onValueChange,
+        state = state,
         modifier = modifier
             .fillMaxWidth()
             .background(
@@ -64,8 +76,9 @@ fun MiuixHintTextField(value: String, onValueChange: (String) -> Unit, labelText
             color = MiuixTheme.colorScheme.onBackground,
         ),
         cursorBrush = SolidColor(MiuixTheme.colorScheme.primary),
-        singleLine = true,
-        decorationBox = { innerTextField ->
+        inputTransformation = inputTransformation,
+        lineLimits = TextFieldLineLimits.SingleLine,
+        decorator = { innerTextField ->
             Row(
                 modifier = Modifier.padding(horizontal = 16.dp, vertical = 16.dp),
                 verticalAlignment = Alignment.CenterVertically,

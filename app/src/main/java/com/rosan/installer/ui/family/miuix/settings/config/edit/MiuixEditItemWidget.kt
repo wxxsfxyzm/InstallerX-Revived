@@ -17,7 +17,9 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.input.InputTransformation
 import androidx.compose.foundation.text.input.TextFieldLineLimits
+import androidx.compose.foundation.text.input.maxLengthReject
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -40,6 +42,7 @@ import com.rosan.installer.domain.settings.model.config.ToastMode
 import com.rosan.installer.ui.core.icons.AppIcons
 import com.rosan.installer.ui.family.miuix.widgets.InstallerMiuixSpinnerPreference
 import com.rosan.installer.ui.feature.settings.config.edit.EditViewAction
+import com.rosan.installer.ui.feature.settings.config.edit.EditViewModel
 import com.rosan.installer.ui.feature.settings.config.edit.EditViewState
 import com.rosan.installer.ui.feature.settings.config.edit.dhizukuAwareDescription
 import com.rosan.installer.ui.miuix.widgets.MiuixHintTextField
@@ -62,12 +65,14 @@ fun MiuixDataNameWidget(
     dispatch: (EditViewAction) -> Unit,
     trailingContent: @Composable (() -> Unit) = {},
 ) {
+    val nameState = rememberHoistedTextFieldState(state.data.name) {
+        dispatch(EditViewAction.ChangeDataName(it))
+    }
     MiuixHintTextField(
-        value = state.data.name,
-        onValueChange = {
-            dispatch(EditViewAction.ChangeDataName(it))
-        },
+        state = nameState,
         labelText = stringResource(id = R.string.config_name),
+        // Keep the view model's limit in the field, which owns the text, so rejected input never shows.
+        inputTransformation = remember { InputTransformation.maxLengthReject(EditViewModel.MAX_NAME_LENGTH) },
         modifier = Modifier
             .fillMaxWidth()
             .padding(vertical = 8.dp, horizontal = 12.dp)
@@ -78,10 +83,13 @@ fun MiuixDataNameWidget(
 
 @Composable
 fun MiuixDataDescriptionWidget(state: EditViewState, dispatch: (EditViewAction) -> Unit) {
+    val descriptionState = rememberHoistedTextFieldState(state.data.description) {
+        dispatch(EditViewAction.ChangeDataDescription(it))
+    }
     MiuixHintTextField(
-        value = state.data.description,
-        onValueChange = { dispatch(EditViewAction.ChangeDataDescription(it)) },
+        state = descriptionState,
         labelText = stringResource(id = R.string.config_description),
+        inputTransformation = remember { InputTransformation.maxLengthReject(EditViewModel.MAX_DESCRIPTION_LENGTH) },
         modifier = Modifier
             .fillMaxWidth()
             .padding(vertical = 8.dp, horizontal = 12.dp)
