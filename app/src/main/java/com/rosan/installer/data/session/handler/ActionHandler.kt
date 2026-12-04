@@ -752,8 +752,13 @@ class ActionHandler(override val scope: CoroutineScope, override val session: In
         session.confirmationDetails.value = details
         session.confirmationState.value = ConfirmationState.AwaitingDecision(details)
 
+        val trustUnknownCaller =
+            appSettingsRepo.getBoolean(BooleanSetting.LabMagicOsAutoApproveFix, false).first()
         val canAutoApproveSession =
-            isCallerVerified &&
+            // Some ROMs (e.g. MagicOS 11) never report the caller UID of a platform
+            // CONFIRM_INSTALL session. Treat a missing caller as approvable only when the
+            // experimental fix is enabled and this configuration already auto-approves.
+            (isCallerVerified || (trustUnknownCaller && !hasCallerIdentity)) &&
                 session.config.autoApproveSession &&
                 !appSettingsRepo.getBoolean(BooleanSetting.LabRespectPlatformInstallPolicy, false).first()
 
