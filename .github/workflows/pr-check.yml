@@ -8,9 +8,7 @@ on:
       - dev
 
 concurrency:
-  # Edits run in their own group: a description edit right after a push (as Renovate does) must not
-  # cancel the run that tests the pushed code, because the edit run itself skips the build.
-  group: pr-check-${{ github.event.pull_request.number }}-${{ github.event.action == 'edited' && 'edited' || 'code' }}
+  group: pr-check-${{ github.event.pull_request.number }}
   cancel-in-progress: true
 
 # Set the absolute minimum permissions for the GITHUB_TOKEN
@@ -37,8 +35,6 @@ jobs:
   format_check:
     name: Code Style
     needs: target_check
-    # An edit only matters when it changes the base branch; title and description edits skip the build.
-    if: github.event.action != 'edited' || github.event.changes.base != null
     runs-on: ubuntu-latest
     timeout-minutes: 20
 
@@ -69,8 +65,6 @@ jobs:
   unit_tests:
     name: Unit Tests
     needs: target_check
-    # An edit only matters when it changes the base branch; title and description edits skip the build.
-    if: github.event.action != 'edited' || github.event.changes.base != null
     runs-on: ubuntu-latest
     timeout-minutes: 30
 
