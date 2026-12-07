@@ -86,6 +86,8 @@ class InstallerActivity :
     private var confirmCallerUid = Process.INVALID_UID
 
     private val deviceCapabilityProvider: DeviceCapabilityProvider by inject()
+    private val configRepository: com.rosan.installer.domain.settings.repository.ConfigRepository by inject()
+    private val shellExecutionProvider: com.rosan.installer.domain.privileged.provider.ShellExecutionProvider by inject()
     private val permissionChecker: PermissionChecker by inject()
     private val unknownSourcePermissionChecker: UnknownSourcePermissionChecker by inject()
     private val selfUpdateRecoveryManager: SelfUpdateRecoveryManager by inject()
@@ -119,8 +121,31 @@ class InstallerActivity :
             }
         }
 
+    /**
+     * 按当前授权方式截取真实背景。
+     *
+     * root 走 su -c screencap；Shizuku/Dhizuku 走 ShellExecutionProvider 远程执行；
+     * 都不可用时清空背景走兜底。必须在窗口绘制内容之前调用。
+     */
+    private fun captureRealBackdrop() {
+        runCatching {
+            val config = kotlinx.coroutines.runBlocking { configRepository.findDefault() }
+            com.rosan.installer.ui.page.coui.installer.RealBackdropCapture.capture(
+                config = config,
+                shellExecutionProvider = shellExecutionProvider,
+                cacheDir = cacheDir,
+                isSystemApp = deviceCapabilityProvider.isSystemApp,
+            )
+        }.onFailure {
+            android.util.Log.w("RealBackdrop", "capture setup failed: ${it.message}")
+        }
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         if (AppConfig.isDebug && AppConfig.LEVEL == Level.UNSTABLE) logIntentDetails("onCreate", intent)
+        // 真·毛玻璃：在窗口创建之前抓帧。此刻本 Activity 还没进合成，截到的必然是真背景
+        // （桌面 / 上一个应用）。root 不可用时自动退回图标背景。
+        captureRealBackdrop()
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
         Timber.d("onCreate. SavedInstanceState is ${if (savedInstanceState == null) "null" else "not null"}")
@@ -267,6 +292,9 @@ class InstallerActivity :
 
     override fun onNewIntent(intent: Intent) {
         Timber.d("onNewIntent: Received new intent.")
+        // singleInstance 复用同一个 Activity：新任务进来时必须重抓背景，
+        // 否则弹窗背后会一直是上一次（甚至上一个应用）的画面。
+        captureRealBackdrop()
         if (AppConfig.isDebug && AppConfig.LEVEL == Level.UNSTABLE) {
             logIntentDetails("onNewIntent", intent)
         }

@@ -45,6 +45,8 @@ data class AppPreferences(
     val tryMultipleAuthorizersOnInstall: Boolean,
     val smartAuthorizerCandidates: List<SmartAuthorizerCandidate>,
     val showMiuixUI: Boolean,
+    val showCouiUI: Boolean,
+    val useSheetPanel: Boolean,
     val preferSystemIcon: Boolean,
     val showLauncherIcon: Boolean,
     val userSetLSPosedActive: Boolean,

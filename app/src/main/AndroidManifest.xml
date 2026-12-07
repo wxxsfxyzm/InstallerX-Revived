@@ -45,6 +45,9 @@
         tools:ignore="ProtectedPermissions" />
     <uses-permission android:name="com.rosan.dhizuku.permission.API" />
 
+    <!-- COUI 库 minSdk=31，宿主 minSdk=26：manifest 合并必须 override 才能编译。
+         代价由运行时门槛兜底——useCoui 仅在 API 34+ 生效（COUI-Kit 的 NavigationBar /
+         TopAppBarButton 标注 @RequiresApi(34)），低版本一律回落 M3/Miuix。 -->
     <uses-sdk tools:overrideLibrary="
         rikka.shizuku.api,
         rikka.shizuku.provider,
@@ -52,7 +55,10 @@
         rikka.shizuku.aidl,
         com.xzakota.hyper.notification.focus,
         top.yukonga.miuix.kmp.blur,
-        top.yukonga.miuix.kmp.glass
+        top.yukonga.miuix.kmp.glass,
+        com.itos.coui,
+        com.itos.coui.icons,
+        com.itos.coui.material3
     " />
 
     <application

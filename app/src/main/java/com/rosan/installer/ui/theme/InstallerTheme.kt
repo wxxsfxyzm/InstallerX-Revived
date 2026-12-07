@@ -7,6 +7,8 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.LocalActivity
 import androidx.annotation.RequiresApi
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialExpressiveTheme
 import androidx.compose.material3.MotionScheme
@@ -18,6 +20,7 @@ import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.movableContentOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalView
@@ -28,6 +31,7 @@ import com.rosan.installer.domain.settings.model.preferences.theme.ThemeColorSpe
 import com.rosan.installer.domain.settings.model.preferences.theme.ThemeMode
 import com.rosan.installer.ui.theme.material.animateAsState
 import com.rosan.installer.ui.theme.material.dynamicColorScheme
+import com.itos.coui.theme.CouiTheme
 import top.yukonga.miuix.kmp.material.isRenderEffectSupported
 import top.yukonga.miuix.kmp.theme.ColorSchemeMode
 import top.yukonga.miuix.kmp.theme.MiuixTheme
@@ -87,6 +91,7 @@ object InstallerTheme {
 @Composable
 fun InstallerTheme(
     useMiuix: Boolean,
+    useCoui: Boolean = false,
     themeMode: ThemeMode,
     paletteStyle: PaletteStyle,
     colorSpec: ThemeColorSpec,
@@ -95,6 +100,7 @@ fun InstallerTheme(
     seedColor: Color,
     useAmoled: Boolean = false,
     useMiuixOs4: Boolean = false,
+    couiTranslucentRoot: Boolean = false,
     content: @Composable () -> Unit,
 ) {
     val preservedContent = remember {
@@ -157,7 +163,15 @@ fun InstallerTheme(
             NavigationBarContrastHandler()
         }
 
-        if (useMiuix) {
+        if (useCoui) {
+            InstallerCouiTheme(
+                darkTheme = isDark,
+                colorScheme = animatedColorScheme,
+                translucentRoot = couiTranslucentRoot,
+            ) {
+                preservedContent(content)
+            }
+        } else if (useMiuix) {
             InstallerMiuixTheme(
                 darkTheme = isDark,
                 themeMode = themeMode,
@@ -181,6 +195,80 @@ fun InstallerTheme(
                 colorScheme = animatedColorScheme,
             ) {
                 preservedContent(content)
+            }
+        }
+    }
+}
+@Composable
+fun InstallerCouiTheme(
+    darkTheme: Boolean = isSystemInDarkTheme(),
+    colorScheme: ColorScheme,
+    compatStatusBarColor: Boolean = true,
+    translucentRoot: Boolean = false,
+    content: @Composable () -> Unit,
+) {
+    if (compatStatusBarColor) {
+        val view = LocalView.current
+        if (!view.isInEditMode) {
+            SideEffect {
+                val window = (view.context as ComponentActivity).window
+                WindowCompat.getInsetsController(window, view).isAppearanceLightStatusBars = !darkTheme
+            }
+        }
+    }
+
+    // COUI 组件使用 CouiTheme 的颜色；同时保留 Material 主题，使 COUI 模式下复用的
+    // 既有 Material 3 页面（设置子页等）仍能拿到正确配色，不出现默认紫色兜底。
+    // 深色模式：COUI 预设的 card = 0x1AFFFFFF（10% 白）在纯黑上几乎不可见，
+    // 导致“深色全是黑底、浅色白卡明显”的观感差异。这里给深色换成实心卡片色，
+    // 与浅色模式的“白卡 + 浅灰底”保持同一层级关系。
+    val baseScheme = if (darkTheme) {
+        com.itos.coui.theme.CouiPresets.Dark
+    } else {
+        com.itos.coui.theme.CouiPresets.Light
+    }
+    // 安装页（translucentRoot）里卡片/容器也做半透明：
+    // 否则弹窗绝大部分面积是实色卡片，面板再透也看不到背景。
+    val couiScheme = baseScheme
+    CouiTheme(darkTheme = darkTheme, colorScheme = couiScheme) {
+        // ProvideCouiMenuBackdrop 是 COUI 官方的窗口采样源入口：
+        // 它创建 "menu-window" backdrop 并提供 LocalCouiMenuBackdrop，
+        // 菜单（CouiMenuMaterial）和弹窗（CouiDialogMaterial）都从这里取背景。
+        // 自己用 rememberCouiBackdrop 拼只能满足弹窗，菜单材质会退回不透明。
+        com.itos.coui.menu.ProvideCouiMenuBackdrop { rootModifier ->
+            val rootBackdrop = com.itos.coui.menu.rememberCouiWindowBackdrop()
+            // 根层必须有真实绘制的背景，否则弹窗/菜单的材质采样源为空，
+            // 会降级成纯色（实测按钮变黑、菜单不磨砂）。这里画凝光渐变作为采样源。
+            val couiColors = com.itos.coui.theme.CouiTheme.colorScheme
+            // 安装页（translucentRoot = true）根层不铺任何底色：
+            // 完全透明后，Activity 的跨窗口模糊（blurBehindRadius = 14）直接透出下层内容，
+            // 弹窗再叠低 alpha 面板，才能真的「看出透」。
+            // 其它页面照旧铺凝光渐变，避免露出窗口默认底色。
+            val tint = couiColors.accent.copy(alpha = if (darkTheme) 0.16f else 0.08f)
+            val rootModifierResolved = if (translucentRoot) {
+                rootModifier.fillMaxSize()
+            } else {
+                rootModifier
+                    .fillMaxSize()
+                    .background(
+                        androidx.compose.ui.graphics.Brush.verticalGradient(
+                            listOf(couiColors.background, tint, couiColors.background),
+                        ),
+                    )
+            }
+            androidx.compose.foundation.layout.Box(
+                rootModifierResolved,
+            ) {
+                androidx.compose.runtime.CompositionLocalProvider(
+                    com.rosan.installer.ui.page.coui.widgets.LocalCouiRootBackdrop provides rootBackdrop,
+                ) {
+                    MaterialExpressiveTheme(
+                        colorScheme = colorScheme,
+                        motionScheme = MotionScheme.expressive(),
+                        typography = Typography,
+                        content = content,
+                    )
+                }
             }
         }
     }

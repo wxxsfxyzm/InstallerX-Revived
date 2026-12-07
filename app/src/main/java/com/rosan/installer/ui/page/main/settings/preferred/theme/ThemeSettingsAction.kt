@@ -11,6 +11,7 @@ import com.rosan.installer.domain.settings.model.preferences.theme.ThemeMode
 
 sealed interface ThemeSettingsAction {
     data class ChangeUseMiuix(val useMiuix: Boolean) : ThemeSettingsAction
+    data class ChangeUseCoui(val useCoui: Boolean) : ThemeSettingsAction
     data class SetUseBlur(val enable: Boolean) : ThemeSettingsAction
     data class SetThemeMode(val mode: ThemeMode) : ThemeSettingsAction
     data class SetUseAmoled(val use: Boolean) : ThemeSettingsAction

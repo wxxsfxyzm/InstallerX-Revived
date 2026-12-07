@@ -3,6 +3,7 @@ pluginManagement {
     repositories {
         // maven { setUrl("https://maven.aliyun.com/repository/public/") }
         // maven { setUrl("https://repo.huaweicloud.com/repository/maven/") }
+        maven { setUrl("file:///workspace/m2repo") }
         gradlePluginPortal()
         google()
         mavenCentral()
@@ -32,6 +33,7 @@ dependencyResolutionManagement {
     repositories {
         // maven { setUrl("https://maven.aliyun.com/repository/public/") }
         // maven { setUrl("https://repo.huaweicloud.com/repository/maven/") }
+        maven { setUrl("file:///workspace/m2repo") }
         google()
         mavenCentral()
         maven { setUrl("https://jitpack.io") }

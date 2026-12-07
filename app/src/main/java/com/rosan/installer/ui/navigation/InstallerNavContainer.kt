@@ -17,6 +17,20 @@ import androidx.navigationevent.compose.rememberNavigationEventState
 import com.rosan.installer.domain.settings.model.preferences.PredictiveBackAnimation
 import com.rosan.installer.domain.settings.model.preferences.ThemeState
 import com.rosan.installer.ui.animation.predictiveback.installerNavTransition
+import com.rosan.installer.ui.page.coui.settings.config.edit.CouiEditPage
+import com.rosan.installer.ui.page.coui.settings.config.apply.CouiApplyPage
+import com.rosan.installer.ui.page.coui.settings.home.installer.CouiDefaultInstallerPage
+import com.rosan.installer.ui.page.coui.settings.home.priv.CouiPrivPage
+import com.rosan.installer.ui.page.coui.settings.preferred.about.CouiAboutPage
+import com.rosan.installer.ui.page.coui.settings.preferred.about.ossLicensePage.CouiOpenSourceLicensePage
+import com.rosan.installer.ui.page.coui.settings.preferred.installer.CouiInstallerGlobalSettingsPage
+import com.rosan.installer.ui.page.coui.settings.preferred.installer.authorizer.CouiAuthorizerCustPage
+import com.rosan.installer.ui.page.coui.settings.preferred.installer.dialog.CouiDialogSettingsPage
+import com.rosan.installer.ui.page.coui.settings.preferred.installer.notification.CouiNotificationSettingsPage
+import com.rosan.installer.ui.page.coui.settings.preferred.lab.CouiLabPage
+import com.rosan.installer.ui.page.coui.settings.preferred.network.CouiNetworkPage
+import com.rosan.installer.ui.page.coui.settings.preferred.theme.CouiThemeSettingsPage
+import com.rosan.installer.ui.page.coui.settings.preferred.uninstaller.CouiUninstallerGlobalSettingsPage
 import com.rosan.installer.ui.page.main.settings.SettingsSharedViewModel
 import com.rosan.installer.ui.page.main.settings.config.apply.ApplyPage
 import com.rosan.installer.ui.page.main.settings.config.edit.EditPage
@@ -109,7 +123,9 @@ fun InstallerNavContainer(uiState: ThemeState) {
         ) {
             entry<Route.Main> {
                 InstallerNavEntry(interceptPredictiveBack, onBack) {
-                    if (uiState.useMiuix) {
+                    if (uiState.useCoui) {
+                        CouiMainPageWrapper(uiState, sharedViewModel)
+                    } else if (uiState.useMiuix) {
                         MiuixMainPageWrapper(uiState, sharedViewModel)
                     } else {
                         Material3MainPageWrapper(uiState, sharedViewModel)
@@ -119,13 +135,16 @@ fun InstallerNavContainer(uiState: ThemeState) {
             entry<Route.EditConfig>(swipeDismiss = NavSwipeDirection.None) { key ->
                 InstallerNavEntry(interceptPredictiveBack, onBack) {
                     val id = key.id
-                    if (uiState.useMiuix) {
-                        MiuixEditPage(
+                    when {
+                        uiState.useCoui -> CouiEditPage(
                             id = if (id != -1L) id else null,
                             useBlur = useBlur,
                         )
-                    } else {
-                        EditPage(
+                        uiState.useMiuix -> MiuixEditPage(
+                            id = if (id != -1L) id else null,
+                            useBlur = useBlur,
+                        )
+                        else -> EditPage(
                             id = if (id != -1L) id else null,
                             useBlur = useBlur,
                         )
@@ -135,118 +154,118 @@ fun InstallerNavContainer(uiState: ThemeState) {
             entry<Route.ApplyConfig>(swipeDismiss = swipeBackDirection) { key ->
                 InstallerNavEntry(interceptPredictiveBack, onBack) {
                     val id = key.id
-                    if (uiState.useMiuix) {
-                        MiuixApplyPage(id, useBlur)
-                    } else {
-                        ApplyPage(id, useBlur)
+                    when {
+                        uiState.useCoui -> CouiApplyPage(id, useBlur)
+                        uiState.useMiuix -> MiuixApplyPage(id, useBlur)
+                        else -> ApplyPage(id, useBlur)
                     }
                 }
             }
             entry<Route.About>(swipeDismiss = swipeBackDirection) {
                 InstallerNavEntry(interceptPredictiveBack, onBack) {
-                    if (uiState.useMiuix) {
-                        MiuixAboutPage(useBlur)
-                    } else {
-                        AboutPage(useBlur)
+                    when {
+                        uiState.useCoui -> CouiAboutPage(useBlur)
+                        uiState.useMiuix -> MiuixAboutPage(useBlur)
+                        else -> AboutPage(useBlur)
                     }
                 }
             }
             entry<Route.OpenSourceLicense>(swipeDismiss = swipeBackDirection) {
                 InstallerNavEntry(interceptPredictiveBack, onBack) {
-                    if (uiState.useMiuix) {
-                        MiuixOpenSourceLicensePage(useBlur)
-                    } else {
-                        OpenSourceLicensePage(useBlur)
+                    when {
+                        uiState.useCoui -> CouiOpenSourceLicensePage(useBlur)
+                        uiState.useMiuix -> MiuixOpenSourceLicensePage(useBlur)
+                        else -> OpenSourceLicensePage(useBlur)
                     }
                 }
             }
             entry<Route.Theme>(swipeDismiss = swipeBackDirection) {
                 InstallerNavEntry(interceptPredictiveBack, onBack) {
-                    if (uiState.useMiuix) {
-                        MiuixThemeSettingsPage()
-                    } else {
-                        ThemeSettingsPage()
+                    when {
+                        uiState.useCoui -> CouiThemeSettingsPage(useBlur)
+                        uiState.useMiuix -> MiuixThemeSettingsPage()
+                        else -> ThemeSettingsPage()
                     }
                 }
             }
             entry<Route.Network>(swipeDismiss = swipeBackDirection) {
                 InstallerNavEntry(interceptPredictiveBack, onBack) {
-                    if (uiState.useMiuix) {
-                        MiuixNetworkPage(useBlur)
-                    } else {
-                        NetworkPage(useBlur)
+                    when {
+                        uiState.useCoui -> CouiNetworkPage(useBlur)
+                        uiState.useMiuix -> MiuixNetworkPage(useBlur)
+                        else -> NetworkPage(useBlur)
                     }
                 }
             }
             entry<Route.InstallerGlobal>(swipeDismiss = swipeBackDirection) {
                 InstallerNavEntry(interceptPredictiveBack, onBack) {
-                    if (uiState.useMiuix) {
-                        MiuixInstallerGlobalSettingsPage(useBlur)
-                    } else {
-                        InstallerGlobalSettingsPage(useBlur)
+                    when {
+                        uiState.useCoui -> CouiInstallerGlobalSettingsPage(useBlur)
+                        uiState.useMiuix -> MiuixInstallerGlobalSettingsPage(useBlur)
+                        else -> InstallerGlobalSettingsPage(useBlur)
                     }
                 }
             }
             entry<Route.AuthorizerCust>(swipeDismiss = swipeBackDirection) {
                 InstallerNavEntry(interceptPredictiveBack, onBack) {
-                    if (uiState.useMiuix) {
-                        MiuixAuthorizerCustPage(useBlur)
-                    } else {
-                        AuthorizerCustPage(useBlur)
+                    when {
+                        uiState.useCoui -> CouiAuthorizerCustPage(useBlur)
+                        uiState.useMiuix -> MiuixAuthorizerCustPage(useBlur)
+                        else -> AuthorizerCustPage(useBlur)
                     }
                 }
             }
             entry<Route.DialogSettings>(swipeDismiss = swipeBackDirection) {
                 InstallerNavEntry(interceptPredictiveBack, onBack) {
-                    if (uiState.useMiuix) {
-                        MiuixDialogSettingsPage(useBlur)
-                    } else {
-                        DialogSettingsPage(useBlur)
+                    when {
+                        uiState.useCoui -> CouiDialogSettingsPage(useBlur)
+                        uiState.useMiuix -> MiuixDialogSettingsPage(useBlur)
+                        else -> DialogSettingsPage(useBlur)
                     }
                 }
             }
             entry<Route.NotificationSettings>(swipeDismiss = swipeBackDirection) {
                 InstallerNavEntry(interceptPredictiveBack, onBack) {
-                    if (uiState.useMiuix) {
-                        MiuixNotificationSettingsPage(useBlur)
-                    } else {
-                        NotificationSettingsPage(useBlur)
+                    when {
+                        uiState.useCoui -> CouiNotificationSettingsPage(useBlur)
+                        uiState.useMiuix -> MiuixNotificationSettingsPage(useBlur)
+                        else -> NotificationSettingsPage(useBlur)
                     }
                 }
             }
             entry<Route.UninstallerGlobal>(swipeDismiss = swipeBackDirection) {
                 InstallerNavEntry(interceptPredictiveBack, onBack) {
-                    if (uiState.useMiuix) {
-                        MiuixUninstallerGlobalSettingsPage(useBlur)
-                    } else {
-                        UninstallerGlobalSettingsPage(useBlur)
+                    when {
+                        uiState.useCoui -> CouiUninstallerGlobalSettingsPage(useBlur)
+                        uiState.useMiuix -> MiuixUninstallerGlobalSettingsPage(useBlur)
+                        else -> UninstallerGlobalSettingsPage(useBlur)
                     }
                 }
             }
             entry<Route.Lab>(swipeDismiss = swipeBackDirection) {
                 InstallerNavEntry(interceptPredictiveBack, onBack) {
-                    if (uiState.useMiuix) {
-                        MiuixLabPage(useBlur)
-                    } else {
-                        LabPage(useBlur)
+                    when {
+                        uiState.useCoui -> CouiLabPage(useBlur)
+                        uiState.useMiuix -> MiuixLabPage(useBlur)
+                        else -> LabPage(useBlur)
                     }
                 }
             }
             entry<Route.DefaultInstaller>(swipeDismiss = swipeBackDirection) {
                 InstallerNavEntry(interceptPredictiveBack, onBack) {
-                    if (uiState.useMiuix) {
-                        MiuixDefaultInstallerPage(useBlur)
-                    } else {
-                        DefaultInstallerPage(useBlur)
+                    when {
+                        uiState.useCoui -> CouiDefaultInstallerPage(useBlur)
+                        uiState.useMiuix -> MiuixDefaultInstallerPage(useBlur)
+                        else -> DefaultInstallerPage(useBlur)
                     }
                 }
             }
             entry<Route.Priv>(swipeDismiss = swipeBackDirection) {
                 InstallerNavEntry(interceptPredictiveBack, onBack) {
-                    if (uiState.useMiuix) {
-                        MiuixPrivPage(useBlur)
-                    } else {
-                        PrivPage(useBlur)
+                    when {
+                        uiState.useCoui -> CouiPrivPage(useBlur)
+                        uiState.useMiuix -> MiuixPrivPage(useBlur)
+                        else -> PrivPage(useBlur)
                     }
                 }
             }

@@ -92,6 +92,7 @@ class InstallerViewModel(
         local.copy(
             viewSettings = local.viewSettings.copy(
                 useBlur = prefs.useBlur,
+                useSheetPanel = prefs.useSheetPanel,
                 closeSessionCountDown = prefs.closeSessionCountDown,
                 hideIdenticalComparisons = prefs.hideIdenticalInstallComparisons,
                 showExtendedMenu = prefs.showDialogInstallExtendedMenu,
@@ -768,9 +769,22 @@ class InstallerViewModel(
     }
 
     private fun installPrepare() {
+        // 混合容器（MIXED_MODULE_APK / MIXED_MODULE_ZIP）默认不给任何实体选中态，
+        // 而 COUI 页没有选择列表，于是 selected=0 → 又回到 InstallChoice，
+        // 表现就是点「下一步」没反应。这里兜底：没有选中项时自动全选。
+        if (_localState.value.analysisResults.flatMap { it.appEntities }.none { it.selected }) {
+            // 只选首个实体（模块包通常是第一个），避免多实体时 unique>1 又退回 InstallChoice
+            val first = _localState.value.analysisResults.firstOrNull()?.appEntities?.firstOrNull()
+            if (first != null) {
+                updateSelections { _, entity -> entity === first }
+            }
+        }
         // Read from _localState instead of session
         val selectedEntities = _localState.value.analysisResults.flatMap { it.appEntities }.filter { it.selected }
         val uniquePackages = selectedEntities.groupBy { it.app.packageName }
+        Timber.d(
+            "installPrepare: stage=${_localState.value.stage}, all=${_localState.value.analysisResults.flatMap { it.appEntities }.size}, selected=${selectedEntities.size}, unique=${uniquePackages.size}",
+        )
 
         if (uniquePackages.size == 1) {
             val targetPackageName = selectedEntities.first().app.packageName
@@ -813,6 +827,13 @@ class InstallerViewModel(
 
     private fun install() {
         autoInstallJob?.cancel()
+        // 同上兜底：没有任何选中项时先选首个实体（否则会抛 No items selected）
+        if (_localState.value.analysisResults.flatMap { it.appEntities }.none { it.selected }) {
+            val first = _localState.value.analysisResults.firstOrNull()?.appEntities?.firstOrNull()
+            if (first != null) {
+                updateSelections { _, entity -> entity === first }
+            }
+        }
         Timber.d("Standard foreground installation triggered. Contains Module: $isInstallingModule")
         session.install(true)
     }

@@ -17,6 +17,7 @@ class DialogSettingsViewModel(appSettingsRepo: AppSettingsRepository, private va
 
     val state: StateFlow<DialogSettingsState> = appSettingsRepo.preferencesFlow.map { prefs ->
         DialogSettingsState(
+            useSheetPanel = prefs.useSheetPanel,
             hideIdenticalComparisons = prefs.hideIdenticalInstallComparisons,
             versionCompareInSingleLine = prefs.versionCompareInSingleLine,
             sdkCompareInMultiLine = prefs.sdkCompareInMultiLine,
@@ -38,6 +39,10 @@ class DialogSettingsViewModel(appSettingsRepo: AppSettingsRepository, private va
 
     fun dispatch(action: DialogSettingsAction) {
         when (action) {
+            is DialogSettingsAction.ChangeUseSheetPanel -> viewModelScope.launch {
+                updateSetting(BooleanSetting.DialogUseSheetPanel, action.enable)
+            }
+
             is DialogSettingsAction.ChangeHideIdenticalComparisons -> viewModelScope.launch {
                 updateSetting(BooleanSetting.DialogHideIdenticalComparisons, action.hide)
             }

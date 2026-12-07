@@ -34,6 +34,7 @@ import kotlinx.coroutines.launch
 import org.koin.core.component.KoinComponent
 import org.koin.core.component.inject
 import top.yukonga.miuix.kmp.theme.MiuixTheme
+import com.itos.coui.theme.CouiTheme
 
 class SettingsActivity :
     ComponentActivity(),
@@ -78,6 +79,7 @@ class SettingsActivity :
             ) {
                 InstallerTheme(
                     useMiuix = uiState.useMiuix,
+                    useCoui = uiState.useCoui,
                     useMiuixOs4 = uiState.useMiuixOs4,
                     themeMode = uiState.themeMode,
                     paletteStyle = uiState.paletteStyle,
@@ -98,10 +100,10 @@ class SettingsActivity :
                         // The Box below paints the themed background, so skip the Scaffold's overdraw.
                         containerColor = Color.Transparent,
                     ) { scope ->
-                        val backgroundColor = if (uiState.useMiuix) {
-                            MiuixTheme.colorScheme.surface
-                        } else {
-                            MaterialTheme.colorScheme.surfaceContainer
+                        val backgroundColor = when {
+                            uiState.useCoui -> CouiTheme.colorScheme.background
+                            uiState.useMiuix -> MiuixTheme.colorScheme.surface
+                            else -> MaterialTheme.colorScheme.surfaceContainer
                         }
                         Box(
                             modifier = Modifier

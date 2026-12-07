@@ -4,6 +4,8 @@ package com.rosan.installer.ui.page.main.installer
 
 data class InstallerViewSettings(
     val useBlur: Boolean = true,
+    /** 安装弹窗形态：true = 凝光半屏面板（BottomSheet），false = 传统对话框 */
+    val useSheetPanel: Boolean = true,
     val preferSystemIconForUpdates: Boolean = false,
     val closeSessionCountDown: Int = 3,
     val hideIdenticalComparisons: Boolean = true,

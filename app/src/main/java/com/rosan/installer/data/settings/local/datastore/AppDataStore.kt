@@ -48,6 +48,7 @@ class AppDataStore(private val dataStore: DataStore<Preferences>, private val js
         val THEME_SEED_COLOR = register(intPreferencesKey("theme_seed_color"), PreferenceValueType.INT)
         val THEME_WALLPAPER_SEED_COLOR = register(intPreferencesKey("theme_wallpaper_seed_color"), PreferenceValueType.INT)
         val UI_USE_MIUIX = register(booleanPreferencesKey("ui_use_miui_x"), PreferenceValueType.BOOLEAN)
+        val UI_USE_COUI = register(booleanPreferencesKey("ui_use_coui"), PreferenceValueType.BOOLEAN)
         val UI_USE_MIUIX_OS4 = register(booleanPreferencesKey("ui_use_miuix_os4"), PreferenceValueType.BOOLEAN)
         val UI_USE_MIUIX_MONET = register(booleanPreferencesKey("ui_use_miui_x_monet"), PreferenceValueType.BOOLEAN)
         val UI_USE_APPLE_FLOATING_BAR = register(booleanPreferencesKey("ui_use_apple_floating_bar"), PreferenceValueType.BOOLEAN)
@@ -143,6 +144,8 @@ class AppDataStore(private val dataStore: DataStore<Preferences>, private val js
             register(booleanPreferencesKey("show_signature_details"), PreferenceValueType.BOOLEAN)
         val DIALOG_AUTO_SILENT_INSTALL =
             register(booleanPreferencesKey("auto_silent_install"), PreferenceValueType.BOOLEAN)
+        val DIALOG_USE_SHEET_PANEL =
+            register(booleanPreferencesKey("dialog_use_sheet_panel"), PreferenceValueType.BOOLEAN)
         val DIALOG_LONG_CLICK_BACKGROUND_INSTALL =
             register(booleanPreferencesKey("long_click_background_install"), PreferenceValueType.BOOLEAN)
         val TRY_MULTIPLE_AUTHORIZERS_ON_INSTALL =

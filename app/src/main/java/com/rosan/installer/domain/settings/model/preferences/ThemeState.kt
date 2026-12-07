@@ -11,6 +11,7 @@ import com.rosan.installer.domain.settings.model.preferences.theme.ThemeMode
 data class ThemeState(
     val isLoaded: Boolean = false,
     val useMiuix: Boolean = false,
+    val useCoui: Boolean = false,
     val themeMode: ThemeMode = ThemeMode.SYSTEM,
     val useAmoled: Boolean = false,
     val paletteStyle: PaletteStyle = PaletteStyle.TonalSpot,

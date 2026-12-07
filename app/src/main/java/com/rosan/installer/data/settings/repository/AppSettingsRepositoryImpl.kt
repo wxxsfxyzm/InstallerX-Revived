@@ -87,6 +87,7 @@ class AppSettingsRepositoryImpl(
             useMiIslandOuterGlow = prefs[AppDataStore.SHOW_MI_ISLAND_OUTER_GLOW] ?: true,
             useMiIslandBlockingIntervalMs = prefs[AppDataStore.SHOW_MI_ISLAND_BLOCKING_INTERVAL_MS] ?: 100,
             autoSilentInstall = prefs[AppDataStore.DIALOG_AUTO_SILENT_INSTALL] ?: false,
+            useSheetPanel = prefs[AppDataStore.DIALOG_USE_SHEET_PANEL] ?: true,
             longClickBackgroundInstall = prefs[AppDataStore.DIALOG_LONG_CLICK_BACKGROUND_INSTALL] ?: true,
             tryMultipleAuthorizersOnInstall = prefs[AppDataStore.TRY_MULTIPLE_AUTHORIZERS_ON_INSTALL] ?: false,
             smartAuthorizerCandidates = SmartAuthorizerPreferences.decode(
@@ -94,6 +95,7 @@ class AppSettingsRepositoryImpl(
                 isSessionInstallSupported = capabilityProvider.isSessionInstallSupported,
             ),
             showMiuixUI = prefs[AppDataStore.UI_USE_MIUIX] ?: false,
+            showCouiUI = prefs[AppDataStore.UI_USE_COUI] ?: false,
             preferSystemIcon = prefs[AppDataStore.PREFER_SYSTEM_ICON_FOR_INSTALL] ?: false,
             showLauncherIcon = prefs[AppDataStore.SHOW_LAUNCHER_ICON] ?: true,
             userSetLSPosedActive = prefs[AppDataStore.USER_SET_LSPOSED_ACTIVE] ?: false,
@@ -266,6 +268,8 @@ class AppSettingsRepositoryImpl(
 
         BooleanSetting.UiUseMiuix -> AppDataStore.UI_USE_MIUIX
 
+        BooleanSetting.UiUseCoui -> AppDataStore.UI_USE_COUI
+
         BooleanSetting.UiUseMiuixOs4 -> AppDataStore.UI_USE_MIUIX_OS4
 
         BooleanSetting.UiUseMiuixMonet -> AppDataStore.UI_USE_MIUIX_MONET
@@ -337,6 +341,7 @@ class AppSettingsRepositoryImpl(
         BooleanSetting.ShowSignatureDetails -> AppDataStore.SHOW_SIGNATURE_DETAILS
 
         BooleanSetting.DialogAutoSilentInstall -> AppDataStore.DIALOG_AUTO_SILENT_INSTALL
+        BooleanSetting.DialogUseSheetPanel -> AppDataStore.DIALOG_USE_SHEET_PANEL
 
         BooleanSetting.DialogLongClickBackgroundInstall -> AppDataStore.DIALOG_LONG_CLICK_BACKGROUND_INSTALL
 

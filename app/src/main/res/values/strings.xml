@@ -115,8 +115,11 @@
     <string name="theme_settings_desc">Change the theme of the app</string>
     <string name="theme_settings_miuix_ui">Miuix</string>
     <string name="theme_settings_miuix_ui_desc">Similar to HyperOS</string>
+    <string name="theme_settings_coui_ui">COUI</string>
+    <string name="theme_settings_coui_ui_desc">ColorOS 17 “凝光” style interface</string>
     <string name="theme_settings_miuix_custom_colors">Custom Colors</string>
     <string name="theme_settings_miuix_custom_colors_desc">Customize theme colors in Miuix theme style</string>
+    <string name="theme_settings_appearance">Theme Appearance</string>
     <string name="theme_settings_google_ui">Google Material 3</string>
     <string name="theme_settings_google_ui_desc">Standard Material Design UI</string>
     <string name="theme_settings_miuix_os_version">Miuix UI version</string>
@@ -683,6 +686,7 @@
     <string name="installer_running">InstallerX Revived is running</string>
     <string name="installer_version_short">Ver. %1$s (%2$s)</string>
     <string name="version_with_prefix_format">%1$s %2$s</string>
+    <string name="installer_package_info">Package Info</string>
     <string name="installer_version_name_label">Version Name:</string>
     <string name="installer_version_code_label">Version Code:</string>
     <string name="installer_version">Version: %1$s (%2$s)</string>
@@ -1039,4 +1043,7 @@
     <string name="network_app_name_resources">APK resources</string>
     <string name="network_app_name_server_desc">Use the server filename for faster analysis.</string>
     <string name="network_app_name_resources_desc">Read the app name from APK resources. Analysis may be slower.</string>
+    <string name="installer_dialog_style">Dialog style</string>
+    <string name="installer_use_sheet_panel">Use sheet panel</string>
+    <string name="installer_use_sheet_panel_desc">Show the install prompt as a COUI bottom sheet; turn off to fall back to the classic dialog</string>
 </resources>

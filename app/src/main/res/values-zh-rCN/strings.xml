@@ -110,8 +110,11 @@
     <string name="theme_settings_desc">更改应用主题</string>
     <string name="theme_settings_miuix_ui">Miuix</string>
     <string name="theme_settings_miuix_ui_desc">类 HyperOS 风格界面</string>
+    <string name="theme_settings_coui_ui">COUI</string>
+    <string name="theme_settings_coui_ui_desc">ColorOS 17「凝光」风格界面</string>
     <string name="theme_settings_miuix_custom_colors">自定义颜色</string>
     <string name="theme_settings_miuix_custom_colors_desc">在 Miuix 主题风格下自定义主题颜色</string>
+    <string name="theme_settings_appearance">外观</string>
     <string name="theme_settings_google_ui">Google Material 3</string>
     <string name="theme_settings_google_ui_desc">标准 Material Design 界面</string>
     <string name="theme_settings_miuix_os_version">Miuix UI 版本</string>
@@ -667,6 +670,7 @@
     <string name="installer_running">InstallerX 运行中</string>
     <string name="installer_version_short">版本：%1$s (%2$s)</string>
     <string name="version_with_prefix_format">%1$s%2$s</string>
+    <string name="installer_package_info">包信息</string>
     <string name="installer_version_name_label">版本名称：</string>
     <string name="installer_version_code_label">版本代码：</string>
     <string name="installer_version">版本：%1$s (%2$s)</string>
@@ -1019,4 +1023,7 @@
     <string name="network_app_name_resources">解析 APK 资源</string>
     <string name="network_app_name_server_desc">使用服务器文件名，分析更快。</string>
     <string name="network_app_name_resources_desc">从 APK 资源读取应用名称，分析可能较慢。</string>
+    <string name="installer_dialog_style">弹窗形态</string>
+    <string name="installer_use_sheet_panel">使用半屏面板</string>
+    <string name="installer_use_sheet_panel_desc">安装弹窗以凝光半屏面板呈现；关闭后回落为传统对话框</string>
 </resources>

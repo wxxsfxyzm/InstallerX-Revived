@@ -3,6 +3,8 @@
 package com.rosan.installer.ui.page.main.settings.preferred.installer.dialog
 
 data class DialogSettingsState(
+    /** 安装弹窗形态：true = 凝光半屏面板，false = 传统对话框 */
+    val useSheetPanel: Boolean = true,
     val hideIdenticalComparisons: Boolean = true,
     val versionCompareInSingleLine: Boolean = false,
     val sdkCompareInMultiLine: Boolean = false,

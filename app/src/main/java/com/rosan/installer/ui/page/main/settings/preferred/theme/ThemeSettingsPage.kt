@@ -178,10 +178,13 @@ fun ThemeSettingsPage(viewModel: ThemeSettingsViewModel = koinViewModel()) {
                 ) {
                     // Option 1: Google UI
                     item {
-                        val selected = !uiState.showMiuixUI
+                        val selected = !uiState.showMiuixUI && !uiState.showCouiUI
                         val onClick = {
                             if (uiState.showMiuixUI) {
                                 viewModel.dispatch(ThemeSettingsAction.ChangeUseMiuix(false))
+                            }
+                            if (uiState.showCouiUI) {
+                                viewModel.dispatch(ThemeSettingsAction.ChangeUseCoui(false))
                             }
                         }
                         RadioButtonWidget(
@@ -194,15 +197,35 @@ fun ThemeSettingsPage(viewModel: ThemeSettingsViewModel = koinViewModel()) {
                     }
                     // Option 2: MIUIX UI
                     item {
-                        val selected = uiState.showMiuixUI
+                        val selected = uiState.showMiuixUI && !uiState.showCouiUI
                         val onClick = {
                             if (!uiState.showMiuixUI) {
                                 viewModel.dispatch(ThemeSettingsAction.ChangeUseMiuix(true))
+                            }
+                            if (uiState.showCouiUI) {
+                                viewModel.dispatch(ThemeSettingsAction.ChangeUseCoui(false))
                             }
                         }
                         RadioButtonWidget(
                             title = stringResource(R.string.theme_settings_miuix_ui),
                             description = stringResource(R.string.theme_settings_miuix_ui_desc),
+                            iconPlaceholder = false,
+                            selected = selected,
+                            onClick = onClick,
+                        )
+                    }
+                    // Option 3: COUI (ColorOS 17 凝光风格)
+                    item(animatedVisibility = Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+                        val selected = uiState.showCouiUI
+                        val onClick = {
+                            if (uiState.showMiuixUI) {
+                                viewModel.dispatch(ThemeSettingsAction.ChangeUseMiuix(false))
+                            }
+                            viewModel.dispatch(ThemeSettingsAction.ChangeUseCoui(true))
+                        }
+                        RadioButtonWidget(
+                            title = stringResource(R.string.theme_settings_coui_ui),
+                            description = stringResource(R.string.theme_settings_coui_ui_desc),
                             iconPlaceholder = false,
                             selected = selected,
                             onClick = onClick,

@@ -27,6 +27,9 @@
     <string name="theme_settings_desc">更改應用程式主題</string>
     <string name="theme_settings_miuix_ui">Miuix</string>
     <string name="theme_settings_miuix_ui_desc">類 HyperOS 風格介面</string>
+    <string name="theme_settings_coui_ui">COUI</string>
+    <string name="theme_settings_coui_ui_desc">ColorOS 17「凝光」風格介面</string>
+    <string name="theme_settings_appearance">外觀</string>
     <string name="theme_settings_google_ui">Google Material 3</string>
     <string name="theme_settings_google_ui_desc">標準 Material Design 介面</string>
     <string name="theme_settings_ui_engine">UI 引擎</string>
@@ -481,6 +484,7 @@
     <string name="uninstall_all_users_desc">為這台設備上的所有用戶卸載</string>
     <string name="uninstall_delete_system_app_desc">允許為目前使用者解除安裝系統應用程式</string>
     <string name="uninstall_failed_message">卸載失敗</string>
+    <string name="installer_package_info">包資訊</string>
     <string name="installer_version_name_label">版本名称：</string>
     <string name="installer_version_code_label">版本代碼：</string>
     <string name="installer_package_min_sdk_label">最小SDK：</string>
@@ -974,4 +978,7 @@
     <string name="config_scope_apps">應用程式</string>
     <string name="config_scope_unknown_group">未知作用域</string>
     <string name="sort_by_show_unknown_scope">顯示未知作用域</string>
+    <string name="installer_dialog_style">彈窗形態</string>
+    <string name="installer_use_sheet_panel">使用半屏面板</string>
+    <string name="installer_use_sheet_panel_desc">安裝彈窗以凝光半屏面板呈現；關閉後回落為傳統對話框</string>
 </resources>

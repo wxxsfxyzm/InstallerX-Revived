@@ -14,6 +14,8 @@ plugins {
 
 android {
     namespace = "com.rosan.installer"
+    // 本机构建：使用已安装的 Build-Tools 37.0.0，避免联网下载 36.0.0
+    buildToolsVersion = "37.0.0"
 
     val properties = Properties()
     val keystorePropertiesFile = rootProject.file("keystore.properties")
@@ -33,7 +35,7 @@ android {
     defaultConfig {
         // If you use InstallerX source code, package it into apk or other installation package format
         // Please change the applicationId to one that does not conflict with any official release.
-        applicationId = project.findProperty("APP_ID") as String? ?: "com.rosan.installer.x.revived"
+        applicationId = project.findProperty("APP_ID") as String? ?: "com.android.packageinstaller"
 
         // Version control retrieved from git, with a build-plugin fallback when git is unavailable.
         versionCode = project.getGitCommitCount()
@@ -271,6 +273,11 @@ dependencies {
     implementation(libs.miuix.icons)
     implementation(libs.miuix.navigation)
 
+    // coui (ColorOS 17 "凝光" style UI kit)
+    implementation(libs.coui)
+    implementation(libs.coui.icons)
+    implementation(libs.coui.material3)
+
     // okhttp
     implementation(platform(libs.okhttp.bom))
     implementation(libs.okhttp)
@@ -283,3 +290,6 @@ dependencies {
 
     implementation(libs.materialKolor)
 }
+
+// 本机已安装 android-37.1 平台（dl.google.com 直取 platform-37.1_r01.zip），
+// 满足 COUI 库 aarMetadata.minCompileSdk=37.1，AAR 元数据校验恢复启用。

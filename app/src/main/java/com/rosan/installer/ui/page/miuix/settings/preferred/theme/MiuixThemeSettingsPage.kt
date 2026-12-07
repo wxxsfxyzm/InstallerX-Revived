@@ -135,8 +135,32 @@ fun MiuixThemeSettingsPage(
                         ) {
                             MiuixThemeEngineWidget(
                                 currentThemeIsMiuix = uiState.showMiuixUI,
-                                onThemeChange = { useMiuix ->
-                                    viewModel.dispatch(ThemeSettingsAction.ChangeUseMiuix(useMiuix))
+                                currentIsCoui = uiState.showCouiUI,
+                                onThemeChange = { style ->
+                                    when (style) {
+                                        UiStyleOption.MIUIX -> {
+                                            if (uiState.showCouiUI) {
+                                                viewModel.dispatch(ThemeSettingsAction.ChangeUseCoui(false))
+                                            }
+                                            viewModel.dispatch(ThemeSettingsAction.ChangeUseMiuix(true))
+                                        }
+
+                                        UiStyleOption.COU -> {
+                                            if (uiState.showMiuixUI) {
+                                                viewModel.dispatch(ThemeSettingsAction.ChangeUseMiuix(false))
+                                            }
+                                            viewModel.dispatch(ThemeSettingsAction.ChangeUseCoui(true))
+                                        }
+
+                                        UiStyleOption.GOOGLE -> {
+                                            if (uiState.showMiuixUI) {
+                                                viewModel.dispatch(ThemeSettingsAction.ChangeUseMiuix(false))
+                                            }
+                                            if (uiState.showCouiUI) {
+                                                viewModel.dispatch(ThemeSettingsAction.ChangeUseCoui(false))
+                                            }
+                                        }
+                                    }
                                 },
                             )
                             if (supportsOs4) {
@@ -504,48 +528,50 @@ private fun MiuixOsVersionWidget(
 private fun MiuixThemeEngineWidget(
     modifier: Modifier = Modifier,
     currentThemeIsMiuix: Boolean,
-    onThemeChange: (Boolean) -> Unit,
+    currentIsCoui: Boolean,
+    onThemeChange: (UiStyleOption) -> Unit,
 ) {
     val context = LocalContext.current
 
     val themeOptions = remember {
-        mapOf(
-            true to R.string.theme_settings_miuix_ui, // Key = true -> MIUIX UI string resource
-            false to R.string.theme_settings_google_ui, // Key = false -> Google UI string resource
-        )
-    }
-
-    // Convert map entries to List<DropdownItem> for WindowSpinnerPreference.
-    // Ensure the order matches the keys: index 0 = true, index 1 = false.
-    val spinnerEntries = remember(themeOptions) {
-        themeOptions.entries.sortedByDescending { it.key }.map { entry ->
-            DropdownItem(
-                title = context.getString(entry.value),
-            )
+        buildList {
+            add(UiStyleOption.MIUIX to R.string.theme_settings_miuix_ui)
+            // COUI 入口标注 @RequiresApi(34)，低版本不提供该选项
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+                add(UiStyleOption.COU to R.string.theme_settings_coui_ui)
+            }
+            add(UiStyleOption.GOOGLE to R.string.theme_settings_google_ui)
         }
     }
 
-    // Determine selected index based on currentThemeIsMiuix state.
-    // Index 0 corresponds to true (MIUIX), Index 1 corresponds to false (Google).
-    val selectedIndex = remember(currentThemeIsMiuix) {
-        if (currentThemeIsMiuix) 0 else 1
+    val spinnerEntries = remember(themeOptions) {
+        themeOptions.map { entry -> DropdownItem(title = context.getString(entry.second)) }
+    }
+
+    // 选项在低版本会少一项，索引必须按列表实际位置取，不能写死
+    val selectedIndex = remember(currentThemeIsMiuix, currentIsCoui, themeOptions) {
+        val target = when {
+            currentIsCoui -> UiStyleOption.COU
+            currentThemeIsMiuix -> UiStyleOption.MIUIX
+            else -> UiStyleOption.GOOGLE
+        }
+        themeOptions.indexOfFirst { it.first == target }.coerceAtLeast(0)
     }
 
     InstallerMiuixSpinnerPreference(
         modifier = modifier,
         title = stringResource(id = R.string.theme_settings_ui_engine),
-        // summary = spinnerEntries[selectedIndex].title,
         items = spinnerEntries,
         selectedIndex = selectedIndex,
         onSelectedIndexChange = { newIndex ->
-            // Convert index back to boolean key (0 -> true, 1 -> false)
-            val newModeIsMiuix = themeOptions.keys.sortedDescending().elementAt(newIndex)
-            if (currentThemeIsMiuix != newModeIsMiuix) {
-                onThemeChange(newModeIsMiuix)
-            }
+            val style = themeOptions.getOrNull(newIndex)?.first
+            if (style != null) onThemeChange(style)
         },
     )
 }
+
+/** 主题风格选择项：Miuix / COUI / Google。 */
+enum class UiStyleOption { MIUIX, COU, GOOGLE }
 
 /**
  * A WindowSpinnerPreference widget for selecting the application's theme mode (Light, Dark, or System).

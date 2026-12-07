@@ -51,6 +51,10 @@ class ThemeStateProviderImpl(appSettingsRepo: AppSettingsRepository, appScope: C
         ThemeState(
             isLoaded = true,
             useMiuix = prefs.showMiuixUI,
+            // COUI 的 NavigationBar / TopAppBarButton 等入口标注 @RequiresApi(34)；
+            // 门槛必须跟库一致提到 34，否则 API 31-33 设备进入 COUI 必崩。
+            useCoui = prefs.showCouiUI &&
+                Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE,
             themeMode = prefs.themeMode,
             useAmoled = prefs.useAmoled,
             paletteStyle = prefs.paletteStyle,

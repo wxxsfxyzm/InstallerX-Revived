@@ -70,6 +70,7 @@ class ThemeSettingsViewModel(
 
         ThemeSettingsState(
             showMiuixUI = prefs.showMiuixUI,
+            showCouiUI = prefs.showCouiUI,
             useBlur = prefs.useBlur,
             themeMode = prefs.themeMode,
             useAmoled = prefs.useAmoled,
@@ -98,6 +99,18 @@ class ThemeSettingsViewModel(
         when (action) {
             is ThemeSettingsAction.ChangeUseMiuix -> viewModelScope.launch {
                 updateSetting(BooleanSetting.UiUseMiuix, action.useMiuix)
+                // 三种 UI 风格互斥：启用 Miuix 时关闭 COUI
+                if (action.useMiuix) {
+                    updateSetting(BooleanSetting.UiUseCoui, false)
+                }
+            }
+
+            is ThemeSettingsAction.ChangeUseCoui -> viewModelScope.launch {
+                updateSetting(BooleanSetting.UiUseCoui, action.useCoui)
+                // 三种 UI 风格互斥：启用 COUI 时关闭 Miuix
+                if (action.useCoui) {
+                    updateSetting(BooleanSetting.UiUseMiuix, false)
+                }
             }
 
             is ThemeSettingsAction.SetUseBlur -> viewModelScope.launch { updateSetting(BooleanSetting.UiUseBlur, action.enable) }
