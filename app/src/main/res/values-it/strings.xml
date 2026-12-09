@@ -76,4 +76,7 @@
     <string name="working_status_system_installer">Funziona come installatore di pacchetti di sistema</string>
     <string name="working_status_none_authorizer_desc">Non fa uso di alcun privilegio, il permesso origini sconosciute è richiesto per installare le app.</string>
     <string name="working_status_default_installer_tip">Imposta questa app come programma di installazione di pacchetti predefinito per gestire la maggior parte delle richieste di installazione. Si noti che i seguenti casi non possono essere intercettati:\n- L\'OEM impedisce la modifica del programma di installazione predefinito\n- L\'iniziatore specifica un componente di destinazione\n- L\'iniziatore utilizza un\'installazione di sessione</string>
+    <string name="working_status_system_installer_desc">L\'app è eseguita come installer di sistema</string>
+    <string name="setting_lsposed_module_desc">Abilita questa opzione se hai forzato il cambio dell\'installer predefinito tramite un modulo Xposed di terze parti. Ciò disabilità il controllo interno dello stato, e la schermata home mostrerà sempre lo stato come Attivato</string>
+    <string name="history_empty_title">Ancora nessuna registrazione</string>
 </resources>
