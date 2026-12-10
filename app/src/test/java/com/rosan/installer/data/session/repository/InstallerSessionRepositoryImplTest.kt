@@ -3,6 +3,7 @@
 package com.rosan.installer.data.session.repository
 
 import com.rosan.installer.domain.session.model.UninstallInfo
+import com.rosan.installer.domain.session.repository.InstallerSessionRepository
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
@@ -60,15 +61,16 @@ class InstallerSessionRepositoryImplTest {
     @Test
     fun `single install carries background flag without backgrounding immediately`() = runTest {
         val repository = InstallerSessionRepositoryImpl("test") {}
+        val session: InstallerSessionRepository = repository
 
-        repository.install(triggerAuth = true)
+        session.install(triggerAuth = true)
         assertEquals(
             InstallerSessionRepositoryImpl.Action.Install(triggerAuth = true, background = false),
             repository.action.first(),
         )
         assertFalse(repository.background.first())
 
-        repository.install(triggerAuth = true, background = true)
+        session.install(triggerAuth = true, background = true)
         assertEquals(
             InstallerSessionRepositoryImpl.Action.Install(triggerAuth = true, background = true),
             repository.action.first(),
