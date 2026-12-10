@@ -6,6 +6,7 @@ import com.rosan.installer.domain.session.model.UninstallInfo
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
+import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
@@ -54,5 +55,24 @@ class InstallerSessionRepositoryImplTest {
 
         assertFailsWith<IllegalStateException> { repository.uninstall("another.app") }
         assertEquals(info, repository.uninstallInfo.value)
+    }
+
+    @Test
+    fun `single install carries background flag without backgrounding immediately`() = runTest {
+        val repository = InstallerSessionRepositoryImpl("test") {}
+
+        repository.install(triggerAuth = true)
+        assertEquals(
+            InstallerSessionRepositoryImpl.Action.Install(triggerAuth = true, background = false),
+            repository.action.first(),
+        )
+        assertFalse(repository.background.first())
+
+        repository.install(triggerAuth = true, background = true)
+        assertEquals(
+            InstallerSessionRepositoryImpl.Action.Install(triggerAuth = true, background = true),
+            repository.action.first(),
+        )
+        assertFalse(repository.background.first())
     }
 }
