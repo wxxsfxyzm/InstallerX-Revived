@@ -46,6 +46,7 @@ import com.rosan.installer.domain.session.model.ProgressEntity
 import com.rosan.installer.domain.session.model.SelectInstallEntity
 import com.rosan.installer.domain.session.model.UnarchiveErrorInfo
 import com.rosan.installer.domain.session.model.sessionIdOrNull
+import com.rosan.installer.domain.session.repository.InstallerSessionRepository
 import com.rosan.installer.domain.session.repository.NetworkResolver
 import com.rosan.installer.domain.settings.model.config.Authorizer
 import com.rosan.installer.domain.settings.model.config.BiometricAuthMode
@@ -254,7 +255,7 @@ class ActionHandler(override val scope: CoroutineScope, override val session: In
 
             is InstallerSessionRepositoryImpl.Action.Analyse -> analyse()
 
-            is InstallerSessionRepositoryImpl.Action.Install -> handleSingleInstall(action.triggerAuth)
+            is InstallerSessionRepositoryImpl.Action.Install -> handleSingleInstall(action.triggerAuth, action.background)
 
             is InstallerSessionRepositoryImpl.Action.InstallMultiple -> handleMultiInstall(action.triggerAuth)
 
@@ -466,12 +467,14 @@ class ActionHandler(override val scope: CoroutineScope, override val session: In
         BiometricAuthMode.FollowConfig.value,
     ).first().let { BiometricAuthMode.fromValueOrDefault(it) }
 
-    private suspend fun handleSingleInstall(triggerAuth: Boolean) {
-        if (triggerAuth) {
-            requestUserBiometricAuthentication(true)
-        }
-        session.moduleLog = emptyList()
-        performInstallLogic()
+    private suspend fun handleSingleInstall(triggerAuth: Boolean, background: Boolean) {
+        executeSingleInstall(
+            session = session,
+            triggerAuth = triggerAuth,
+            background = background,
+            authenticate = { requestUserBiometricAuthentication(true) },
+            performInstall = ::performInstallLogic,
+        )
     }
 
     private suspend fun handleMultiInstall(triggerAuth: Boolean) {
@@ -1037,6 +1040,23 @@ class ActionHandler(override val scope: CoroutineScope, override val session: In
     private companion object {
         const val INVALID_UID = -1
     }
+}
+
+internal suspend fun executeSingleInstall(
+    session: InstallerSessionRepository,
+    triggerAuth: Boolean,
+    background: Boolean,
+    authenticate: suspend () -> Unit,
+    performInstall: suspend () -> Unit,
+) {
+    if (triggerAuth) {
+        authenticate()
+    }
+    if (background) {
+        session.background(true)
+    }
+    session.moduleLog = emptyList()
+    performInstall()
 }
 
 internal fun shouldRequireInstallBiometricAuth(

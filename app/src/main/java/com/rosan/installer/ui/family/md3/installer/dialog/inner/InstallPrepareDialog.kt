@@ -517,21 +517,24 @@ fun installPrepareDialog(viewModel: InstallerViewModel): DialogParams {
                             weight = 1f,
                             onLongClick = if (settings.longClickBackgroundInstall) {
                                 {
-                                    // Trigger install directly
-                                    viewModel.dispatch(InstallerViewAction.Install(true))
-                                    // Force background auto silent install regardless of settings
-                                    if (!viewModel.isInstallingModule) {
-                                        viewModel.dispatch(InstallerViewAction.Background)
-                                    }
+                                    // Trigger install directly and background after auth unless installing a module
+                                    viewModel.dispatch(
+                                        InstallerViewAction.Install(
+                                            triggerAuth = true,
+                                            background = !viewModel.isInstallingModule,
+                                        ),
+                                    )
                                 }
                             } else {
                                 null
                             },
                             onClick = {
-                                viewModel.dispatch(InstallerViewAction.Install(true))
-                                if (settings.autoSilentInstall && !viewModel.isInstallingModule) {
-                                    viewModel.dispatch(InstallerViewAction.Background)
-                                }
+                                viewModel.dispatch(
+                                    InstallerViewAction.Install(
+                                        triggerAuth = true,
+                                        background = settings.autoSilentInstall && !viewModel.isInstallingModule,
+                                    ),
+                                )
                             },
                         ),
                     )

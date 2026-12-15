@@ -196,7 +196,7 @@ class InstallerViewModel(
 
             is InstallerViewAction.InstallMultiple -> installMultiple()
 
-            is InstallerViewAction.Install -> install()
+            is InstallerViewAction.Install -> install(action.background)
 
             is InstallerViewAction.RequestUnknownSourcePermission -> requestUnknownSourcePermission()
 
@@ -811,10 +811,10 @@ class InstallerViewModel(
         }
     }
 
-    private fun install() {
+    private fun install(background: Boolean = false) {
         autoInstallJob?.cancel()
-        Timber.d("Standard foreground installation triggered. Contains Module: $isInstallingModule")
-        session.install(true)
+        Timber.d("Standard installation triggered. Background: $background, Contains Module: $isInstallingModule")
+        session.install(true, background)
     }
 
     private fun requestUnknownSourcePermission() {

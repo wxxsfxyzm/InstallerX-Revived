@@ -606,23 +606,22 @@ fun MiuixInstallerPage(
                                             appInfo = appInfoState,
                                             onCancel = closeSheet,
                                             onInstall = {
-                                                viewModel.dispatch(InstallerViewAction.Install(true))
-                                                if (settings.autoSilentInstall && !viewModel.isInstallingModule) {
-                                                    dismissSheet {
-                                                        viewModel.dispatch(InstallerViewAction.Background)
-                                                    }
-                                                }
+                                                viewModel.dispatch(
+                                                    InstallerViewAction.Install(
+                                                        triggerAuth = true,
+                                                        background = settings.autoSilentInstall && !viewModel.isInstallingModule,
+                                                    ),
+                                                )
                                             },
                                             onLongInstall = if (settings.longClickBackgroundInstall) {
                                                 {
-                                                    // Trigger install directly
-                                                    viewModel.dispatch(InstallerViewAction.Install(true))
-                                                    // Force background auto silent install regardless of settings
-                                                    if (!viewModel.isInstallingModule) {
-                                                        dismissSheet {
-                                                            viewModel.dispatch(InstallerViewAction.Background)
-                                                        }
-                                                    }
+                                                    // Trigger install directly and background after auth unless installing a module
+                                                    viewModel.dispatch(
+                                                        InstallerViewAction.Install(
+                                                            triggerAuth = true,
+                                                            background = !viewModel.isInstallingModule,
+                                                        ),
+                                                    )
                                                 }
                                             } else {
                                                 null

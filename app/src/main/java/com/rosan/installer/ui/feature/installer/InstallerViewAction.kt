@@ -33,9 +33,10 @@ sealed interface InstallerViewAction {
      * **This ViewAction will forward to ActionHandler to actually process**
      *
      * @param triggerAuth request or not request user biometric auth
+     * @param background request backgrounding the session after auth succeeds
      * @see com.rosan.installer.data.session.repository.InstallerSessionRepositoryImpl.Action.Install
      */
-    data class Install(val triggerAuth: Boolean) : InstallerViewAction
+    data class Install(val triggerAuth: Boolean, val background: Boolean = false) : InstallerViewAction
     data object RequestUnknownSourcePermission : InstallerViewAction
     data object Background : InstallerViewAction
     data object Cancel : InstallerViewAction

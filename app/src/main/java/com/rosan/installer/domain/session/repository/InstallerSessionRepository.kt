@@ -53,8 +53,9 @@ interface InstallerSessionRepository : Closeable {
     /**
      * Request Do Package/Module Install
      * @param triggerAuth request or not request user biometric auth
+     * @param background request backgrounding the session after auth succeeds
      */
-    fun install(triggerAuth: Boolean)
+    fun install(triggerAuth: Boolean, background: Boolean = false)
     fun installMultiple(entities: List<SelectInstallEntity>, triggerAuth: Boolean = true)
 
     /**

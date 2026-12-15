@@ -75,9 +75,9 @@ class InstallerSessionRepositoryImpl(override val id: String, private val onClos
         sendAction(Action.Analyse)
     }
 
-    override fun install(triggerAuth: Boolean) {
-        Timber.d("[id=$id] install() called. Emitting Action.Install.")
-        sendAction(Action.Install(triggerAuth))
+    override fun install(triggerAuth: Boolean, background: Boolean) {
+        Timber.d("[id=$id] install() called (triggerAuth=$triggerAuth, background=$background). Emitting Action.Install.")
+        sendAction(Action.Install(triggerAuth, background))
     }
 
     override fun installMultiple(entities: List<SelectInstallEntity>, triggerAuth: Boolean) {
@@ -210,10 +210,11 @@ class InstallerSessionRepositoryImpl(override val id: String, private val onClos
          * **This usually call from viewModel**
          *
          * @param triggerAuth request or not request user biometric auth
+         * @param background request backgrounding the session after auth succeeds
          * @see com.rosan.installer.ui.feature.installer.InstallerViewAction.Install
          * @see com.rosan.installer.data.session.handler.ActionHandler.handleSingleInstall
          */
-        data class Install(val triggerAuth: Boolean) : Action
+        data class Install(val triggerAuth: Boolean, val background: Boolean = false) : Action
 
         /**
          * Install multiple module/apk
