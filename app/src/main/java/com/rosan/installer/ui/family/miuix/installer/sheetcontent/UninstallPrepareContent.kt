@@ -135,8 +135,8 @@ fun UninstallPrepareContent(
                 text = stringResource(R.string.cancel),
                 modifier = Modifier.weight(1f),
                 colors = ButtonDefaults.textButtonColors(
-                    color = if (isDynamicColor) MiuixTheme.colorScheme.secondaryContainer else MiuixTheme.colorScheme.secondaryVariant,
-                    textColor = if (isDynamicColor) MiuixTheme.colorScheme.onSecondaryContainer else MiuixTheme.colorScheme.onSecondaryVariant,
+                    color = if (isDynamicColor) MiuixTheme.colorScheme.secondaryContainerVariant else MiuixTheme.colorScheme.secondaryVariant,
+                    textColor = if (isDynamicColor) MiuixTheme.colorScheme.onSecondaryContainerVariant else MiuixTheme.colorScheme.onSecondaryVariant,
                 ),
                 onClick = onCancel,
             )
@@ -144,7 +144,7 @@ fun UninstallPrepareContent(
                 text = stringResource(if (isArchived) R.string.uninstall_archive else R.string.uninstall),
                 modifier = Modifier.weight(1f),
                 colors = ButtonDefaults.textButtonColors(
-                    color = if (isDynamicColor) MiuixTheme.colorScheme.secondaryContainer else MiuixTheme.colorScheme.secondaryVariant,
+                    color = if (isDynamicColor) MiuixTheme.colorScheme.secondaryContainerVariant else MiuixTheme.colorScheme.secondaryVariant,
                     textColor = MaterialTheme.colorScheme.error,
                 ),
                 onClick = onUninstall,

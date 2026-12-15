@@ -250,7 +250,7 @@ private fun MiuixStatusGrid(
     // 1. Calculate container background color based on state and theme
     val containerColor = if (isActive) {
         when {
-            isDynamicColor -> MiuixTheme.colorScheme.secondaryContainer
+            isDynamicColor -> MiuixTheme.colorScheme.secondaryContainerVariant
             InstallerTheme.isDark -> Color(0xFF1A3825)
             else -> Color(0xFFDFFAE4)
         }
@@ -265,7 +265,7 @@ private fun MiuixStatusGrid(
     // 2. Calculate text content color
     // Use proper Material 3 on-container colors for dynamic, and fallback to onSurface (black/white) for hardcoded
     val textContentColor = if (isActive) {
-        if (isDynamicColor) MiuixTheme.colorScheme.onSecondaryContainer else MiuixTheme.colorScheme.onSurface
+        if (isDynamicColor) MiuixTheme.colorScheme.onSecondaryContainerVariant else MiuixTheme.colorScheme.onSurface
     } else {
         if (isDynamicColor) MiuixTheme.colorScheme.onErrorContainer else MiuixTheme.colorScheme.onSurface
     }

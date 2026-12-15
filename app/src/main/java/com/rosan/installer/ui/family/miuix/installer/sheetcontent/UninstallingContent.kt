@@ -55,8 +55,8 @@ fun UninstallingContent(
             enabled = false,
             onClick = {},
             colors = ButtonDefaults.buttonColors(
-                disabledColor = if (isDynamicColor) MiuixTheme.colorScheme.secondaryContainer else MiuixTheme.colorScheme.secondaryVariant,
-                disabledContentColor = if (isDynamicColor) MiuixTheme.colorScheme.onSecondaryContainer else MiuixTheme.colorScheme.onSecondaryVariant,
+                disabledColor = if (isDynamicColor) MiuixTheme.colorScheme.secondaryContainerVariant else MiuixTheme.colorScheme.secondaryVariant,
+                disabledContentColor = if (isDynamicColor) MiuixTheme.colorScheme.onSecondaryContainerVariant else MiuixTheme.colorScheme.onSecondaryVariant,
             ),
             modifier = Modifier
                 .fillMaxWidth()

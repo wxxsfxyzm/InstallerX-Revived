@@ -182,8 +182,8 @@ fun InstallChoiceContent(
                         },
                         text = stringResource(if (isBack) R.string.back else R.string.cancel),
                         colors = ButtonDefaults.textButtonColors(
-                            color = if (isDynamicColor) MiuixTheme.colorScheme.secondaryContainer else MiuixTheme.colorScheme.secondaryVariant,
-                            textColor = if (isDynamicColor) MiuixTheme.colorScheme.onSecondaryContainer else MiuixTheme.colorScheme.onSecondaryVariant,
+                            color = if (isDynamicColor) MiuixTheme.colorScheme.secondaryContainerVariant else MiuixTheme.colorScheme.secondaryVariant,
+                            textColor = if (isDynamicColor) MiuixTheme.colorScheme.onSecondaryContainerVariant else MiuixTheme.colorScheme.onSecondaryVariant,
                         ),
                         modifier = Modifier.weight(1f),
                     )
