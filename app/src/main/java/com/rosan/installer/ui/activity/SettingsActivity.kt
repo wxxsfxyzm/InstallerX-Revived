@@ -14,7 +14,6 @@ import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
 import com.rosan.installer.R
-import com.rosan.installer.domain.settings.model.preferences.ThemeState
 import com.rosan.installer.domain.settings.provider.ThemeStateProvider
 import com.rosan.installer.framework.packageupdate.SelfUpdateRecoveryManager
 import com.rosan.installer.ui.navigation.InstallerNavContainer
@@ -57,7 +56,7 @@ class SettingsActivity :
         super.onCreate(savedInstanceState)
         showSelfUpdateSuccess()
         setContent {
-            val uiState by themeStateProvider.themeStateFlow.collectAsStateWithLifecycle(initialValue = ThemeState())
+            val uiState by themeStateProvider.themeStateFlow.collectAsStateWithLifecycle()
             isThemeLoaded = uiState.isLoaded
 
             // Prevent heavy navigation setup until state is ready

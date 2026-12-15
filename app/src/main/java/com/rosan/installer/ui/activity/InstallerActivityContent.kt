@@ -7,12 +7,11 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.rosan.installer.domain.session.repository.InstallerSessionRepository
-import com.rosan.installer.domain.settings.model.preferences.ThemeState
 import com.rosan.installer.domain.settings.provider.ThemeStateProvider
 import com.rosan.installer.ui.family.host
 import com.rosan.installer.ui.theme.InstallerTheme
@@ -22,7 +21,7 @@ import org.koin.compose.koinInject
 
 @Composable
 fun InstallerActivityContent(session: InstallerSessionRepository, themeStateProvider: ThemeStateProvider = koinInject()) {
-    val uiState by themeStateProvider.themeStateFlow.collectAsState(initial = ThemeState())
+    val uiState by themeStateProvider.themeStateFlow.collectAsStateWithLifecycle()
     if (!uiState.isLoaded) return
 
     val context = LocalContext.current
