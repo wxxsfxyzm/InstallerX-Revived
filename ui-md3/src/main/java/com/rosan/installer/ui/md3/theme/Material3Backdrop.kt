@@ -25,11 +25,7 @@ import top.yukonga.miuix.kmp.material.isRenderEffectSupported
 @Composable
 fun rememberMaterial3BlurBackdrop(enableBlur: Boolean): LayerBackdrop? {
     if (!enableBlur || !isRenderEffectSupported()) return null
-    val surfaceColor = MaterialTheme.colorScheme.surfaceContainer
-    return rememberLayerBackdrop {
-        drawRect(surfaceColor)
-        drawContent()
-    }
+    return rememberLayerBackdrop(backgroundColor = MaterialTheme.colorScheme.surfaceContainer)
 }
 
 /**
