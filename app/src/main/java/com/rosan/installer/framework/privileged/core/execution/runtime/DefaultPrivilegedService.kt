@@ -869,9 +869,9 @@ class DefaultPrivilegedService private constructor(private val runtime: Privileg
             )
         } finally {
             data.recycle()
-            runCatching { stdin.close() }
-            runCatching { stdout.close() }
-            runCatching { stderr.close() }
+            val _ = runCatching { stdin.close() }
+            val _ = runCatching { stdout.close() }
+            val _ = runCatching { stderr.close() }
         }
     }
 

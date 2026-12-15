@@ -289,7 +289,7 @@ fun rememberErrorSuggestions(
                             val intent = Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES)
                                 .setData(Uri.parse("package:$initiatorPackageName"))
                                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                            runCatching { context.startActivity(intent) }
+                            val _ = runCatching { context.startActivity(intent) }
                         },
                     ),
                 )

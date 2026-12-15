@@ -51,7 +51,7 @@ class ProcessUserServiceRecycler(
             }
 
             // Quit the remote service gracefully
-            runCatching { service.quit() }
+            val _ = runCatching { service.quit() }
             appProcessHandle.recycle()
         }
     }
@@ -136,7 +136,7 @@ class ProcessUserServiceRecycler(
         try {
             serviceInterface.registerDeathToken(Binder())
         } catch (e: RemoteException) {
-            runCatching { binder.unlinkToDeath(deathRecipient, 0) }
+            val _ = runCatching { binder.unlinkToDeath(deathRecipient, 0) }
             appProcessHandle.recycle()
             throw e
         }
@@ -144,7 +144,7 @@ class ProcessUserServiceRecycler(
         try {
             return UserServiceProxy(serviceInterface, appProcessHandle, binder, deathRecipient)
         } catch (e: Exception) {
-            runCatching { binder.unlinkToDeath(deathRecipient, 0) }
+            val _ = runCatching { binder.unlinkToDeath(deathRecipient, 0) }
             appProcessHandle.recycle()
             throw e
         }

@@ -68,7 +68,7 @@ internal class SeekableBlockCache(
         if (blocks.size >= maxCachedBlocks) {
             val eldest = blocks.entries.iterator()
             if (eldest.hasNext()) {
-                eldest.next()
+                val _ = eldest.next()
                 eldest.remove()
             }
         }

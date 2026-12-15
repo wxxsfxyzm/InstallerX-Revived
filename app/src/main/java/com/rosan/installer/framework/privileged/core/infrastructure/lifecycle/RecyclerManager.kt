@@ -32,7 +32,7 @@ class RecyclerManager<K, V : Closeable>(private val factory: (K) -> V) : Closeab
     }
 
     fun clear() = lock.write {
-        map.values.forEach { runCatching { it.close() } }
+        map.values.forEach { val _ = runCatching { it.close() } }
         map.clear()
     }
 

@@ -994,10 +994,10 @@ class ActionHandler(override val scope: CoroutineScope, override val session: In
         Timber.d("[id=$sessionId] clearCacheDirectory: Clearing cache...")
 
         // 1. Clear file system trackers
-        sourceResolver.getTrackedCloseables().forEach { runCatching { it.close() } }
+        sourceResolver.getTrackedCloseables().forEach { val _ = runCatching { it.close() } }
 
         // 2. Clear physical cache files
-        File(cacheDirectory).runCatching {
+        val _ = File(cacheDirectory).runCatching {
             if (exists()) deleteRecursively()
         }
 

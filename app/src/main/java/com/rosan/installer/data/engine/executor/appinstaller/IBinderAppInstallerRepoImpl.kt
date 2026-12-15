@@ -313,7 +313,7 @@ abstract class IBinderAppInstallerRepoImpl(
             session?.abandon()
             throw e
         } finally {
-            session?.runCatching { close() }
+            val _ = session?.runCatching { close() }
             platformSessionId?.let { sessionId ->
                 metadata.onPlatformSessionActiveChanged(sessionId, false)
             }
