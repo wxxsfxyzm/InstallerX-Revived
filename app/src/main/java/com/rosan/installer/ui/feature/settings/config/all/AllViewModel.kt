@@ -16,9 +16,8 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asSharedFlow
-import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -32,11 +31,11 @@ class AllViewModel(
 ) : ViewModel(),
     KoinComponent {
 
-    private val _uiState = MutableStateFlow(AllViewState())
-    val uiState: StateFlow<AllViewState> = _uiState.asStateFlow()
+    val uiState: StateFlow<AllViewState>
+        field = MutableStateFlow(AllViewState())
 
-    private val _eventFlow = MutableSharedFlow<AllViewEvent>()
-    val eventFlow = _eventFlow.asSharedFlow()
+    val eventFlow: SharedFlow<AllViewEvent>
+        field = MutableSharedFlow<AllViewEvent>()
 
     private var loadDataJob: Job? = null
 
@@ -44,7 +43,7 @@ class AllViewModel(
         // Fetch the initial "user read tips" state before starting the continuous data flow
         viewModelScope.launch {
             val userReadScopeTips = appSettingsRepo.getBoolean(BooleanSetting.UserReadScopeTips, false).first()
-            _uiState.update { it.copy(userReadScopeTips = userReadScopeTips) }
+            uiState.update { it.copy(userReadScopeTips = userReadScopeTips) }
             loadData()
         }
     }
@@ -64,7 +63,7 @@ class AllViewModel(
     private fun loadData() {
         loadDataJob?.cancel()
         // Set loading state
-        _uiState.update { currentState ->
+        uiState.update { currentState ->
             currentState.copy(
                 data = currentState.data.copy(
                     progress = AllViewState.Data.Progress.Loading,
@@ -75,8 +74,8 @@ class AllViewModel(
         // Start listening to the config DB
         loadDataJob = viewModelScope.launch(Dispatchers.IO) {
             // Collect the flow from DB based on the current order
-            repo.flowAll(_uiState.value.data.configOrder).collect { newConfigs ->
-                _uiState.update { currentState ->
+            repo.flowAll(uiState.value.data.configOrder).collect { newConfigs ->
+                uiState.update { currentState ->
                     currentState.copy(
                         data = currentState.data.copy(
                             configs = newConfigs,
@@ -89,7 +88,7 @@ class AllViewModel(
     }
 
     private fun userReadTips() {
-        _uiState.update { it.copy(userReadScopeTips = true) }
+        uiState.update { it.copy(userReadScopeTips = true) }
         viewModelScope.launch {
             appSettingsRepo.putBoolean(BooleanSetting.UserReadScopeTips, true)
         }
@@ -97,7 +96,7 @@ class AllViewModel(
 
     private fun changeDataConfigOrder(configOrder: ConfigOrder) {
         // Update the order state
-        _uiState.update { currentState ->
+        uiState.update { currentState ->
             currentState.copy(data = currentState.data.copy(configOrder = configOrder))
         }
         // Restart the data collection with the new order
@@ -107,13 +106,13 @@ class AllViewModel(
     private fun editDataConfig(configModel: ConfigModel) {
         viewModelScope.launch {
             // Emit navigation event instead of calling navigator directly
-            _eventFlow.emit(AllViewEvent.NavigateToEditConfig(configModel.id))
+            eventFlow.emit(AllViewEvent.NavigateToEditConfig(configModel.id))
         }
     }
 
     private fun deleteDataConfig(configModel: ConfigModel) {
         viewModelScope.launch(Dispatchers.IO) {
-            _eventFlow.emit(AllViewEvent.DeletedConfig(deleteConfigWithScopes(configModel)))
+            eventFlow.emit(AllViewEvent.DeletedConfig(deleteConfigWithScopes(configModel)))
         }
     }
 
@@ -126,7 +125,7 @@ class AllViewModel(
     private fun applyConfig(configModel: ConfigModel) {
         viewModelScope.launch {
             // Emit navigation event instead of calling navigator directly
-            _eventFlow.emit(AllViewEvent.NavigateToApplyConfig(configModel.id))
+            eventFlow.emit(AllViewEvent.NavigateToApplyConfig(configModel.id))
         }
     }
 }

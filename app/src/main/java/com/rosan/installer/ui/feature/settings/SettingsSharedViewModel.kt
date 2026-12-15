@@ -5,16 +5,15 @@ package com.rosan.installer.ui.feature.settings
 import androidx.lifecycle.ViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 
 class SettingsSharedViewModel : ViewModel() {
 
-    private val _state = MutableStateFlow(SettingsSharedState())
-    val state: StateFlow<SettingsSharedState> = _state.asStateFlow()
+    val state: StateFlow<SettingsSharedState>
+        field = MutableStateFlow(SettingsSharedState())
 
     fun updateLastMainPageIndex(index: Int) {
-        _state.update { currentState ->
+        state.update { currentState ->
             currentState.copy(lastMainPageIndex = index)
         }
     }
