@@ -163,13 +163,13 @@ fun MiuixAllPage(
                         state = listState,
                     ) {
                         if (!uiState.userReadScopeTips) {
-                            item {
+                            item(key = "scope_tip") {
                                 MiuixScopeTipCard(viewModel = viewModel)
                             }
                         }
                         /*else item { Spacer(modifier = Modifier.size(6.dp)) }*/
 
-                        items(configs) {
+                        items(configs, key = { it.id }) {
                             DataItemWidget(viewModel, it, it.id == minId)
                         }
                     }

@@ -22,7 +22,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.unit.dp
@@ -154,8 +154,8 @@ fun <T> MiuixDraggableList(
                 Card(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .onGloballyPositioned {
-                            if (itemHeightPx == 0f) itemHeightPx = it.size.height.toFloat()
+                        .onSizeChanged {
+                            if (itemHeightPx == 0f) itemHeightPx = it.height.toFloat()
                         }
                         .zIndex(if (isDragged || finalTranslationY != 0f) 10f else 0f)
                         .graphicsLayer { this.translationY = finalTranslationY },

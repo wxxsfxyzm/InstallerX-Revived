@@ -248,12 +248,12 @@ private fun ShowDataWidget(
     ) {
         // Insert the tip card as a list item to match MIUIX behavior
         if (!uiState.userReadScopeTips) {
-            item {
+            item(key = "scope_tip") {
                 ScopeTipCard(viewModel = viewModel)
             }
         }
 
-        items(configs) { entity ->
+        items(configs, key = { it.id }) { entity ->
             DataItemWidget(
                 viewModel = viewModel,
                 entity = entity,

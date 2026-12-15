@@ -34,6 +34,7 @@ import androidx.compose.material3.rememberTopAppBarState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -83,7 +84,7 @@ fun DefaultInstallerPage(useBlur: Boolean, viewModel: HomePageViewModel = koinVi
         mutableStateOf<HomePageViewEvent.ShowDefaultInstallerErrorDetail?>(null)
     }
     var showDefaultInstallerProgress by remember { mutableStateOf(false) }
-    var defaultInstallerProgressStartedAt by remember { mutableStateOf(0L) }
+    var defaultInstallerProgressStartedAt by remember { mutableLongStateOf(0L) }
     var defaultInstallerProgressTextResId by remember {
         mutableStateOf(R.string.locking_default_installer)
     }

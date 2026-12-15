@@ -35,7 +35,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 
@@ -232,7 +232,7 @@ fun <T> DraggableList(
                                 elevation = ListItemDefaults.elevation(0.dp, 6.dp),
                                 interactionSource = interactionSource,
                                 modifier = Modifier
-                                    .onGloballyPositioned { if (itemHeightPx == 0f) itemHeightPx = it.size.height.toFloat() }
+                                    .onSizeChanged { if (itemHeightPx == 0f) itemHeightPx = it.height.toFloat() }
                                     .zIndex(if (isDragged || finalTranslationY != 0f) 10f else 0f)
                                     .graphicsLayer { this.translationY = finalTranslationY },
                                 content = { Text(itemName(item)) },
