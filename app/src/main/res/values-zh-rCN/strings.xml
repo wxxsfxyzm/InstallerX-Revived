@@ -295,6 +295,8 @@
     <string name="config_try_multiple_authorizers_on_install">智能授权</string>
     <string name="config_try_multiple_authorizers_on_install_desc">在配置文件选择的授权方式不可用时，依次尝试已启用的授权方式</string>
     <string name="lab_respect_platform_install_policy">遵守平台安装策略</string>
+    <string name="lab_magicos_auto_approve_fix">修复 magicos11 “自动批准安装会话”失效</string>
+    <string name="lab_magicos_auto_approve_fix_desc">系统未提供安装会话调用者身份时，仍按配置自动批准。仅在 MagicOS 11 等无法识别调用者的系统上需要开启</string>
     <string name="lab_respect_platform_install_policy_desc">安装前执行 Android 包安装器的来源权限和用户限制检查。Dhizuku 和无特权安装不可用</string>
     <string name="config_smart_authorizer_fallback_list">回退特权列表</string>
     <string name="config_smart_authorizer_fallback_list_desc">对回退的授权方式进行选择和排序。\n选中的授权顺序：%1$s</string>
