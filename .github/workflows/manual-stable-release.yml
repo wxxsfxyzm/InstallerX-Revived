@@ -22,19 +22,19 @@ jobs:
 
     steps:
       - name: Checkout code
-        uses: actions/checkout@v7
+        uses: actions/checkout@v7.0.1
         with:
           fetch-depth: 0
           persist-credentials: false
 
       - name: Set up JDK 25
-        uses: actions/setup-java@v6
+        uses: actions/setup-java@v6.3.0
         with:
           distribution: 'zulu'
           java-version: '25'
 
       - name: Setup Gradle
-        uses: gradle/actions/setup-gradle@v6
+        uses: gradle/actions/setup-gradle@v6.5.0
         with:
           # Accept the terms of use to suppress the caching licensing warning
           build-scan-terms-of-use-url: "https://gradle.com/help/legal-terms-of-use"
@@ -99,7 +99,7 @@ jobs:
           echo "zip=$DIR/mapping-${VERSION_TAG}.zip" >> "$GITHUB_OUTPUT"
 
       - name: Upload mapping
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@v7.0.2
         with:
           name: mapping
           path: ${{ steps.mapping.outputs.txt }}
@@ -137,7 +137,7 @@ jobs:
           echo "apk=${NEW_APK_PATH}" >> "$GITHUB_OUTPUT"
 
       - name: Create GitHub Release
-        uses: softprops/action-gh-release@v3
+        uses: softprops/action-gh-release@v3.0.6
         with:
           name: "InstallerX Revived stable ${{ inputs.version_tag }}"
           # Use the exact input as the tag name
