@@ -53,6 +53,7 @@ jobs:
         uses: actions/checkout@v7
         with:
           fetch-depth: 0
+          persist-credentials: false
 
       - name: Get commit short SHA & Date
         id: vars
@@ -228,7 +229,7 @@ jobs:
               continue
             fi
             gh release delete "$TAG" --yes || echo "No release found for $TAG."
-            git push origin --delete "$TAG" || echo "No remote tag found for $TAG."
+            gh api -X DELETE "repos/${GITHUB_REPOSITORY}/git/refs/tags/${TAG}" || echo "No remote tag found for $TAG."
           done
 
       - name: Upload to Telegram
