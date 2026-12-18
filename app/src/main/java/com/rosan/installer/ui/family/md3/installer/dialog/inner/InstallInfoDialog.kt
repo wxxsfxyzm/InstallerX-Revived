@@ -70,9 +70,11 @@ import com.rosan.installer.ui.core.icons.AppIcons
 import com.rosan.installer.ui.family.md3.installer.dialog.DialogInnerParams
 import com.rosan.installer.ui.family.md3.installer.dialog.DialogParams
 import com.rosan.installer.ui.family.md3.installer.dialog.DialogParamsType
+import com.rosan.installer.ui.feature.installer.ApkVersionHashes
 import com.rosan.installer.ui.feature.installer.InstallerStage
 import com.rosan.installer.ui.feature.installer.InstallerViewAction
 import com.rosan.installer.ui.feature.installer.InstallerViewModel
+import com.rosan.installer.ui.feature.installer.rememberApkVersionHashes
 import com.rosan.installer.ui.util.formatSize
 import com.rosan.installer.ui.util.toAndroidVersionName
 import com.rosan.installer.util.toast
@@ -261,32 +263,20 @@ fun installInfoDialog(viewModel: InstallerViewModel, onTitleExtraClick: () -> Un
                 // --- Version Info Display ---
                 when (entityToInstall) {
                     is AppEntity.BaseEntity -> {
-                        if (preInstallAppInfo == null) {
-                            Spacer(modifier = Modifier.size(8.dp))
-                            // 首次安装或无法获取旧信息: 只显示新版本，不带前缀
-                            Text(
-                                text = stringResource(
-                                    R.string.installer_version, // Use base version string
-                                    entityToInstall.versionName,
-                                    entityToInstall.versionCode,
-                                ),
-                                textAlign = TextAlign.Center,
-                                modifier = Modifier.basicMarquee(),
-                            )
-                        } else if (
-                            settings.hideIdenticalComparisons &&
-                            !preInstallAppInfo.isArchived &&
-                            !preInstallAppInfo.isUninstalled &&
-                            preInstallAppInfo.versionName == entityToInstall.versionName &&
-                            preInstallAppInfo.versionCode == entityToInstall.versionCode
+                        val hashes = rememberApkVersionHashes(entityToInstall, preInstallAppInfo?.sourceDir)
+                        if (
+                            preInstallAppInfo == null ||
+                            (settings.hideIdenticalComparisons &&
+                                !preInstallAppInfo.isArchived &&
+                                !preInstallAppInfo.isUninstalled &&
+                                preInstallAppInfo.versionName == entityToInstall.versionName &&
+                                preInstallAppInfo.versionCode == entityToInstall.versionCode &&
+                                hashes.isIdentical)
                         ) {
                             Spacer(modifier = Modifier.size(8.dp))
+                            val version = stringResource(R.string.installer_version, entityToInstall.versionName, entityToInstall.versionCode)
                             Text(
-                                text = stringResource(
-                                    R.string.installer_version,
-                                    entityToInstall.versionName,
-                                    entityToInstall.versionCode,
-                                ),
+                                text = hashes.incomingVersion(version),
                                 textAlign = TextAlign.Center,
                                 modifier = Modifier.basicMarquee(),
                             )
@@ -335,9 +325,9 @@ fun installInfoDialog(viewModel: InstallerViewModel, onTitleExtraClick: () -> Un
                                 ) { state ->
                                     // state is the Pair(isSingleLine, shouldAnimate)
                                     if (state.first) {
-                                        VersionCompareSingleLine(preInstallAppInfo, entityToInstall)
+                                        VersionCompareSingleLine(preInstallAppInfo, entityToInstall, hashes)
                                     } else {
-                                        VersionCompareMultiLine(preInstallAppInfo, entityToInstall)
+                                        VersionCompareMultiLine(preInstallAppInfo, entityToInstall, hashes)
                                     }
                                 }
                             }
@@ -670,7 +660,11 @@ private fun ModuleVersionCompareSingleLine(installedModuleInfo: InstalledModuleI
  * Composable for displaying version comparison in multiple lines (the original style).
  */
 @Composable
-private fun VersionCompareMultiLine(preInstallAppInfo: InstalledAppInfo, entityToInstall: AppEntity.BaseEntity) {
+private fun VersionCompareMultiLine(
+    preInstallAppInfo: InstalledAppInfo,
+    entityToInstall: AppEntity.BaseEntity,
+    hashes: ApkVersionHashes,
+) {
     // 1. Determine the installation status (downgrade or upgrade/equal)
     val isDowngrade = preInstallAppInfo.versionCode > entityToInstall.versionCode
     val isOverwrite = preInstallAppInfo.versionCode == entityToInstall.versionCode
@@ -720,7 +714,7 @@ private fun VersionCompareMultiLine(preInstallAppInfo: InstalledAppInfo, entityT
             text = stringResource(
                 R.string.version_with_prefix_format,
                 oldPrefix,
-                oldVersionFormatted,
+                hashes.installedVersion(oldVersionFormatted),
             ),
             textAlign = TextAlign.Center,
             modifier = Modifier.basicMarquee(),
@@ -738,7 +732,7 @@ private fun VersionCompareMultiLine(preInstallAppInfo: InstalledAppInfo, entityT
             text = stringResource(
                 R.string.version_with_prefix_format,
                 newPrefix,
-                newVersionFormatted,
+                hashes.incomingVersion(newVersionFormatted),
             ),
             color = statusColor,
             textAlign = TextAlign.Center,
@@ -751,7 +745,11 @@ private fun VersionCompareMultiLine(preInstallAppInfo: InstalledAppInfo, entityT
  * Composable for displaying version comparison in a single line (e.g., "1.0 (1) -> 2.0 (2)").
  */
 @Composable
-private fun VersionCompareSingleLine(preInstallAppInfo: InstalledAppInfo, entityToInstall: AppEntity.BaseEntity) {
+private fun VersionCompareSingleLine(
+    preInstallAppInfo: InstalledAppInfo,
+    entityToInstall: AppEntity.BaseEntity,
+    hashes: ApkVersionHashes,
+) {
     val isDowngrade = preInstallAppInfo.versionCode > entityToInstall.versionCode
     val color = if (isDowngrade) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary
     val oldVersionNameContent = when {
@@ -775,14 +773,14 @@ private fun VersionCompareSingleLine(preInstallAppInfo: InstalledAppInfo, entity
         horizontalArrangement = Arrangement.Center,
         modifier = Modifier.basicMarquee(iterations = Int.MAX_VALUE),
     ) {
-        Text(text = oldVersionText, textAlign = TextAlign.Center)
+        Text(text = hashes.installedVersion(oldVersionText), textAlign = TextAlign.Center)
         Icon(
             imageVector = AppIcons.ArrowRight,
             contentDescription = "to",
             tint = color,
             modifier = Modifier.size(24.dp),
         )
-        Text(text = newVersionText, color = color, textAlign = TextAlign.Center)
+        Text(text = hashes.incomingVersion(newVersionText), color = color, textAlign = TextAlign.Center)
     }
 }
 
