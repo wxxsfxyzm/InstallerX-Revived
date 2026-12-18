@@ -11,30 +11,43 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.calculateEndPadding
 import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsBottomHeight
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CheckableDropdownMenuItem
 import androidx.compose.material3.ContainedLoadingIndicator
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.ExposedDropdownMenu
+import androidx.compose.material3.ExposedDropdownMenuAnchorType
+import androidx.compose.material3.ExposedDropdownMenuBox
+import androidx.compose.material3.ExposedDropdownMenuDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconToggleButton
 import androidx.compose.material3.LargeFlexibleTopAppBar
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SheetValue
 import androidx.compose.material3.Text
@@ -43,13 +56,18 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.material3.rememberTopAppBarState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.input.pointer.pointerInput
@@ -63,7 +81,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.rosan.installer.R
-import com.rosan.installer.domain.history.model.InstallMethod
 import com.rosan.installer.domain.history.model.OperationHistoryModel
 import com.rosan.installer.domain.history.model.OperationStatus
 import com.rosan.installer.ui.core.icons.AppIcons
@@ -72,13 +89,19 @@ import com.rosan.installer.ui.core.theme.middleShape
 import com.rosan.installer.ui.core.theme.singleShape
 import com.rosan.installer.ui.core.theme.topShape
 import com.rosan.installer.ui.feature.settings.history.HistoryBadgeType
+import com.rosan.installer.ui.feature.settings.history.HistorySearchField
+import com.rosan.installer.ui.feature.settings.history.HistoryEmptyState
+import com.rosan.installer.ui.feature.settings.history.HistorySearchResult
 import com.rosan.installer.ui.feature.settings.history.HistoryViewAction
 import com.rosan.installer.ui.feature.settings.history.HistoryViewModel
 import com.rosan.installer.ui.feature.settings.history.HistoryViewState
 import com.rosan.installer.ui.feature.settings.history.formatHistoryTime
+import com.rosan.installer.ui.feature.settings.history.hasPackageManagerDetails
 import com.rosan.installer.ui.feature.settings.history.historyAuthorizerText
 import com.rosan.installer.ui.feature.settings.history.historyBadgeType
 import com.rosan.installer.ui.feature.settings.history.labelRes
+import com.rosan.installer.ui.feature.settings.history.rememberHistorySearchTexts
+import com.rosan.installer.ui.feature.settings.history.resolveHistorySearchResult
 import com.rosan.installer.ui.md3.theme.getMaterial3AppBarColor
 import com.rosan.installer.ui.md3.theme.installerMaterial3BlurEffect
 import com.rosan.installer.ui.md3.theme.rememberMaterial3BlurBackdrop
@@ -123,6 +146,16 @@ private fun HistoryPageContent(
     val layoutDirection = LocalLayoutDirection.current
     val backdrop = rememberMaterial3BlurBackdrop(useBlur)
 
+    val searchTexts = rememberHistorySearchTexts(state.isSystemApp)
+    val searchResult = remember(state.records, state.searchCriteria, searchTexts) {
+        resolveHistorySearchResult(state.records, state.searchCriteria, searchTexts)
+    }
+    val visibleRecords = (searchResult as? HistorySearchResult.Records)?.records.orEmpty()
+    var searchBarActivated by rememberSaveable {
+        mutableStateOf(state.searchCriteria.isActive)
+    }
+    val searchFocusRequester = remember { FocusRequester() }
+
     var selectedRecord by remember { mutableStateOf<OperationHistoryModel?>(null) }
     var showClearConfirmDialog by remember { mutableStateOf(false) }
     var showDisableConfirmDialog by remember { mutableStateOf(false) }
@@ -137,86 +170,115 @@ private fun HistoryPageContent(
             .fillMaxSize(),
         containerColor = MaterialTheme.colorScheme.surfaceContainer,
         topBar = {
-            LargeFlexibleTopAppBar(
-                modifier = Modifier.installerMaterial3BlurEffect(backdrop),
-                title = {
-                    Text(
-                        text = title,
-                        modifier = Modifier.padding(start = 12.dp),
-                    )
-                },
-                actions = {
-                    IconButton(
-                        enabled = state.isHistoryEnabled && state.records.isNotEmpty(),
-                        onClick = { showClearConfirmDialog = true },
-                    ) {
-                        Icon(
-                            imageVector = AppIcons.Delete,
-                            contentDescription = stringResource(R.string.history_clear),
+            Column {
+                LargeFlexibleTopAppBar(
+                    modifier = Modifier.installerMaterial3BlurEffect(backdrop),
+                    title = {
+                        Text(
+                            text = title,
+                            modifier = Modifier.padding(start = 12.dp),
                         )
-                    }
-                    Box {
-                        IconButton(onClick = { showHistoryMenu = true }) {
+                    },
+                    actions = {
+                        IconToggleButton(
+                            enabled = state.isHistoryEnabled,
+                            checked = searchBarActivated,
+                            onCheckedChange = { expanded ->
+                                searchBarActivated = expanded
+                                if (!expanded) {
+                                    onAction(HistoryViewAction.ClearSearch)
+                                }
+                            }
+                        ) {
                             Icon(
-                                imageVector = AppIcons.MoreVert,
-                                contentDescription = stringResource(R.string.history_recording),
+                                imageVector = AppIcons.Search,
+                                contentDescription = stringResource(R.string.search)
                             )
                         }
-                        GroupedDropdownMenuPopup(
-                            expanded = showHistoryMenu,
-                            onDismissRequest = { showHistoryMenu = false },
-                            groupSizes = listOf(1, 1),
-                        ) { groupIndex, _, shape, dismissItem ->
-                            val checked = if (groupIndex == 0) {
-                                state.isHistoryEnabled
-                            } else {
-                                state.areIndicatorsEnabled
+                        IconButton(
+                            enabled = state.isHistoryEnabled && state.records.isNotEmpty(),
+                            onClick = { showClearConfirmDialog = true },
+                        ) {
+                            Icon(
+                                imageVector = AppIcons.Delete,
+                                contentDescription = stringResource(R.string.history_clear),
+                            )
+                        }
+                        Box {
+                            IconButton(onClick = { showHistoryMenu = true }) {
+                                Icon(
+                                    imageVector = AppIcons.MoreVert,
+                                    contentDescription = stringResource(R.string.history_recording),
+                                )
                             }
-                            CheckableDropdownMenuItem(
-                                checked = checked,
-                                onCheckedChange = { enabled ->
-                                    dismissItem()
-                                    if (groupIndex == 0) {
-                                        if (enabled) {
-                                            onAction(HistoryViewAction.SetHistoryEnabled(enabled = true))
+                            GroupedDropdownMenuPopup(
+                                expanded = showHistoryMenu,
+                                onDismissRequest = { showHistoryMenu = false },
+                                groupSizes = listOf(1, 1),
+                            ) { groupIndex, _, shape, dismissItem ->
+                                val checked = if (groupIndex == 0) {
+                                    state.isHistoryEnabled
+                                } else {
+                                    state.areIndicatorsEnabled
+                                }
+                                CheckableDropdownMenuItem(
+                                    checked = checked,
+                                    onCheckedChange = { enabled ->
+                                        dismissItem()
+                                        if (groupIndex == 0) {
+                                            if (enabled) {
+                                                onAction(HistoryViewAction.SetHistoryEnabled(enabled = true))
+                                            } else {
+                                                showDisableConfirmDialog = true
+                                            }
                                         } else {
-                                            showDisableConfirmDialog = true
+                                            onAction(HistoryViewAction.SetIndicatorsEnabled(enabled))
+                                        }
+                                    },
+                                    text = {
+                                        Text(
+                                            stringResource(
+                                                if (groupIndex == 0) {
+                                                    R.string.history_enable
+                                                } else {
+                                                    R.string.history_show_indicators
+                                                },
+                                            ),
+                                        )
+                                    },
+                                    trailingContent = if (checked) {
+                                        {
+                                            Icon(imageVector = AppIcons.Check, contentDescription = null)
                                         }
                                     } else {
-                                        onAction(HistoryViewAction.SetIndicatorsEnabled(enabled))
-                                    }
-                                },
-                                text = {
-                                    Text(
-                                        stringResource(
-                                            if (groupIndex == 0) {
-                                                R.string.history_enable
-                                            } else {
-                                                R.string.history_show_indicators
-                                            },
-                                        ),
-                                    )
-                                },
-                                trailingContent = if (checked) {
-                                    {
-                                        Icon(imageVector = AppIcons.Check, contentDescription = null)
-                                    }
-                                } else {
-                                    null
-                                },
-                                horizontalArrangement = Arrangement.SpaceBetween,
-                                shapes = shape,
-                            )
+                                        null
+                                    },
+                                    horizontalArrangement = Arrangement.SpaceBetween,
+                                    shapes = shape,
+                                )
+                            }
                         }
+                    },
+                    scrollBehavior = scrollBehavior,
+                    colors = TopAppBarDefaults.topAppBarColors(
+                        containerColor = backdrop.getMaterial3AppBarColor(),
+                        titleContentColor = MaterialTheme.colorScheme.onBackground,
+                        scrolledContainerColor = backdrop.getMaterial3AppBarColor(),
+                    ),
+                )
+                if (state.isHistoryEnabled) {
+                    if (searchBarActivated) {
+                        HistorySearchControls(
+                            state = state,
+                            searchFocusRequester = searchFocusRequester,
+                            onClose = {
+                                onAction(HistoryViewAction.ClearSearch)
+                            },
+                            dispatch = onAction,
+                        )
                     }
-                },
-                scrollBehavior = scrollBehavior,
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = backdrop.getMaterial3AppBarColor(),
-                    titleContentColor = MaterialTheme.colorScheme.onBackground,
-                    scrolledContainerColor = backdrop.getMaterial3AppBarColor(),
-                ),
-            )
+                }
+            }
         },
     ) { paddingValues ->
         Box(modifier = Modifier.fillMaxSize()) {
@@ -261,10 +323,11 @@ private fun HistoryPageContent(
                     ),
                     verticalArrangement = Arrangement.spacedBy(2.dp),
                 ) {
-                    if (!state.isHistoryEnabled || state.records.isEmpty()) {
+                    if (!state.isHistoryEnabled || visibleRecords.isEmpty()) {
                         item {
                             EmptyHistory(
                                 isHistoryEnabled = state.isHistoryEnabled,
+                                noMatches = (searchResult as? HistorySearchResult.Empty)?.state == HistoryEmptyState.NO_MATCHES,
                                 modifier = Modifier
                                     .fillParentMaxSize()
                                     .padding(horizontal = 8.dp),
@@ -272,14 +335,14 @@ private fun HistoryPageContent(
                         }
                     } else {
                         itemsIndexed(
-                            items = state.records,
+                            items = visibleRecords,
                             key = { _, record -> record.id },
                             contentType = { _, _ -> "history_record" },
                         ) { index, record ->
                             val shape = when {
-                                state.records.size == 1 -> singleShape
+                                visibleRecords.size == 1 -> singleShape
                                 index == 0 -> topShape
-                                index == state.records.lastIndex -> bottomShape
+                                index == visibleRecords.lastIndex -> bottomShape
                                 else -> middleShape
                             }
 
@@ -378,14 +441,105 @@ private fun HistoryPageContent(
 }
 
 @Composable
-private fun EmptyHistory(isHistoryEnabled: Boolean, modifier: Modifier = Modifier) {
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
+private fun HistorySearchControls(
+    state: HistoryViewState,
+    searchFocusRequester: FocusRequester,
+    onClose: () -> Unit,
+    dispatch: (HistoryViewAction) -> Unit
+) {
+    var expanded by remember { mutableStateOf(false) }
+    val menuScrollState = rememberScrollState()
+    val fields = HistorySearchField.entries
+    val horizontalSafeInsets = WindowInsets.safeDrawing
+        .only(WindowInsetsSides.Horizontal)
+        .asPaddingValues()
+    val layoutDirection = LocalLayoutDirection.current
+
+    LaunchedEffect(Unit) {
+        searchFocusRequester.requestFocus()
+    }
+
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(
+                start = 16.dp + horizontalSafeInsets.calculateStartPadding(layoutDirection),
+                end = 16.dp + horizontalSafeInsets.calculateEndPadding(layoutDirection)
+            )
+            .padding(bottom = 8.dp)
+    ) {
+        ExposedDropdownMenuBox(
+            expanded = expanded,
+            onExpandedChange = { expanded = !expanded }
+        ) {
+            OutlinedTextField(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable),
+                value = stringResource(state.searchCriteria.field.labelRes()),
+                onValueChange = {},
+                readOnly = true,
+                singleLine = true,
+                label = { Text(stringResource(R.string.history_search_scope)) },
+                trailingIcon = {
+                    ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded)
+                }
+            )
+            ExposedDropdownMenu(
+                expanded = expanded,
+                onDismissRequest = { expanded = false },
+                modifier = Modifier.heightIn(max = 360.dp),
+                scrollState = menuScrollState
+            ) {
+                fields.forEach { field ->
+                    DropdownMenuItem(
+                        text = { Text(stringResource(field.labelRes())) },
+                        onClick = {
+                            dispatch(HistoryViewAction.SelectSearchField(field))
+                            expanded = false
+                        }
+                    )
+                }
+            }
+        }
+
+        Spacer(modifier = Modifier.height(8.dp))
+        OutlinedTextField(
+            modifier = Modifier
+                .fillMaxWidth()
+                .focusRequester(searchFocusRequester),
+            value = state.searchCriteria.query,
+            onValueChange = { dispatch(HistoryViewAction.UpdateSearchQuery(it)) },
+            singleLine = true,
+            placeholder = { Text(stringResource(R.string.search)) },
+            leadingIcon = {
+                Icon(
+                    imageVector = AppIcons.Search,
+                    contentDescription = stringResource(R.string.search)
+                )
+            },
+            trailingIcon = {
+                IconButton(onClick = onClose) {
+                    Icon(
+                        imageVector = AppIcons.Close,
+                        contentDescription = stringResource(R.string.close)
+                    )
+                }
+            }
+        )
+    }
+}
+
+@Composable
+private fun EmptyHistory(isHistoryEnabled: Boolean, noMatches: Boolean, modifier: Modifier = Modifier) {
     Column(
         modifier = modifier,
-        verticalArrangement = Arrangement.Center,
+        verticalArrangement = if (noMatches && isHistoryEnabled) Arrangement.Top else Arrangement.Center,
     ) {
         Text(
             text = stringResource(
-                if (isHistoryEnabled) R.string.history_empty_title else R.string.history_disabled_title,
+                if (isHistoryEnabled) if (noMatches) R.string.history_search_empty_title else R.string.history_empty_title else R.string.history_disabled_title,
             ),
             style = MaterialTheme.typography.headlineSmall,
             color = MaterialTheme.colorScheme.onSurface,
@@ -393,7 +547,7 @@ private fun EmptyHistory(isHistoryEnabled: Boolean, modifier: Modifier = Modifie
         Spacer(modifier = Modifier.padding(top = 8.dp))
         Text(
             text = stringResource(
-                if (isHistoryEnabled) R.string.history_empty_desc else R.string.history_disabled_desc,
+                if (isHistoryEnabled) if (noMatches) R.string.history_search_empty_desc else R.string.history_empty_desc else R.string.history_disabled_desc,
             ),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -518,7 +672,7 @@ fun HistoryRecordDetailContent(record: OperationHistoryModel, isSystemApp: Boole
                     value = record.timestamp.formatHistoryTime(),
                 )
 
-                if (record.installMethod != InstallMethod.SESSION) {
+                if (record.hasPackageManagerDetails()) {
                     HistoryInfoLine(
                         title = stringResource(R.string.history_version_change),
                         value = stringResource(record.versionChange.labelRes()),
@@ -542,7 +696,7 @@ fun HistoryRecordDetailContent(record: OperationHistoryModel, isSystemApp: Boole
                     value = record.installerPackageName ?: stringResource(R.string.history_unknown),
                 )
 
-                if (record.installMethod != InstallMethod.SESSION) {
+                if (record.hasPackageManagerDetails()) {
                     HistoryInfoLine(
                         title = stringResource(R.string.history_apk_path),
                         value = sourcePathText(record),
