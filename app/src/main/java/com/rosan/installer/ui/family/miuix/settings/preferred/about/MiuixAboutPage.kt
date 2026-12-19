@@ -25,7 +25,6 @@ import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.calculateEndPadding
 import androidx.compose.foundation.layout.calculateStartPadding
-import androidx.compose.foundation.layout.displayCutout
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -395,20 +394,19 @@ private fun AboutContentBody(
     // Layout state
     val density = LocalDensity.current
     var logoHeightDp by remember { mutableStateOf(300.dp) }
-    val displayCutoutInsets = WindowInsets.displayCutout.asPaddingValues()
     val horizontalSafeInsets = WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal).asPaddingValues()
 
     val listContentPadding = PaddingValues(
-        start = horizontalSafeInsets.calculateStartPadding(layoutDirection) + displayCutoutInsets.calculateLeftPadding(layoutDirection),
+        start = horizontalSafeInsets.calculateStartPadding(layoutDirection),
         top = padding.calculateTopPadding(),
-        end = horizontalSafeInsets.calculateEndPadding(layoutDirection) + displayCutoutInsets.calculateRightPadding(layoutDirection),
+        end = horizontalSafeInsets.calculateEndPadding(layoutDirection),
         bottom = padding.calculateBottomPadding(),
     )
 
     val logoPadding = PaddingValues(
         top = padding.calculateTopPadding() + 40.dp,
-        start = horizontalSafeInsets.calculateStartPadding(layoutDirection) + displayCutoutInsets.calculateLeftPadding(layoutDirection),
-        end = horizontalSafeInsets.calculateEndPadding(layoutDirection) + displayCutoutInsets.calculateRightPadding(layoutDirection),
+        start = horizontalSafeInsets.calculateStartPadding(layoutDirection),
+        end = horizontalSafeInsets.calculateEndPadding(layoutDirection),
     )
 
     BgEffectBackground(
