@@ -64,6 +64,7 @@ import com.rosan.installer.ui.family.md3.installer.dialog.dialogButtons
 import com.rosan.installer.ui.family.md3.widget.card.AppInfoTipCard
 import com.rosan.installer.ui.feature.installer.InstallerViewAction
 import com.rosan.installer.ui.feature.installer.InstallerViewModel
+import com.rosan.installer.ui.feature.installer.versionWithHash
 import com.rosan.installer.ui.md3.widgets.setting.NavigationItemWidget
 import com.rosan.installer.ui.md3.widgets.setting.SegmentedColumn
 import com.rosan.installer.ui.util.getSupportSubtitle
@@ -551,7 +552,7 @@ private fun ItemContent(app: AppEntity) {
                     color = variantContentColor,
                 )
                 Text(
-                    text = stringResource(R.string.installer_version, app.versionName, app.versionCode),
+                    text = app.versionWithHash(),
                     style = MaterialTheme.typography.bodyMedium,
                     color = variantContentColor,
                 )
@@ -631,7 +632,7 @@ private fun MultiApkItemContent(app: AppEntity.BaseEntity) {
     ) {
         // Version information (styled as a title)
         Text(
-            text = stringResource(R.string.installer_version, app.versionName, app.versionCode),
+            text = app.versionWithHash(),
             style = MaterialTheme.typography.titleSmallEmphasized,
             fontWeight = FontWeight.Bold,
             color = contentColor,

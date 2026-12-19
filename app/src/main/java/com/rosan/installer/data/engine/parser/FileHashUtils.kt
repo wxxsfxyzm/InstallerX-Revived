@@ -46,3 +46,24 @@ private fun InputStream.calculateSHA256(): String {
     }
     return digest.digest().joinToString("") { "%02x".format(it) }
 }
+
+/** Only read repeatable local sources. Archive entries open their parent directly. */
+private fun DataEntity.canHashLocally(): Boolean = when (this) {
+    is DataEntity.FileDescriptorEntity -> !isNetworkSource && preInstallIdentityAnalysis
+    is DataEntity.FileEntity -> true
+    is DataEntity.ZipFileEntity -> parent.canHashLocally()
+    is DataEntity.SeekableZipEntryEntity -> parent.canHashLocally()
+    is DataEntity.ZipInputStreamEntity -> parent.canHashLocally()
+    is DataEntity.DeferredFileMaterializationEntity -> file.canHashLocally()
+    is DataEntity.StreamDataEntity -> false
+}
+
+internal fun DataEntity.calculateLocalSHA256(): String? {
+    if (!canHashLocally()) return null
+    return try {
+        getInputStream()?.use(InputStream::calculateSHA256)
+    } catch (e: Exception) {
+        Timber.w(e, "Failed to hash local APK")
+        null
+    }
+}

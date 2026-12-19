@@ -62,6 +62,7 @@ import com.rosan.installer.ui.feature.installer.InstallerViewAction
 import com.rosan.installer.ui.feature.installer.InstallerViewModel
 import com.rosan.installer.ui.feature.installer.mapper.InstallNoticeResources
 import com.rosan.installer.ui.feature.installer.mapper.InstallStateUiMapper
+import com.rosan.installer.ui.feature.installer.rememberApkVersionHashes
 import com.rosan.installer.ui.miuix.widgets.MiuixInfoChipGroup
 import com.rosan.installer.ui.miuix.widgets.MiuixInstallerTipCard
 import com.rosan.installer.ui.miuix.widgets.MiuixNavigationItemWidget
@@ -383,6 +384,8 @@ fun InstallPrepareContent(
                 ) {
                     when (primaryEntity) {
                         is AppEntity.BaseEntity -> {
+                            val installed = currentPackage.installedAppInfo
+                            val hashes = rememberApkVersionHashes(primaryEntity, installed?.sourceDir)
                             AdaptiveInfoRow(
                                 labelResId = R.string.installer_version_name_label,
                                 newValue = primaryEntity.versionName,
@@ -393,8 +396,8 @@ fun InstallPrepareContent(
                             )
                             AdaptiveInfoRow(
                                 labelResId = R.string.installer_version_code_label,
-                                newValue = primaryEntity.versionCode.toString(),
-                                oldValue = currentPackage.installedAppInfo?.versionCode?.toString(),
+                                newValue = hashes.incomingVersion(primaryEntity.versionCode.toString()),
+                                oldValue = installed?.let { hashes.installedVersion(it.versionCode.toString()) },
                                 isUninstalled = currentPackage.installedAppInfo?.isUninstalled ?: false,
                                 isArchived = currentPackage.installedAppInfo?.isArchived ?: false,
                                 hideIdenticalComparison = settings.hideIdenticalComparisons,

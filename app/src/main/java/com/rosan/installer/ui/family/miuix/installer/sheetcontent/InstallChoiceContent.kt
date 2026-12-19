@@ -37,6 +37,7 @@ import com.rosan.installer.domain.engine.model.packageinfo.PackageAnalysisResult
 import com.rosan.installer.domain.engine.model.source.DataType
 import com.rosan.installer.ui.feature.installer.InstallerViewAction
 import com.rosan.installer.ui.feature.installer.InstallerViewModel
+import com.rosan.installer.ui.feature.installer.versionWithHash
 import com.rosan.installer.ui.miuix.widgets.MiuixCheckboxWidget
 import com.rosan.installer.ui.miuix.widgets.MiuixInstallerTipCard
 import com.rosan.installer.ui.miuix.widgets.MiuixMultiApkCheckboxWidget
@@ -305,9 +306,7 @@ private fun ChoiceLazyList(
                         // We prefer the Base entity for display, fallback to the first item if no base found (rare)
                         val displayItem = baseEntities.firstOrNull() ?: itemsInGroup.first()
                         val app = displayItem.app
-                        val versionText = (app as? AppEntity.BaseEntity)?.let {
-                            stringResource(R.string.installer_version, it.versionName, it.versionCode)
-                        } ?: (app as? AppEntity.ModuleEntity)?.let {
+                        val versionText = (app as? AppEntity.BaseEntity)?.versionWithHash() ?: (app as? AppEntity.ModuleEntity)?.let {
                             stringResource(R.string.installer_version_code_label) + it.versionCode
                         } ?: ""
 
@@ -341,11 +340,7 @@ private fun ChoiceLazyList(
                             .forEach { item ->
                                 val appBaseEntity = item.app as? AppEntity.BaseEntity
                                 val titleText = if (appBaseEntity != null) {
-                                    stringResource(
-                                        R.string.installer_version,
-                                        appBaseEntity.versionName,
-                                        appBaseEntity.versionCode,
-                                    )
+                                    appBaseEntity.versionWithHash()
                                 } else {
                                     item.app.name
                                 }
@@ -401,14 +396,7 @@ private fun ChoiceLazyList(
                 itemsIndexed(baseEntities, key = { _, it -> it.app.name + it.app.packageName }) { _, item ->
                     val (title, description) = when (val app = item.app) {
                         is AppEntity.BaseEntity -> {
-                            val desc =
-                                "${app.packageName}\n${
-                                    stringResource(
-                                        R.string.installer_version,
-                                        app.versionName,
-                                        app.versionCode,
-                                    )
-                                }"
+                            val desc = "${app.packageName}\n${app.versionWithHash()}"
                             (app.label ?: app.packageName) to desc
                         }
 
