@@ -56,6 +56,7 @@ import com.rosan.installer.ui.feature.settings.home.HomePageViewModel
 import com.rosan.installer.ui.feature.settings.home.HomePageViewState
 import com.rosan.installer.ui.miuix.theme.rememberMiuixBlurBackdrop
 import com.rosan.installer.ui.miuix.widgets.InstallerMiuixBackdropSurface
+import com.rosan.installer.ui.miuix.widgets.rememberMiuixPageContentInsets
 import com.rosan.installer.ui.navigation.LocalNavigator
 import com.rosan.installer.ui.navigation.Route
 import com.rosan.installer.ui.theme.InstallerTheme
@@ -119,6 +120,7 @@ fun MiuixHomePage(
 
     Scaffold(
         modifier = Modifier.fillMaxSize(),
+        contentWindowInsets = rememberMiuixPageContentInsets(),
         topBar = {
             InstallerMiuixTopAppBar(
                 useOs4 = useOs4,

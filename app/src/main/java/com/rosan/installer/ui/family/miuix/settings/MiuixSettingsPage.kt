@@ -24,8 +24,10 @@ import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.layout.union
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -36,6 +38,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.rosan.installer.R
@@ -46,6 +49,8 @@ import com.rosan.installer.ui.family.miuix.settings.config.all.MiuixAllPage
 import com.rosan.installer.ui.family.miuix.settings.history.MiuixHistoryPage
 import com.rosan.installer.ui.family.miuix.settings.home.MiuixHomePage
 import com.rosan.installer.ui.family.miuix.settings.preferred.MiuixPreferredPage
+import com.rosan.installer.ui.miuix.widgets.LocalMiuixPageStartOverlay
+import com.rosan.installer.ui.miuix.widgets.LocalMiuixTopAppBarTitleAlpha
 import com.rosan.installer.ui.miuix.widgets.MiuixGlassNavigationAction
 import com.rosan.installer.ui.miuix.widgets.MiuixGlassNavigationBar
 import com.rosan.installer.ui.miuix.widgets.miuixFloatingBottomBarColors
@@ -71,8 +76,13 @@ import top.yukonga.miuix.kmp.blur.BlurColors
 import top.yukonga.miuix.kmp.blur.LayerBackdrop as MiuixLayerBackdrop
 import top.yukonga.miuix.kmp.blur.layerBackdrop as miuixLayerBackdrop
 import top.yukonga.miuix.kmp.blur.textureBlur
+import top.yukonga.miuix.kmp.glass.GlassNavigationItem
+import top.yukonga.miuix.kmp.glass.GlassNavigationRail
+import top.yukonga.miuix.kmp.glass.GlassNavigationRailDefaults
+import top.yukonga.miuix.kmp.glass.rememberGlassNavigationRailState
 import top.yukonga.miuix.kmp.icon.MiuixIcons
 import top.yukonga.miuix.kmp.icon.symbol.Add
+import top.yukonga.miuix.kmp.material.GlassDefaults
 import top.yukonga.miuix.kmp.symbol.toImageVector
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
@@ -291,7 +301,16 @@ fun SettingsWideScreenLayout(
     floatingBackdrop: MiuixLayerBackdrop?,
     miuixBackdrop: MiuixLayerBackdrop?,
 ) {
-    if (useFloatingBottomBar) {
+    if (useOs4 && floatingBackdrop != null) {
+        SettingsGlassRailLayout(
+            configCount = configCount,
+            mainPagerState = mainPagerState,
+            navigationItems = navigationItems,
+            snackbarHostState = snackbarHostState,
+            floatingBackdrop = floatingBackdrop,
+            miuixBackdrop = miuixBackdrop,
+        )
+    } else if (useFloatingBottomBar) {
         SettingsWideContent(
             configCount = configCount,
             mainPagerState = mainPagerState,
@@ -360,6 +379,102 @@ fun SettingsWideScreenLayout(
                     floatingBackdrop = floatingBackdrop,
                     miuixBackdrop = miuixBackdrop,
                     contentWindowInsets = contentWindowInsets,
+                )
+            }
+        }
+    }
+}
+
+/**
+ * OS4 wide layout: a floating glass rail overlays the pager's start edge. Expanded, the pager
+ * makes room for the panel; collapsed, the rail becomes a capsule over the top bar title.
+ */
+@Composable
+private fun SettingsGlassRailLayout(
+    configCount: Int,
+    mainPagerState: MainPagerState,
+    navigationItems: List<NavigationItem>,
+    snackbarHostState: SnackbarHostState,
+    floatingBackdrop: MiuixLayerBackdrop,
+    miuixBackdrop: MiuixLayerBackdrop?,
+) {
+    val navigator = LocalNavigator.current
+    val expandRail = shouldExpandNavigationRail()
+    val railState = rememberGlassNavigationRailState(initialExpanded = expandRail)
+    LaunchedEffect(expandRail) { railState.expanded = expandRail }
+    // Without blur, the rail and its action draw the solid fallback.
+    val glassBackdrop = floatingBackdrop.takeIf { miuixBackdrop != null }
+    val glassItems = remember(navigationItems) {
+        navigationItems.map { GlassNavigationItem(icon = it.icon, label = it.label) }
+    }
+    val titleAlpha: () -> Float = remember(railState) { { railState.progress } }
+    val pageStartOverlay: () -> Dp = remember(railState) {
+        { (GlassNavigationRailDefaults.Margin + GlassNavigationRailDefaults.ExpandedWidth) * railState.progress }
+    }
+    val safeInsets = WindowInsets.systemBars.union(WindowInsets.displayCutout)
+
+    Box(modifier = Modifier.fillMaxSize()) {
+        // The pager stays full width so content scrolls under the rail; pages reserve its space as a start inset.
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .then(if (glassBackdrop != null) Modifier.miuixLayerBackdrop(glassBackdrop) else Modifier)
+                .background(MiuixTheme.colorScheme.surface),
+        ) {
+            CompositionLocalProvider(
+                LocalMiuixTopAppBarTitleAlpha provides titleAlpha,
+                LocalMiuixPageStartOverlay provides pageStartOverlay,
+            ) {
+                Scaffold(
+                    modifier = Modifier.fillMaxSize(),
+                    contentWindowInsets = safeInsets,
+                    snackbarHost = { SnackbarHost(state = snackbarHostState) },
+                ) { paddingValues ->
+                    SettingsPagerContent(
+                        configCount = configCount,
+                        mainPagerState = mainPagerState,
+                        navigationItems = navigationItems,
+                        snackbarHostState = snackbarHostState,
+                        modifier = Modifier.fillMaxSize(),
+                        outerPadding = paddingValues,
+                        useFloatingBottomBar = true,
+                        useOs4 = true,
+                        floatingBackdrop = floatingBackdrop,
+                        miuixBackdrop = miuixBackdrop,
+                        recordBackdrop = false,
+                    )
+                }
+            }
+        }
+
+        GlassNavigationRail(
+            items = glassItems,
+            selectedIndex = mainPagerState.selectedPage,
+            onSelect = { mainPagerState.animateToPage(it) },
+            backdrop = glassBackdrop,
+            state = railState,
+            style = GlassDefaults.style(InstallerTheme.isDark),
+        )
+
+        AnimatedVisibility(
+            visible = mainPagerState.selectedPage == 1,
+            enter = scaleIn(),
+            exit = scaleOut(),
+            modifier = Modifier
+                .align(Alignment.BottomEnd)
+                .windowInsetsPadding(safeInsets.only(WindowInsetsSides.End + WindowInsetsSides.Bottom))
+                .padding(end = 24.dp, bottom = 24.dp),
+        ) {
+            MiuixGlassNavigationAction(
+                onClick = { navigator.push(Route.EditConfig(-1)) },
+                backdrop = glassBackdrop,
+                isDark = InstallerTheme.isDark,
+            ) {
+                Icon(
+                    imageVector = MiuixIcons.Symbol.Add.toImageVector(),
+                    contentDescription = stringResource(R.string.add),
+                    modifier = Modifier.size(24.dp),
+                    tint = MiuixTheme.colorScheme.onSurface,
                 )
             }
         }
@@ -454,6 +569,8 @@ private fun SettingsPagerContent(
     useOs4: Boolean,
     floatingBackdrop: MiuixLayerBackdrop?,
     miuixBackdrop: MiuixLayerBackdrop?,
+    // False when the caller records the backdrop layer itself.
+    recordBackdrop: Boolean = true,
 ) {
     HorizontalPager(
         state = mainPagerState.pagerState,
@@ -462,8 +579,8 @@ private fun SettingsPagerContent(
         beyondViewportPageCount = 1,
         modifier = modifier
             // The floating bar only samples this layer while blur is on.
-            .then(if (useFloatingBottomBar && floatingBackdrop != null && miuixBackdrop != null) Modifier.miuixLayerBackdrop(floatingBackdrop) else Modifier)
-            .then(if (!useFloatingBottomBar && miuixBackdrop != null) Modifier.miuixLayerBackdrop(miuixBackdrop) else Modifier),
+            .then(if (recordBackdrop && useFloatingBottomBar && floatingBackdrop != null && miuixBackdrop != null) Modifier.miuixLayerBackdrop(floatingBackdrop) else Modifier)
+            .then(if (recordBackdrop && !useFloatingBottomBar && miuixBackdrop != null) Modifier.miuixLayerBackdrop(miuixBackdrop) else Modifier),
     ) { page ->
         val useBlur = floatingBackdrop != null && miuixBackdrop != null
         when (page) {

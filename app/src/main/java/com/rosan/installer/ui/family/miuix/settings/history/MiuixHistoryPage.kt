@@ -63,6 +63,7 @@ import com.rosan.installer.ui.miuix.icons.AppMiuixIcons
 import com.rosan.installer.ui.miuix.theme.rememberMiuixBlurBackdrop
 import com.rosan.installer.ui.miuix.widgets.InstallerMiuixBackdropSurface
 import com.rosan.installer.ui.miuix.widgets.MiuixBadge
+import com.rosan.installer.ui.miuix.widgets.rememberMiuixPageContentInsets
 import com.rosan.installer.ui.miuix.widgets.rememberMiuixPopupBackdropActive
 import com.rosan.installer.ui.theme.InstallerTheme
 import com.rosan.installer.util.toast
@@ -170,6 +171,7 @@ fun MiuixHistoryPage(
             modifier = Modifier
                 .fillMaxSize()
                 .then(if (menuBackdrop != null && historyMenuActive) Modifier.layerBackdrop(menuBackdrop) else Modifier),
+            contentWindowInsets = rememberMiuixPageContentInsets(),
             topBar = {
                 InstallerMiuixTopAppBar(
                     useOs4 = useOs4,
@@ -282,13 +284,9 @@ fun MiuixHistoryPage(
                             .then(if (useOs4) Modifier.scrollEndHaptic() else Modifier)
                             .installerMiuixTopBarScroll(scrollBehavior),
                         contentPadding = PaddingValues(
-                            start = innerPadding.calculateStartPadding(layoutDirection) + outerPadding.calculateStartPadding(
-                                layoutDirection,
-                            ) + 16.dp,
+                            start = innerPadding.calculateStartPadding(layoutDirection) + 16.dp,
                             top = innerPadding.calculateTopPadding() + 16.dp,
-                            end = innerPadding.calculateEndPadding(layoutDirection) + outerPadding.calculateEndPadding(
-                                layoutDirection,
-                            ) + 16.dp,
+                            end = innerPadding.calculateEndPadding(layoutDirection) + 16.dp,
                             bottom = outerPadding.calculateBottomPadding() + 16.dp,
                         ),
                         verticalArrangement = Arrangement.spacedBy(8.dp),

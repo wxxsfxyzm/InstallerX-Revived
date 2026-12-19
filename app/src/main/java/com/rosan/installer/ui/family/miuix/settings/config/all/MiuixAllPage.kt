@@ -44,6 +44,7 @@ import com.rosan.installer.ui.feature.settings.config.all.AllViewModel
 import com.rosan.installer.ui.feature.settings.config.all.AllViewState
 import com.rosan.installer.ui.miuix.theme.rememberMiuixBlurBackdrop
 import com.rosan.installer.ui.miuix.widgets.MiuixBadge
+import com.rosan.installer.ui.miuix.widgets.rememberMiuixPageContentInsets
 import com.rosan.installer.ui.navigation.LocalNavigator
 import org.koin.androidx.compose.koinViewModel
 import top.yukonga.miuix.kmp.basic.Card
@@ -98,6 +99,7 @@ fun MiuixAllPage(
 
     Scaffold(
         modifier = Modifier.fillMaxSize(),
+        contentWindowInsets = rememberMiuixPageContentInsets(),
         topBar = {
             InstallerMiuixTopAppBar(
                 useOs4 = useOs4,
