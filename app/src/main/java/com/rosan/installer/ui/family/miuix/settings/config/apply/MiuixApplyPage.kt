@@ -394,8 +394,11 @@ fun MiuixApplyPage(id: Long, useBlur: Boolean, viewModel: ApplyViewModel = koinV
                         PullToRefresh(
                             isRefreshing = refreshing,
                             onRefresh = { viewModel.dispatch(ApplyViewAction.LoadApps) },
-                            modifier = Modifier.fillMaxSize(),
-                            topAppBarScrollBehavior = scrollBehavior,
+                            // Record the refresh header too; the opaque layer would otherwise cover it.
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .then(topBarBackdrop?.let { Modifier.layerBackdrop(it) } ?: Modifier),
+                            // The list's top bar scroll modifier owns the app bar connection.
                             contentPadding = paddingValues,
                             refreshTexts = listOf(
                                 stringResource(R.string.pull_to_refresh_hint1),
@@ -407,7 +410,6 @@ fun MiuixApplyPage(id: Long, useBlur: Boolean, viewModel: ApplyViewModel = koinV
                             LazyColumn(
                                 modifier = Modifier
                                     .fillMaxSize()
-                                    .then(topBarBackdrop?.let { Modifier.layerBackdrop(it) } ?: Modifier)
                                     .scrollEndHaptic()
                                     .installerMiuixTopBarScroll(scrollBehavior),
                                 state = lazyListState,
