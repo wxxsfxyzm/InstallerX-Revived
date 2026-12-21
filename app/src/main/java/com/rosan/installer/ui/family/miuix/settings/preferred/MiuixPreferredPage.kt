@@ -49,6 +49,7 @@ import com.rosan.installer.ui.core.icons.AppIcons
 import com.rosan.installer.ui.family.miuix.widgets.ErrorDisplaySheet
 import com.rosan.installer.ui.family.miuix.widgets.InstallerMiuixTopAppBar
 import com.rosan.installer.ui.family.miuix.widgets.installerMiuixTopBarScroll
+import com.rosan.installer.ui.feature.settings.preferred.OpenBackupDocument
 import com.rosan.installer.ui.feature.settings.preferred.PreferredViewAction
 import com.rosan.installer.ui.feature.settings.preferred.PreferredViewEvent
 import com.rosan.installer.ui.feature.settings.preferred.PreferredViewModel
@@ -143,7 +144,7 @@ fun MiuixPreferredPage(
     }
 
     val restoreLauncher = rememberLauncherForActivityResult(
-        contract = ActivityResultContracts.OpenDocument(),
+        contract = OpenBackupDocument,
     ) { uri ->
         if (uri == null) return@rememberLauncherForActivityResult
         coroutineScope.launch {
@@ -350,7 +351,7 @@ fun MiuixPreferredPage(
                             title = stringResource(R.string.backup_settings_restore),
                             summary = stringResource(R.string.backup_settings_restore_desc),
                             enabled = !uiState.backupBusy,
-                            onClick = { restoreLauncher.launch(arrayOf("application/json", "text/json", "*/*")) },
+                            onClick = { restoreLauncher.launch(Unit) },
                         )
                     }
                 }

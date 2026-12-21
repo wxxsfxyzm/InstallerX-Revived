@@ -49,6 +49,7 @@ import com.rosan.installer.domain.settings.model.config.Authorizer
 import com.rosan.installer.ui.core.icons.AppIcons
 import com.rosan.installer.ui.family.md3.widget.dialog.ErrorDisplayDialog
 import com.rosan.installer.ui.family.md3.widget.dialog.HideLauncherIconWarningDialog
+import com.rosan.installer.ui.feature.settings.preferred.OpenBackupDocument
 import com.rosan.installer.ui.feature.settings.preferred.PreferredViewAction
 import com.rosan.installer.ui.feature.settings.preferred.PreferredViewEvent
 import com.rosan.installer.ui.feature.settings.preferred.PreferredViewModel
@@ -128,7 +129,7 @@ fun PreferredPage(
     }
 
     val restoreLauncher = rememberLauncherForActivityResult(
-        contract = ActivityResultContracts.OpenDocument(),
+        contract = OpenBackupDocument,
     ) { uri ->
         if (uri == null) return@rememberLauncherForActivityResult
         coroutineScope.launch {
@@ -351,15 +352,7 @@ fun PreferredPage(
                             title = stringResource(R.string.backup_settings_restore),
                             description = stringResource(R.string.backup_settings_restore_desc),
                             enabled = !uiState.backupBusy,
-                            onClick = {
-                                restoreLauncher.launch(
-                                    arrayOf(
-                                        "application/json",
-                                        "text/json",
-                                        "*/*",
-                                    ),
-                                )
-                            },
+                            onClick = { restoreLauncher.launch(Unit) },
                         )
                     }
                 }
