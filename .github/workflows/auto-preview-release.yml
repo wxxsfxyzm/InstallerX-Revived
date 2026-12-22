@@ -50,9 +50,10 @@ jobs:
 
     steps:
       - name: Checkout code
-        uses: actions/checkout@v7
+        uses: actions/checkout@v7.0.1
         with:
           fetch-depth: 0
+          persist-credentials: false
 
       - name: Get commit short SHA & Date
         id: vars
@@ -61,13 +62,13 @@ jobs:
           echo "YY_MM=$(date +'%y.%m')" >> $GITHUB_OUTPUT
 
       - name: Set up JDK 25
-        uses: actions/setup-java@v6
+        uses: actions/setup-java@v6.3.0
         with:
           distribution: 'zulu'
           java-version: '25'
 
       - name: Setup Gradle
-        uses: gradle/actions/setup-gradle@v6
+        uses: gradle/actions/setup-gradle@v6.5.0
         with:
           # Accept the terms of use to suppress the caching licensing warning
           build-scan-terms-of-use-url: "https://gradle.com/help/legal-terms-of-use"
@@ -109,7 +110,7 @@ jobs:
           echo "path=$MAPPING" >> "$GITHUB_OUTPUT"
 
       - name: Upload mapping
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@v7.0.2
         with:
           name: mapping
           path: ${{ steps.mapping.outputs.path }}
@@ -196,7 +197,7 @@ jobs:
           echo -e "${CHANGELOG_BODY_OUTPUT}${CHANGELOG_LINK_OUTPUT}"
 
       - name: Create Latest Preview Release
-        uses: softprops/action-gh-release@v3
+        uses: softprops/action-gh-release@v3.0.6
         with:
           name: "InstallerX Revived Preview (${{ steps.vars.outputs.SHORT_SHA }})"
           tag_name: "${{ steps.rename_apks.outputs.version_tag }}"
@@ -228,7 +229,7 @@ jobs:
               continue
             fi
             gh release delete "$TAG" --yes || echo "No release found for $TAG."
-            git push origin --delete "$TAG" || echo "No remote tag found for $TAG."
+            gh api -X DELETE "repos/${GITHUB_REPOSITORY}/git/refs/tags/${TAG}" || echo "No remote tag found for $TAG."
           done
 
       - name: Upload to Telegram
