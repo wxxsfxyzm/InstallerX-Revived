@@ -14,6 +14,12 @@ enum class Architecture(val arch: String, val displayName: String) {
     NONE("none", "None"),
     ;
 
+    val is64Bit: Boolean
+        get() = this == ARM64 || this == X86_64 || this == MIPS64
+
+    val is32Bit: Boolean
+        get() = this == ARMEABI || this == ARM || this == X86 || this == MIPS
+
     companion object {
         /**
          * Finds an Architecture enum constant that matches the given ABI string.

@@ -70,6 +70,11 @@ data class InstallNoticeResources(
     val textArch32: String,
     val tagEmulated: String,
     val textArchMismatchFormat: String, // Expecting a string with 2 placeholders
+    val tagArchUniversal: String = "",
+    val tagArchNone: String = "",
+    val textArchInfoFormat: String = "",
+    val textArchNone: String = "",
+    val textArchChangedFormat: String = "",
     val tagIdentical: String,
     val textIdentical: String,
     // Xposed specific strings

@@ -117,6 +117,8 @@ class ApkmStrategy(
                                 icon = icon ?: parsedBase?.icon,
                                 targetSdk = null,
                                 minSdk = manifest.minApi,
+                                arch = parsedBase?.arch,
+                                architectures = parsedBase?.architectures.orEmpty(),
                                 sourceType = extra.dataType,
                                 signatureHash = signatureInfo?.primarySha256,
                                 signatureInfo = signatureInfo,

@@ -3,6 +3,7 @@
 package com.rosan.installer.ui.feature.installer.mapper
 
 import androidx.compose.ui.graphics.Color
+import com.rosan.installer.core.device.model.Architecture
 import com.rosan.installer.domain.engine.model.packageinfo.AppSignatureInfo
 import com.rosan.installer.domain.engine.model.packageinfo.SignatureCertificateInfo
 import com.rosan.installer.domain.engine.model.packageinfo.SignatureMatchStatus
@@ -96,6 +97,31 @@ class InstallStateUiMapperTest {
         assertTrue(text.contains("(V3.2 PQC certificate)"))
     }
 
+    @Test
+    fun `architecture chip labels universal single and native-free packages`() {
+        fun notice(architectures: Set<Architecture>, installed: Architecture? = null) =
+            InstallStateUiMapper(resources()).mapToUiState(
+                DomainInstallState(
+                    InstallActionType.INSTALL,
+                    listOf(InstallNotice.ArchitectureInfo(architectures, installed)),
+                ),
+            ).notices.single()
+
+        val universal = notice(setOf(Architecture.ARM64, Architecture.ARM), Architecture.ARM64)
+        assertEquals("Universal", universal.shortLabel)
+        assertEquals("Native libraries: arm64-v8a, armeabi-v7a", universal.fullDescription)
+        assertEquals(Color.Blue, universal.color)
+
+        val changed = notice(setOf(Architecture.ARM), Architecture.ARM64)
+        assertEquals("armeabi-v7a", changed.shortLabel)
+        assertTrue(changed.fullDescription.contains("installed app runs with arm64-v8a"))
+        assertEquals(Color.Gray, changed.color)
+
+        val nativeFree = notice(emptySet())
+        assertEquals("No native code", nativeFree.shortLabel)
+        assertEquals("No native libraries.", nativeFree.fullDescription)
+    }
+
     private fun description(stamp: SourceStampInfo?, signature: AppSignatureInfo? = null): String {
         val state = DomainInstallState(
             actionType = InstallActionType.INSTALL,
@@ -182,6 +208,11 @@ class InstallStateUiMapperTest {
         textArch32 = "",
         tagEmulated = "",
         textArchMismatchFormat = "",
+        tagArchUniversal = "Universal",
+        tagArchNone = "No native code",
+        textArchInfoFormat = "Native libraries: %1\$s",
+        textArchNone = "No native libraries.",
+        textArchChangedFormat = "The installed app runs with %1\$s, which this package does not include.",
         tagIdentical = "",
         textIdentical = "",
         tagXposed = "",

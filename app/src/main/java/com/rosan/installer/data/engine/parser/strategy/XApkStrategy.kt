@@ -3,6 +3,7 @@
 package com.rosan.installer.data.engine.parser.strategy
 
 import android.graphics.drawable.Drawable
+import com.rosan.installer.core.device.model.Architecture
 import com.rosan.installer.data.engine.parser.ApkParser
 import com.rosan.installer.data.engine.parser.UnifiedZipFile
 import com.rosan.installer.data.engine.parser.openContainerMetadata
@@ -106,6 +107,8 @@ class XApkStrategy(
                         var resolvedLabel = manifest.label
                         var resolvedIcon = icon
                         var signatureInfo: AppSignatureInfo? = null
+                        var parsedArch: Architecture? = null
+                        var parsedArchitectures: Set<Architecture> = emptySet()
 
                         // The JSON label does not replace resources needed for a missing container icon.
                         if (resolvedLabel.isNullOrBlank() || data.networkAppNameSource == NetworkAppNameSource.ApkResources ||
@@ -121,6 +124,8 @@ class XApkStrategy(
                                     resolvedIcon = parsedBase.icon
                                 }
                                 signatureInfo = parsedBase.signatureInfo
+                                parsedArch = parsedBase.arch
+                                parsedArchitectures = parsedBase.architectures
                                 // XAPK keeps the original entry entity for installation. A temporary
                                 // APK created solely for label/icon analysis is no longer needed.
                                 val parsedData = parsedBase.data
@@ -147,6 +152,8 @@ class XApkStrategy(
                             icon = resolvedIcon,
                             targetSdk = manifest.targetSdk,
                             minSdk = manifest.minSdk,
+                            arch = parsedArch,
+                            architectures = parsedArchitectures,
                             sourceType = extra.dataType,
                             signatureHash = signatureInfo?.primarySha256,
                             signatureInfo = signatureInfo,

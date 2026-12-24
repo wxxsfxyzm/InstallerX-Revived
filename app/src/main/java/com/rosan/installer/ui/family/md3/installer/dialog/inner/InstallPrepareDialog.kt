@@ -229,6 +229,11 @@ fun installPrepareDialog(viewModel: InstallerViewModel): DialogParams {
     val textArch32 = stringResource(R.string.installer_prepare_arch_32_notice)
     val tagEmulated = stringResource(R.string.tag_arch_emulated)
     val textArchMismatch = stringResource(R.string.installer_prepare_arch_mismatch_notice)
+    val tagArchUniversal = stringResource(R.string.tag_arch_universal)
+    val tagArchNone = stringResource(R.string.tag_arch_none)
+    val textArchInfo = stringResource(R.string.installer_prepare_arch_info)
+    val textArchNone = stringResource(R.string.installer_prepare_arch_none_notice)
+    val textArchChanged = stringResource(R.string.installer_prepare_arch_changed_notice)
     val tagIdentical = stringResource(R.string.tag_identical)
     val textIdentical = stringResource(R.string.installer_prepare_identical_notice)
     val tagXposed = stringResource(R.string.tag_xposed)
@@ -304,6 +309,11 @@ fun installPrepareDialog(viewModel: InstallerViewModel): DialogParams {
             textArch32 = textArch32,
             tagEmulated = tagEmulated,
             textArchMismatchFormat = textArchMismatch,
+            tagArchUniversal = tagArchUniversal,
+            tagArchNone = tagArchNone,
+            textArchInfoFormat = textArchInfo,
+            textArchNone = textArchNone,
+            textArchChangedFormat = textArchChanged,
             tagIdentical = tagIdentical,
             textIdentical = textIdentical,
             tagXposed = tagXposed,

@@ -83,11 +83,9 @@ class ApkParser(
             }
 
             val architectureStartedAt = System.nanoTime()
-            val bestArch = archive?.let {
-                analyseAndSelectBestArchitecture(it, DeviceConfig.supportedArchitectures)
-            }
+            val architectures = archive?.let { analyseArchitectures(it) }
             Timber.d(
-                "ApkParser: Selected Arch for $sourceContext is $bestArch " +
+                "ApkParser: Architectures for $sourceContext are $architectures " +
                     "in ${architectureStartedAt.elapsedMillis()} ms",
             )
 
@@ -112,7 +110,7 @@ class ApkParser(
                                     path,
                                     data,
                                     extra,
-                                    bestArch ?: Architecture.UNKNOWN,
+                                    architectures,
                                 )
                             }
                         } else {
@@ -124,7 +122,7 @@ class ApkParser(
                                 path,
                                 data,
                                 extra,
-                                bestArch ?: Architecture.UNKNOWN,
+                                architectures,
                             )
                         }
                     } finally {
@@ -263,8 +261,7 @@ class ApkParser(
                 path = data.toString(),
                 data = data,
                 extra = extra,
-                arch = archive?.let { analyseAndSelectBestArchitecture(it, DeviceConfig.supportedArchitectures) }
-                    ?: Architecture.UNKNOWN,
+                architectures = archive?.let { analyseArchitectures(it) },
             )
         }
     }
@@ -465,7 +462,7 @@ class ApkParser(
         path: String,
         data: DataEntity,
         extra: AnalyseExtraEntity,
-        arch: Architecture,
+        architectures: Set<Architecture>?,
     ): AppEntity {
         var packageName: String? = null
         var sharedUserId: String? = null
@@ -684,7 +681,10 @@ class ApkParser(
                 minSdk = minSdk,
                 minOsdkVersion = minOsdkVersion,
                 xposedInfo = xposedInfo, // Using the extracted info object
-                arch = arch,
+                arch = architectures?.let {
+                    selectBestArchitecture(it, DeviceConfig.supportedArchitectures)
+                } ?: Architecture.UNKNOWN,
+                architectures = architectures.orEmpty(),
                 permissions = permissions,
                 sourceType = extra.dataType,
                 signatureHash = signatureHash,
@@ -769,10 +769,8 @@ class ApkParser(
         const val ANALYSIS_COPY_BUFFER_SIZE = 1024 * 1024
     }
 
-    private fun analyseAndSelectBestArchitecture(
-        zipFile: UnifiedZipFile,
-        deviceSupportedArchs: List<Architecture>,
-    ): Architecture? {
+    /** Every native ABI shipped under lib/, empty when the APK has no native libraries. */
+    private fun analyseArchitectures(zipFile: UnifiedZipFile): Set<Architecture> {
         val apkArchs = mutableSetOf<Architecture>()
         zipFile.entries.forEach { entry ->
             val name = entry.name
@@ -782,7 +780,13 @@ class ApkParser(
                     ?.let { apkArchs.add(it) }
             }
         }
+        return apkArchs
+    }
 
+    private fun selectBestArchitecture(
+        apkArchs: Set<Architecture>,
+        deviceSupportedArchs: List<Architecture>,
+    ): Architecture {
         if (apkArchs.isEmpty()) return Architecture.NONE
 
         // If the APK contains an architecture explicitly supported by the device, return it.
@@ -805,7 +809,7 @@ class ApkParser(
             ?: apkArchs.firstOrNull { it == Architecture.ARM }
             ?: apkArchs.firstOrNull { it == Architecture.X86_64 }
             ?: apkArchs.firstOrNull { it == Architecture.X86 }
-            ?: apkArchs.firstOrNull()
+            ?: apkArchs.first()
     }
 }
 

@@ -300,6 +300,83 @@ class AnalyzeInstallStateUseCaseTest {
             assertEquals(null, notice.details)
         }
     }
+
+    @Test
+    fun `architecture notice aggregates selected base and split ABIs`() {
+        val base = AppEntity.BaseEntity(
+            packageName = "example.app", sharedUserId = null, data = DataEntity.FileEntity("base.apk"),
+            versionCode = 2, versionName = "2", label = "Example", icon = null, targetSdk = "36", minSdk = "28",
+            arch = Architecture.ARM64,
+            architectures = setOf(Architecture.ARM64, Architecture.ARM),
+            sourceType = DataType.APKS,
+        )
+        val split = AppEntity.SplitEntity(
+            packageName = base.packageName, data = DataEntity.FileEntity("config.x86_64.apk"),
+            splitName = "config.x86_64", targetSdk = "36", minSdk = "28", arch = null,
+            configValue = "x86_64",
+        )
+        val installed = InstalledAppInfo(
+            "example.app", null, "Example", 1, "1", null, 28, 36,
+            architecture = Architecture.ARM64,
+        )
+        fun analyze(entities: List<SelectInstallEntity>) = AnalyzeInstallStateUseCase()(
+            currentPackage = PackageAnalysisResult(
+                packageName = base.packageName, sessionMode = SessionMode.Single,
+                appEntities = entities, installedAppInfo = installed,
+                signatureCheckPerformed = false,
+                signatureMatchStatus = SignatureMatchStatus.MATCH,
+                identityStatus = PackageIdentityStatus.NOT_APPLICABLE,
+            ),
+            entityToInstall = base, primaryEntity = base, isSplitUpdateMode = false,
+            containerType = DataType.APKS, systemArch = Architecture.ARM64, systemSdkInt = 36,
+            checkAppSignature = false,
+        )
+
+        val universal = analyze(listOf(SelectInstallEntity(base, true), SelectInstallEntity(split, false)))
+        assertEquals(
+            InstallNotice.ArchitectureInfo(setOf(Architecture.ARM64, Architecture.ARM), Architecture.ARM64),
+            universal.notices.filterIsInstance<InstallNotice.ArchitectureInfo>().single(),
+        )
+
+        val withSplit = analyze(listOf(SelectInstallEntity(base, true), SelectInstallEntity(split, true)))
+        assertEquals(
+            setOf(Architecture.ARM64, Architecture.ARM, Architecture.X86_64),
+            withSplit.notices.filterIsInstance<InstallNotice.ArchitectureInfo>().single().architectures,
+        )
+    }
+
+    @Test
+    fun `architecture notice distinguishes no native code from unknown`() {
+        fun analyze(arch: Architecture?) = AnalyzeInstallStateUseCase()(
+            currentPackage = PackageAnalysisResult(
+                packageName = "example.app", sessionMode = SessionMode.Single,
+                appEntities = listOf(
+                    SelectInstallEntity(
+                        AppEntity.BaseEntity(
+                            packageName = "example.app", sharedUserId = null,
+                            data = DataEntity.FileEntity("base.apk"), versionCode = 1, versionName = "1",
+                            label = "Example", icon = null, targetSdk = "36", minSdk = "28", arch = arch,
+                        ),
+                        true,
+                    ),
+                ),
+                installedAppInfo = null, signatureCheckPerformed = false,
+                signatureMatchStatus = SignatureMatchStatus.NOT_INSTALLED,
+                identityStatus = PackageIdentityStatus.NOT_APPLICABLE,
+            ),
+            entityToInstall = null, primaryEntity = null, isSplitUpdateMode = false,
+            containerType = DataType.APK, systemArch = Architecture.ARM64, systemSdkInt = 36,
+            checkAppSignature = false,
+        )
+
+        assertEquals(
+            InstallNotice.ArchitectureInfo(emptySet(), null),
+            analyze(Architecture.NONE).notices.filterIsInstance<InstallNotice.ArchitectureInfo>().single(),
+        )
+        assertTrue(analyze(Architecture.UNKNOWN).notices.none { it is InstallNotice.ArchitectureInfo })
+        assertTrue(analyze(null).notices.none { it is InstallNotice.ArchitectureInfo })
+    }
+
     private fun aospSignature() = AppSignatureInfo(
         verified = true,
         signerSha256Set = setOf("a40da80a59d170caa950cf15c18c454d47a39b26989d8b640ecd745ba71bf5dc"),

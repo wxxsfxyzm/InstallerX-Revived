@@ -138,6 +138,37 @@ class InstallStateUiMapper(private val resources: InstallNoticeResources) {
             color = resources.tertiaryColor,
         )
 
+        is InstallNotice.ArchitectureInfo -> {
+            val architectures = notice.architectures.sortedBy { it.arch }
+            val installedArch = notice.installedArch
+            val architectureChanged = installedArch != null &&
+                architectures.isNotEmpty() &&
+                installedArch !in notice.architectures
+            NoticeModel(
+                shortLabel = when {
+                    architectures.isEmpty() -> resources.tagArchNone
+                    architectures.size > 1 -> resources.tagArchUniversal
+                    else -> architectures.single().arch
+                },
+                fullDescription = buildString {
+                    if (architectures.isEmpty()) {
+                        append(resources.textArchNone)
+                    } else {
+                        append(
+                            resources.textArchInfoFormat.format(
+                                architectures.joinToString(", ") { it.arch },
+                            ),
+                        )
+                    }
+                    if (architectureChanged) {
+                        append("\n\n")
+                        append(resources.textArchChangedFormat.format(installedArch.arch))
+                    }
+                },
+                color = if (architectureChanged) resources.tertiaryColor else resources.primaryColor,
+            )
+        }
+
         is InstallNotice.Identical -> NoticeModel(
             shortLabel = resources.tagIdentical,
             fullDescription = resources.textIdentical,

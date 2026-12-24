@@ -7,6 +7,7 @@ import android.content.pm.ApplicationInfo
 import android.content.pm.PackageManager
 import android.os.Build
 import com.rosan.installer.core.bitmask.hasFlag
+import com.rosan.installer.core.device.model.Architecture
 import com.rosan.installer.data.engine.signature.InstalledPackageSignatureReader
 import com.rosan.installer.domain.engine.model.packageinfo.InstalledAppInfo
 import com.rosan.installer.domain.engine.provider.InstalledAppInfoProvider
@@ -66,6 +67,8 @@ class InstalledAppInfoProviderImpl(
                 isArchived = packageManager.isPackageArchivedCompat(packageName),
                 packageSize = packageSize,
                 sourceDir = applicationInfo?.sourceDir,
+                architecture = Architecture.fromArchString(applicationInfo?.primaryCpuAbi)
+                    .takeIf { it != Architecture.UNKNOWN },
             )
         } catch (_: PackageManager.NameNotFoundException) {
             null

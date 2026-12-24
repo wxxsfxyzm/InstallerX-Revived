@@ -16,6 +16,11 @@ sealed interface AppEntity {
     val targetSdk: String?
     val minSdk: String?
     val arch: Architecture?
+
+    /** Every native ABI found in this file, not only the best one for this device. */
+    val architectures: Set<Architecture>
+        get() = arch?.takeIf { it != Architecture.NONE && it != Architecture.UNKNOWN }
+            ?.let { setOf(it) } ?: emptySet()
     val size: Long
     val sourceType: DataType?
 
@@ -34,6 +39,7 @@ sealed interface AppEntity {
         val minOsdkVersion: String? = null,
         val xposedInfo: XposedModuleInfo? = null,
         override val arch: Architecture? = null,
+        override val architectures: Set<Architecture> = emptySet(),
         override val size: Long = data.getSize(),
         override val sourceType: DataType? = null,
         // Get from AndroidManifest.xml
@@ -67,6 +73,14 @@ sealed interface AppEntity {
         val signatureInfo: AppSignatureInfo? = null,
     ) : AppEntity {
         override val name = "$splitName.apk"
+
+        override val architectures: Set<Architecture>
+            get() = buildSet {
+                arch?.takeIf { it != Architecture.NONE && it != Architecture.UNKNOWN }?.let { add(it) }
+                Architecture.fromArchString(configValue)
+                    .takeIf { it != Architecture.UNKNOWN }
+                    ?.let { add(it) }
+            }
     }
 
     data class DexMetadataEntity(

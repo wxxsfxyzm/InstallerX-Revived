@@ -37,6 +37,16 @@ sealed interface InstallNotice {
     data object SdkIncompatible : InstallNotice
     data class OplusOsdkIncompatible(val required: String, val device: String) : InstallNotice
     data object Arch32On64 : InstallNotice
+
+    /**
+     * Native architectures contained in the selected files. An empty set means the
+     * package has no native libraries. [installedArch] is the ABI the installed
+     * app currently runs with, when known.
+     */
+    data class ArchitectureInfo(
+        val architectures: Set<Architecture>,
+        val installedArch: Architecture? = null,
+    ) : InstallNotice
     data class Emulated(val appArch: Architecture, val sysArch: Architecture) : InstallNotice
 
     // --- Info (Usually displayed with primary/neutral colors) ---

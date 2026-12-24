@@ -215,6 +215,27 @@ class AnalyzeInstallStateUseCase {
             }
         }
 
+        // 4b. Show the native architectures contained in the selected files, so a
+        // 64-bit-only, 32-bit-only, universal, or native-free package is visible
+        // before installing instead of only warning about the 32-bit case.
+        val selectedApps = currentPackage.appEntities
+            .filter { it.selected }
+            .map { it.app }
+            .filter { it !is AppEntity.DexMetadataEntity && it !is AppEntity.ModuleEntity }
+        if (selectedApps.isNotEmpty()) {
+            val architectures = selectedApps.flatMap { it.architectures }.toSet()
+            val hasNoNativeLibraries = architectures.isEmpty() &&
+                selectedApps.any { it is AppEntity.BaseEntity && it.arch == Architecture.NONE }
+            if (architectures.isNotEmpty() || hasNoNativeLibraries) {
+                notices.add(
+                    InstallNotice.ArchitectureInfo(
+                        architectures = architectures,
+                        installedArch = oldInfo?.architecture,
+                    ),
+                )
+            }
+        }
+
         // 5. Check Package Identity
         if (currentPackage.identityStatus == PackageIdentityStatus.IDENTICAL) {
             notices.add(InstallNotice.Identical)
