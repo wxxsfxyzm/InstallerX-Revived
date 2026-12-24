@@ -106,14 +106,16 @@ class ModuleSourceDeletionTest {
                 },
                 sourceType = DataType.MODULE_ZIP,
             )
+            val settings = stub<AppSettingsRepository> { method ->
+                when (method) {
+                    "getBoolean" -> flowOf(false)
+                    "getString" -> flowOf("")
+                    else -> error("Unexpected settings call: $method")
+                }
+            }
+            val capabilities = stub<DeviceCapabilityProvider> { false }
             val useCase = ProcessInstallationUseCase(
-                appSettingsRepo = stub<AppSettingsRepository> { method ->
-                    when (method) {
-                        "getBoolean" -> flowOf(false)
-                        "getString" -> flowOf("")
-                        else -> error("Unexpected settings call: $method")
-                    }
-                },
+                appSettingsRepo = settings,
                 appInstaller = stub<AppInstallerRepository>(),
                 moduleInstaller = stub<ModuleInstallerRepository> {
                     flow {
@@ -122,7 +124,7 @@ class ModuleSourceDeletionTest {
                         events.add("installed")
                     }
                 },
-                capabilityProvider = stub<DeviceCapabilityProvider> { false },
+                capabilityProvider = capabilities,
                 recordOperationHistory = RecordOperationHistoryUseCase(stub<OperationHistoryRepository>()),
                 postInstallTaskProvider = object : PostInstallTaskProvider {
                     override suspend fun executeTasks(authorizer: Authorizer, customizeAuthorizer: String, info: PostInstallTaskInfo) {
@@ -133,6 +135,7 @@ class ModuleSourceDeletionTest {
                         deleteFailure?.let { throw it }
                     }
                 },
+                getSmartAuthorizerCandidates = GetSmartAuthorizerCandidatesUseCase(settings, capabilities),
             )
             val result = PackageAnalysisResult(
                 packageName = module.packageName,

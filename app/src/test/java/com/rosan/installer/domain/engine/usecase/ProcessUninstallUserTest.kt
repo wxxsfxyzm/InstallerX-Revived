@@ -2,14 +2,17 @@
 // Copyright (C) 2026 InstallerX Revived contributors
 package com.rosan.installer.domain.engine.usecase
 
+import com.rosan.installer.domain.device.provider.DeviceCapabilityProvider
 import com.rosan.installer.domain.engine.provider.InstalledAppInfoProvider
 import com.rosan.installer.domain.engine.repository.AppInstallerRepository
 import com.rosan.installer.domain.history.repository.OperationHistoryRepository
 import com.rosan.installer.domain.history.usecase.RecordOperationHistoryUseCase
 import com.rosan.installer.domain.settings.model.config.ConfigModel
+import com.rosan.installer.domain.settings.repository.AppSettingsRepository
 import java.lang.reflect.Proxy
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.runTest
 
 class ProcessUninstallUserTest {
@@ -25,6 +28,13 @@ class ProcessUninstallUserTest {
             installedAppInfoProvider = stub<InstalledAppInfoProvider> { _, _ -> null },
             recordOperationHistory = RecordOperationHistoryUseCase(
                 stub<OperationHistoryRepository> { _, _ -> Unit },
+            ),
+            getSmartAuthorizerCandidates = GetSmartAuthorizerCandidatesUseCase(
+                appSettingsRepo = stub<AppSettingsRepository> { name, _ ->
+                    check(name == "getBoolean")
+                    flowOf(false)
+                },
+                capabilityProvider = stub<DeviceCapabilityProvider> { _, _ -> false },
             ),
         )
         val config = ConfigModel.default.copy(enableCustomizeUser = true, targetUserId = 0)

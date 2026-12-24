@@ -40,7 +40,6 @@ import com.rosan.installer.domain.session.model.SelectInstallEntity
 import com.rosan.installer.domain.settings.model.config.Authorizer
 import com.rosan.installer.domain.settings.model.config.ConfigModel
 import com.rosan.installer.domain.settings.model.preferences.RootMode
-import com.rosan.installer.domain.settings.model.preferences.SmartAuthorizerPreferences
 import com.rosan.installer.domain.settings.repository.AppSettingsRepository
 import com.rosan.installer.domain.settings.repository.BooleanSetting
 import com.rosan.installer.domain.settings.repository.NamedPackageListSetting
@@ -64,6 +63,7 @@ class ProcessInstallationUseCase(
     private val capabilityProvider: DeviceCapabilityProvider,
     private val recordOperationHistory: RecordOperationHistoryUseCase,
     private val postInstallTaskProvider: PostInstallTaskProvider,
+    private val getSmartAuthorizerCandidates: GetSmartAuthorizerCandidatesUseCase,
 ) {
     companion object {
         private const val MODULE_INSTALL_BANNER = """
@@ -358,25 +358,8 @@ class ProcessInstallationUseCase(
         onProgress: suspend (InstallWriteProgress) -> Unit,
         onPhaseChanged: suspend (InstallPhase) -> Unit,
     ): ConfigModel {
-        val tryMultipleAuthorizers = appSettingsRepo
-            .getBoolean(BooleanSetting.TryMultipleAuthorizersOnInstall, false)
-            .first()
-
-        if (!tryMultipleAuthorizers) {
-            submitInstall(
-                config,
-                installEntities,
-                metadata,
-                blacklist,
-                sharedUidBlacklist,
-                sharedUidWhitelist,
-                onProgress,
-                onPhaseChanged,
-            )
-            return config
-        }
-
-        val candidates = buildAuthorizerCandidates(config)
+        // Empty when smart authorization is off.
+        val candidates = getSmartAuthorizerCandidates(config)
         if (candidates.isEmpty()) {
             submitInstall(
                 config,
@@ -440,25 +423,6 @@ class ProcessInstallationUseCase(
             onProgress = onProgress,
             onPhaseChanged = onPhaseChanged,
         )
-    }
-
-    private suspend fun buildAuthorizerCandidates(config: ConfigModel): List<Authorizer> {
-        val fallbackAuthorizers = SmartAuthorizerPreferences.decode(
-            value = appSettingsRepo
-                .getString(StringSetting.SmartAuthorizerCandidates)
-                .first(),
-            isSessionInstallSupported = capabilityProvider.isSessionInstallSupported,
-        )
-            .filter { it.enabled }
-            .map { it.authorizer }
-
-        return buildList {
-            if (config.authorizer != Authorizer.Global) add(config.authorizer)
-            addAll(fallbackAuthorizers)
-        }.filter { authorizer ->
-            authorizer != Authorizer.Global &&
-                (authorizer != Authorizer.Customize || config.customizeAuthorizer.isNotBlank())
-        }.distinct()
     }
 
     private fun ConfigModel.withAuthorizerAdjustedInstallFlags(): ConfigModel {

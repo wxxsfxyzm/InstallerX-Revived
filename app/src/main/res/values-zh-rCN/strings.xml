@@ -293,7 +293,7 @@
     <string name="authorizer_customization">特权参数微调</string>
     <string name="authorizer_customization_desc">微调部分授权方式的相关参数和偏好</string>
     <string name="config_try_multiple_authorizers_on_install">智能授权</string>
-    <string name="config_try_multiple_authorizers_on_install_desc">在配置文件选择的授权方式不可用时，依次尝试已启用的授权方式</string>
+    <string name="config_try_multiple_authorizers_on_install_desc">在安装或卸载所选的授权方式不可用时，依次尝试已启用的授权方式</string>
     <string name="lab_respect_platform_install_policy">遵守平台安装策略</string>
     <string name="lab_respect_platform_install_policy_desc">安装前执行 Android 包安装器的来源权限和用户限制检查。Dhizuku 和无特权安装不可用</string>
     <string name="config_smart_authorizer_fallback_list">回退特权列表</string>

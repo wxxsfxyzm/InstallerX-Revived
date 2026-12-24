@@ -47,6 +47,7 @@ import com.rosan.installer.domain.engine.usecase.GetAppIconColorUseCase
 import com.rosan.installer.domain.engine.usecase.GetAppIconUseCase
 import com.rosan.installer.domain.engine.usecase.GetAppLabelUseCase
 import com.rosan.installer.domain.engine.usecase.GetSessionConfirmationDetailsUseCase
+import com.rosan.installer.domain.engine.usecase.GetSmartAuthorizerCandidatesUseCase
 import com.rosan.installer.domain.engine.usecase.ProcessInstallationUseCase
 import com.rosan.installer.domain.engine.usecase.ProcessUninstallUseCase
 import com.rosan.installer.domain.engine.usecase.SelectOptimalSplitsUseCase
@@ -106,6 +107,7 @@ val engineModule = module {
     factoryOf(::SelectOptimalSplitsUseCase)
     factoryOf(::GetAppIconUseCase)
     factoryOf(::GetAppIconColorUseCase)
+    factoryOf(::GetSmartAuthorizerCandidatesUseCase)
     factoryOf(::ClearAppIconCacheUseCase)
     factoryOf(::GetAppLabelUseCase)
 }

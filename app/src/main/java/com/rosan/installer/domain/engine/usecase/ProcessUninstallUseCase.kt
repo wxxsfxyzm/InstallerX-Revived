@@ -22,14 +22,22 @@ class ProcessUninstallUseCase(
     private val appInstaller: AppInstallerRepository,
     private val installedAppInfoProvider: InstalledAppInfoProvider,
     private val recordOperationHistory: RecordOperationHistoryUseCase,
+    private val getSmartAuthorizerCandidates: GetSmartAuthorizerCandidatesUseCase,
 ) {
     /**
      * Executes the uninstallation work.
+     *
+     * With smart authorization on, an unavailable authorizer falls back to the next candidate.
+     * A rejection from the system is reported without trying other authorizers.
      */
     suspend operator fun invoke(config: ConfigModel, packageName: String, userId: Int) {
         val installed = installedAppInfoProvider.getByPackageName(packageName)
+        var actualConfig = config
         val result = runCatching {
-            appInstaller.doUninstallWork(config, packageName, userId)
+            withAuthorizerFallback(config, getSmartAuthorizerCandidates(config)) { attemptConfig ->
+                actualConfig = attemptConfig
+                appInstaller.doUninstallWork(attemptConfig, packageName, userId)
+            }
         }
 
         runCatching {
@@ -47,7 +55,7 @@ class ProcessUninstallUseCase(
                     newVersionCode = null,
                     initiatorPackageName = config.initiatorPackageName,
                     installMethod = InstallMethod.PACKAGE_MANAGER,
-                    authorizer = config.authorizer,
+                    authorizer = actualConfig.authorizer,
                     installMode = config.installMode,
                     errorSummary = result.exceptionOrNull()?.historyErrorSummary(),
                     errorType = result.exceptionOrNull()?.historyErrorType(),

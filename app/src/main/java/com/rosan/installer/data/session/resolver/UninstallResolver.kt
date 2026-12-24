@@ -13,6 +13,8 @@ import android.os.UserHandle
 import com.rosan.installer.domain.engine.model.install.UninstallFlags
 import com.rosan.installer.domain.engine.repository.AppInstallerRepository
 import com.rosan.installer.domain.engine.usecase.GetAppIconColorUseCase
+import com.rosan.installer.domain.engine.usecase.GetSmartAuthorizerCandidatesUseCase
+import com.rosan.installer.domain.engine.usecase.withAuthorizerFallback
 import com.rosan.installer.domain.session.model.UninstallInfo
 import com.rosan.installer.domain.settings.model.config.Authorizer
 import com.rosan.installer.domain.settings.model.config.ConfigModel
@@ -25,27 +27,34 @@ class UninstallResolver(
     private val appSettingsRepo: AppSettingsRepository,
     private val getAppColor: GetAppIconColorUseCase,
     private val appInstaller: AppInstallerRepository,
+    private val getSmartAuthorizerCandidates: GetSmartAuthorizerCandidatesUseCase,
 ) {
     data class Result(val config: ConfigModel, val uninstallInfo: UninstallInfo)
 
     suspend fun resolve(activity: Activity, sessionId: String, packageName: String): Result {
         val userId = resolveUninstallUser(activity.intent)
         val prefs = appSettingsRepo.preferencesFlow.first()
-        val resolvedConfig = configResolver.resolve(activity).withUninstallAuthorizer(
+        val preferredConfig = configResolver.resolve(activity).withUninstallAuthorizer(
             prefs.uninstallAuthorizer,
             prefs.uninstallCustomCommand,
         )
         val pm = context.packageManager
-        val packageInfo = appInstaller.getUninstallPackageInfo(
-            config = resolvedConfig,
-            packageName = packageName,
-            userId = userId,
-            flags = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.VANILLA_ICE_CREAM) {
-                PackageManager.MATCH_ARCHIVED_PACKAGES
-            } else {
-                0L
-            },
-        )
+        // The query needs the same backend as the uninstall, so an unavailable one is skipped here first.
+        val (resolvedConfig, packageInfo) = withAuthorizerFallback(
+            preferredConfig,
+            getSmartAuthorizerCandidates(preferredConfig),
+        ) { attemptConfig ->
+            attemptConfig to appInstaller.getUninstallPackageInfo(
+                config = attemptConfig,
+                packageName = packageName,
+                userId = userId,
+                flags = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.VANILLA_ICE_CREAM) {
+                    PackageManager.MATCH_ARCHIVED_PACKAGES
+                } else {
+                    0L
+                },
+            )
+        }
         val appInfo = checkNotNull(packageInfo.applicationInfo) { "Missing application info for $packageName" }
         val isArchived = Build.VERSION.SDK_INT >= Build.VERSION_CODES.VANILLA_ICE_CREAM && appInfo.isArchived
 
