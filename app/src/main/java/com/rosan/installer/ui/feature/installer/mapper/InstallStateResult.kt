@@ -75,6 +75,12 @@ data class InstallNoticeResources(
     val textArchInfoFormat: String = "",
     val textArchNone: String = "",
     val textArchChangedFormat: String = "",
+    val tagPermissionsAddedFormat: String = "",
+    val tagPermissionsRemovedFormat: String = "",
+    val tagPermissionsChangedFormat: String = "",
+    val textPermissionsAdded: String = "",
+    val textPermissionsRemoved: String = "",
+    val textPermissionDangerous: String = "",
     val tagIdentical: String,
     val textIdentical: String,
     // Xposed specific strings

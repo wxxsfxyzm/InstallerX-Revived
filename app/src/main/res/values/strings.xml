@@ -507,6 +507,12 @@
     <string name="installer_prepare_arch_info">Native libraries: %1$s</string>
     <string name="installer_prepare_arch_none_notice">This package contains no native libraries, so it is not tied to a CPU architecture.</string>
     <string name="installer_prepare_arch_changed_notice">The installed app runs with %1$s, which this package does not include. The architecture will change after this update.</string>
+    <string name="tag_permissions_added">+%1$d permissions</string>
+    <string name="tag_permissions_removed">-%1$d permissions</string>
+    <string name="tag_permissions_changed">+%1$d / -%2$d permissions</string>
+    <string name="installer_prepare_permissions_added">New permissions compared with the installed app:</string>
+    <string name="installer_prepare_permissions_removed">Permissions removed compared with the installed app:</string>
+    <string name="installer_prepare_permission_dangerous">dangerous</string>
     <string name="installer_prepare_arch_32_notice">This app will run in 32-bit mode. This may increase memory usage or reduce performance on 64-bit devices</string>
     <string name="installer_prepare_arch_mismatch_notice">The app architecture (%1$s) does not match your device (%2$s). It will run via translation. Installation or execution is not guaranteed, and issues like overheating or crashes may occur</string>
     <string name="tag_identical">Identical</string>

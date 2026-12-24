@@ -38,6 +38,7 @@ class AnalyzeInstallStateUseCase {
         showSignatureInfoOnMatch: Boolean = false,
         showSignatureDetails: Boolean = false,
         detectXposedModule: Boolean = true,
+        dangerousPermissions: Set<String> = emptySet(),
     ): DomainInstallState {
         val oldInfo = currentPackage.installedAppInfo
         val notices = mutableListOf<InstallNotice>()
@@ -231,6 +232,26 @@ class AnalyzeInstallStateUseCase {
                     InstallNotice.ArchitectureInfo(
                         architectures = architectures,
                         installedArch = oldInfo?.architecture,
+                    ),
+                )
+            }
+        }
+
+        // 4c. Show permission changes compared with the installed app. A null
+        // pending permission list means the manifest was not parsed (for example
+        // a bundle base taken from container metadata), so no diff is claimed.
+        val pendingPermissions = entityToInstall?.permissions
+        if (oldInfo != null && !oldInfo.isUninstalled && !oldInfo.isArchived && pendingPermissions != null) {
+            val pending = pendingPermissions.toSet()
+            val installed = oldInfo.permissions.toSet()
+            val added = (pending - installed).sorted()
+            val removed = (installed - pending).sorted()
+            if (added.isNotEmpty() || removed.isNotEmpty()) {
+                notices.add(
+                    InstallNotice.PermissionChanges(
+                        added = added,
+                        removed = removed,
+                        addedDangerous = added.filter { it in dangerousPermissions },
                     ),
                 )
             }

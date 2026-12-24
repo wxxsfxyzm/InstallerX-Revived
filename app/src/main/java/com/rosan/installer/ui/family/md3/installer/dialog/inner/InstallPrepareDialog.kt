@@ -24,6 +24,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -50,6 +51,7 @@ import com.rosan.installer.ui.feature.installer.mapper.InstallNoticeResources
 import com.rosan.installer.ui.feature.installer.mapper.InstallStateUiMapper
 import com.rosan.installer.ui.md3.widgets.chip.Chip
 import com.rosan.installer.ui.md3.widgets.chip.InstallInfoChipGroup
+import com.rosan.installer.util.pm.dangerousPermissions
 import org.koin.compose.koinInject
 
 @Composable
@@ -114,6 +116,7 @@ private fun installPrepareTooManyDialog(viewModel: InstallerViewModel) = DialogP
 
 @Composable
 fun installPrepareDialog(viewModel: InstallerViewModel): DialogParams {
+    val context = LocalContext.current
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val config = uiState.config
     val currentPackageName = uiState.currentPackageName
@@ -234,6 +237,12 @@ fun installPrepareDialog(viewModel: InstallerViewModel): DialogParams {
     val textArchInfo = stringResource(R.string.installer_prepare_arch_info)
     val textArchNone = stringResource(R.string.installer_prepare_arch_none_notice)
     val textArchChanged = stringResource(R.string.installer_prepare_arch_changed_notice)
+    val tagPermissionsAdded = stringResource(R.string.tag_permissions_added)
+    val tagPermissionsRemoved = stringResource(R.string.tag_permissions_removed)
+    val tagPermissionsChanged = stringResource(R.string.tag_permissions_changed)
+    val textPermissionsAdded = stringResource(R.string.installer_prepare_permissions_added)
+    val textPermissionsRemoved = stringResource(R.string.installer_prepare_permissions_removed)
+    val textPermissionDangerous = stringResource(R.string.installer_prepare_permission_dangerous)
     val tagIdentical = stringResource(R.string.tag_identical)
     val textIdentical = stringResource(R.string.installer_prepare_identical_notice)
     val tagXposed = stringResource(R.string.tag_xposed)
@@ -314,6 +323,12 @@ fun installPrepareDialog(viewModel: InstallerViewModel): DialogParams {
             textArchInfoFormat = textArchInfo,
             textArchNone = textArchNone,
             textArchChangedFormat = textArchChanged,
+            tagPermissionsAddedFormat = tagPermissionsAdded,
+            tagPermissionsRemovedFormat = tagPermissionsRemoved,
+            tagPermissionsChangedFormat = tagPermissionsChanged,
+            textPermissionsAdded = textPermissionsAdded,
+            textPermissionsRemoved = textPermissionsRemoved,
+            textPermissionDangerous = textPermissionDangerous,
             tagIdentical = tagIdentical,
             textIdentical = textIdentical,
             tagXposed = tagXposed,
@@ -342,6 +357,9 @@ fun installPrepareDialog(viewModel: InstallerViewModel): DialogParams {
 
     // Execute domain logic and map to UI state within the remember block
     val checkAppSignature = settings.checkAppSignature
+    val dangerousPermissions = remember(context, entityToInstall?.permissions) {
+        context.dangerousPermissions(entityToInstall?.permissions.orEmpty())
+    }
     val installStateResult = remember(
         currentPackage,
         entityToInstall,
@@ -353,6 +371,7 @@ fun installPrepareDialog(viewModel: InstallerViewModel): DialogParams {
         settings.detectXposedModule,
         checkOplusOsdk,
         deviceOplusOsdkVersion,
+        dangerousPermissions,
         installStateUiMapper,
     ) {
         // 1. Get pure domain state
@@ -370,6 +389,7 @@ fun installPrepareDialog(viewModel: InstallerViewModel): DialogParams {
             showSignatureInfoOnMatch = settings.showSignatureInfoOnMatch,
             showSignatureDetails = settings.showSignatureDetails,
             detectXposedModule = settings.detectXposedModule,
+            dangerousPermissions = dangerousPermissions,
         )
 
         // 2. Map to UI state

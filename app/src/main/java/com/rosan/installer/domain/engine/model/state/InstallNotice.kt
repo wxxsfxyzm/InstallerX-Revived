@@ -49,6 +49,16 @@ sealed interface InstallNotice {
     ) : InstallNotice
     data class Emulated(val appArch: Architecture, val sysArch: Architecture) : InstallNotice
 
+    /**
+     * Permissions this package adds or removes compared with the installed app.
+     * [addedDangerous] is the subset of [added] with dangerous protection level.
+     */
+    data class PermissionChanges(
+        val added: List<String>,
+        val removed: List<String>,
+        val addedDangerous: List<String> = emptyList(),
+    ) : InstallNotice
+
     // --- Info (Usually displayed with primary/neutral colors) ---
     data class AospSignature(val keyNames: Set<String>) : InstallNotice
     data object Identical : InstallNotice

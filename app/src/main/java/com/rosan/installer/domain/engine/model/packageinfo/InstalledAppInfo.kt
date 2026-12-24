@@ -21,4 +21,5 @@ data class InstalledAppInfo(
     val packageSize: Long = 0L,
     val sourceDir: String? = null,
     val architecture: Architecture? = null,
+    val permissions: List<String> = emptyList(),
 )

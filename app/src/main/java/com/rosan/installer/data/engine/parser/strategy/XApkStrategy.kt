@@ -109,6 +109,7 @@ class XApkStrategy(
                         var signatureInfo: AppSignatureInfo? = null
                         var parsedArch: Architecture? = null
                         var parsedArchitectures: Set<Architecture> = emptySet()
+                        var parsedPermissions: List<String>? = null
 
                         // The JSON label does not replace resources needed for a missing container icon.
                         if (resolvedLabel.isNullOrBlank() || data.networkAppNameSource == NetworkAppNameSource.ApkResources ||
@@ -126,6 +127,7 @@ class XApkStrategy(
                                 signatureInfo = parsedBase.signatureInfo
                                 parsedArch = parsedBase.arch
                                 parsedArchitectures = parsedBase.architectures
+                                parsedPermissions = parsedBase.permissions
                                 // XAPK keeps the original entry entity for installation. A temporary
                                 // APK created solely for label/icon analysis is no longer needed.
                                 val parsedData = parsedBase.data
@@ -154,6 +156,7 @@ class XApkStrategy(
                             minSdk = manifest.minSdk,
                             arch = parsedArch,
                             architectures = parsedArchitectures,
+                            permissions = parsedPermissions,
                             sourceType = extra.dataType,
                             signatureHash = signatureInfo?.primarySha256,
                             signatureInfo = signatureInfo,

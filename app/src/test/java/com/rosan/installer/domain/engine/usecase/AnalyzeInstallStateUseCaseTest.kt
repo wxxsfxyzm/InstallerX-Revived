@@ -377,6 +377,65 @@ class AnalyzeInstallStateUseCaseTest {
         assertTrue(analyze(null).notices.none { it is InstallNotice.ArchitectureInfo })
     }
 
+    @Test
+    fun `permission changes compare pending and installed permissions`() {
+        fun analyze(
+            pending: List<String>?,
+            installed: List<String>,
+            dangerous: Set<String> = emptySet(),
+        ) = AnalyzeInstallStateUseCase()(
+            currentPackage = PackageAnalysisResult(
+                packageName = "example.app", sessionMode = SessionMode.Single,
+                appEntities = listOf(
+                    SelectInstallEntity(
+                        AppEntity.BaseEntity(
+                            packageName = "example.app", sharedUserId = null,
+                            data = DataEntity.FileEntity("base.apk"), versionCode = 2, versionName = "2",
+                            label = "Example", icon = null, targetSdk = "36", minSdk = "28",
+                            permissions = pending,
+                        ),
+                        true,
+                    ),
+                ),
+                installedAppInfo = InstalledAppInfo(
+                    "example.app", null, "Example", 1, "1", null, 28, 36,
+                    permissions = installed,
+                ),
+                signatureCheckPerformed = false,
+                signatureMatchStatus = SignatureMatchStatus.MATCH,
+                identityStatus = PackageIdentityStatus.NOT_APPLICABLE,
+            ),
+            entityToInstall = AppEntity.BaseEntity(
+                packageName = "example.app", sharedUserId = null,
+                data = DataEntity.FileEntity("base.apk"), versionCode = 2, versionName = "2",
+                label = "Example", icon = null, targetSdk = "36", minSdk = "28",
+                permissions = pending,
+            ),
+            primaryEntity = null, isSplitUpdateMode = false,
+            containerType = DataType.APK, systemArch = Architecture.ARM64, systemSdkInt = 36,
+            checkAppSignature = false,
+            dangerousPermissions = dangerous,
+        ).notices.filterIsInstance<InstallNotice.PermissionChanges>()
+
+        val changes = analyze(
+            pending = listOf("android.permission.INTERNET", "android.permission.SEND_SMS"),
+            installed = listOf("android.permission.INTERNET", "android.permission.VIBRATE"),
+            dangerous = setOf("android.permission.SEND_SMS"),
+        ).single()
+        assertEquals(listOf("android.permission.SEND_SMS"), changes.added)
+        assertEquals(listOf("android.permission.VIBRATE"), changes.removed)
+        assertEquals(listOf("android.permission.SEND_SMS"), changes.addedDangerous)
+
+        assertTrue(
+            analyze(
+                pending = listOf("android.permission.INTERNET"),
+                installed = listOf("android.permission.INTERNET"),
+            ).isEmpty(),
+        )
+        // Unknown pending permissions (bundle metadata) must not claim a diff.
+        assertTrue(analyze(pending = null, installed = listOf("android.permission.INTERNET")).isEmpty())
+    }
+
     private fun aospSignature() = AppSignatureInfo(
         verified = true,
         signerSha256Set = setOf("a40da80a59d170caa950cf15c18c454d47a39b26989d8b640ecd745ba71bf5dc"),

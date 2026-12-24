@@ -122,6 +122,27 @@ class InstallStateUiMapperTest {
         assertEquals("No native libraries.", nativeFree.fullDescription)
     }
 
+    @Test
+    fun `permission change chip counts and marks dangerous additions`() {
+        val notice = InstallStateUiMapper(resources()).mapToUiState(
+            DomainInstallState(
+                InstallActionType.UPGRADE,
+                listOf(
+                    InstallNotice.PermissionChanges(
+                        added = listOf("android.permission.SEND_SMS"),
+                        removed = listOf("android.permission.VIBRATE"),
+                        addedDangerous = listOf("android.permission.SEND_SMS"),
+                    ),
+                ),
+            ),
+        ).notices.single()
+
+        assertEquals("+1 / -1 permissions", notice.shortLabel)
+        assertTrue(notice.fullDescription.contains("- android.permission.SEND_SMS (dangerous)"))
+        assertTrue(notice.fullDescription.contains("- android.permission.VIBRATE"))
+        assertEquals(Color.Gray, notice.color)
+    }
+
     private fun description(stamp: SourceStampInfo?, signature: AppSignatureInfo? = null): String {
         val state = DomainInstallState(
             actionType = InstallActionType.INSTALL,
@@ -213,6 +234,12 @@ class InstallStateUiMapperTest {
         textArchInfoFormat = "Native libraries: %1\$s",
         textArchNone = "No native libraries.",
         textArchChangedFormat = "The installed app runs with %1\$s, which this package does not include.",
+        tagPermissionsAddedFormat = "+%1\$d permissions",
+        tagPermissionsRemovedFormat = "-%1\$d permissions",
+        tagPermissionsChangedFormat = "+%1\$d / -%2\$d permissions",
+        textPermissionsAdded = "New permissions:",
+        textPermissionsRemoved = "Removed permissions:",
+        textPermissionDangerous = "dangerous",
         tagIdentical = "",
         textIdentical = "",
         tagXposed = "",

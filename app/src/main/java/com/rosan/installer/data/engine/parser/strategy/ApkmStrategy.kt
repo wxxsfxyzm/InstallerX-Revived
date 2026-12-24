@@ -119,6 +119,7 @@ class ApkmStrategy(
                                 minSdk = manifest.minApi,
                                 arch = parsedBase?.arch,
                                 architectures = parsedBase?.architectures.orEmpty(),
+                                permissions = parsedBase?.permissions,
                                 sourceType = extra.dataType,
                                 signatureHash = signatureInfo?.primarySha256,
                                 signatureInfo = signatureInfo,

@@ -169,6 +169,41 @@ class InstallStateUiMapper(private val resources: InstallNoticeResources) {
             )
         }
 
+        is InstallNotice.PermissionChanges -> NoticeModel(
+            shortLabel = when {
+                notice.added.isNotEmpty() && notice.removed.isNotEmpty() ->
+                    resources.tagPermissionsChangedFormat.format(notice.added.size, notice.removed.size)
+
+                notice.added.isNotEmpty() ->
+                    resources.tagPermissionsAddedFormat.format(notice.added.size)
+
+                else -> resources.tagPermissionsRemovedFormat.format(notice.removed.size)
+            },
+            fullDescription = buildString {
+                if (notice.added.isNotEmpty()) {
+                    append(resources.textPermissionsAdded)
+                    notice.added.forEach { permission ->
+                        append("\n- ")
+                        append(permission)
+                        if (permission in notice.addedDangerous) {
+                            append(" (")
+                            append(resources.textPermissionDangerous)
+                            append(")")
+                        }
+                    }
+                }
+                if (notice.removed.isNotEmpty()) {
+                    if (isNotEmpty()) append("\n\n")
+                    append(resources.textPermissionsRemoved)
+                    notice.removed.forEach { permission ->
+                        append("\n- ")
+                        append(permission)
+                    }
+                }
+            },
+            color = if (notice.added.isNotEmpty()) resources.tertiaryColor else resources.primaryColor,
+        )
+
         is InstallNotice.Identical -> NoticeModel(
             shortLabel = resources.tagIdentical,
             fullDescription = resources.textIdentical,

@@ -68,6 +68,7 @@ import com.rosan.installer.ui.miuix.widgets.MiuixNavigationItemWidget
 import com.rosan.installer.ui.theme.miuixSheetCardColors
 import com.rosan.installer.ui.util.formatSize
 import com.rosan.installer.ui.util.isGestureNavigation
+import com.rosan.installer.util.pm.dangerousPermissions
 import com.rosan.installer.util.toast
 import kotlin.time.Duration.Companion.milliseconds
 import kotlinx.coroutines.delay
@@ -212,6 +213,12 @@ fun InstallPrepareContent(
     val textArchInfo = stringResource(R.string.installer_prepare_arch_info)
     val textArchNone = stringResource(R.string.installer_prepare_arch_none_notice)
     val textArchChanged = stringResource(R.string.installer_prepare_arch_changed_notice)
+    val tagPermissionsAdded = stringResource(R.string.tag_permissions_added)
+    val tagPermissionsRemoved = stringResource(R.string.tag_permissions_removed)
+    val tagPermissionsChanged = stringResource(R.string.tag_permissions_changed)
+    val textPermissionsAdded = stringResource(R.string.installer_prepare_permissions_added)
+    val textPermissionsRemoved = stringResource(R.string.installer_prepare_permissions_removed)
+    val textPermissionDangerous = stringResource(R.string.installer_prepare_permission_dangerous)
     val tagIdentical = stringResource(R.string.tag_identical)
     val textIdentical = stringResource(R.string.installer_prepare_identical_notice)
     val tagXposed = stringResource(R.string.tag_xposed)
@@ -292,6 +299,12 @@ fun InstallPrepareContent(
             textArchInfoFormat = textArchInfo,
             textArchNone = textArchNone,
             textArchChangedFormat = textArchChanged,
+            tagPermissionsAddedFormat = tagPermissionsAdded,
+            tagPermissionsRemovedFormat = tagPermissionsRemoved,
+            tagPermissionsChangedFormat = tagPermissionsChanged,
+            textPermissionsAdded = textPermissionsAdded,
+            textPermissionsRemoved = textPermissionsRemoved,
+            textPermissionDangerous = textPermissionDangerous,
             tagIdentical = tagIdentical,
             textIdentical = textIdentical,
             tagXposed = tagXposed,
@@ -320,6 +333,9 @@ fun InstallPrepareContent(
 
     // Execute domain logic and map to UI state within the remember block
     val checkAppSignature = settings.checkAppSignature
+    val dangerousPermissions = remember(context, entityToInstall?.permissions) {
+        context.dangerousPermissions(entityToInstall?.permissions.orEmpty())
+    }
     val installStateResult = remember(
         currentPackage,
         entityToInstall,
@@ -331,6 +347,7 @@ fun InstallPrepareContent(
         settings.detectXposedModule,
         checkOplusOsdk,
         deviceOplusOsdkVersion,
+        dangerousPermissions,
         installStateUiMapper,
     ) {
         // 1. Get pure domain state
@@ -348,6 +365,7 @@ fun InstallPrepareContent(
             showSignatureInfoOnMatch = settings.showSignatureInfoOnMatch,
             showSignatureDetails = settings.showSignatureDetails,
             detectXposedModule = settings.detectXposedModule,
+            dangerousPermissions = dangerousPermissions,
         )
 
         // 2. Map to UI state
