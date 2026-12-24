@@ -5,6 +5,7 @@ package com.rosan.installer.data.engine.parser
 import com.rosan.installer.core.reflection.ReflectionProviderImpl
 import com.rosan.installer.data.engine.parser.strategy.ApkmStrategy
 import com.rosan.installer.data.engine.parser.strategy.XApkStrategy
+import com.rosan.installer.data.engine.parser.strategy.resolveXapkTargetSdk
 import com.rosan.installer.data.engine.signature.ApkSourceStampReader
 import com.rosan.installer.data.engine.signature.CertificateFormatter
 import com.rosan.installer.data.engine.signature.LightweightApkSignatureReader
@@ -40,6 +41,15 @@ class ContainerIconFallbackTest {
     @Test
     fun `missing XAPK icon requests base resources even with a JSON label and server filename`() = runBlocking {
         verifyFallback(DataType.XAPK)
+    }
+
+    @Test
+    fun `XAPK target SDK falls back to parsed base manifest`() {
+        // manifest.json without target_sdk_version, base manifest target 30:
+        // implicit-permission rules need the parsed value, not null
+        assertEquals("30", resolveXapkTargetSdk(null, "30"))
+        assertEquals("34", resolveXapkTargetSdk("34", "30"))
+        assertNull(resolveXapkTargetSdk(null, null))
     }
 
     @Test
