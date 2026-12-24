@@ -48,14 +48,9 @@ class InstallStateUiMapper(private val resources: InstallNoticeResources) {
     }
 
     private fun permissionChangeLabel(added: Int, removed: Int): String = when {
-        added == 1 && removed == 1 -> resources.tagPermissionChangedFormat.format(added, removed)
-        added == 1 && removed > 1 -> resources.tagPermissionChangedManyRemovedFormat.format(added, removed)
-        added > 1 && removed == 1 -> resources.tagPermissionsChangedOneRemovedFormat.format(added, removed)
         added > 0 && removed > 0 -> resources.tagPermissionsChangedFormat.format(added, removed)
-        added == 1 -> resources.tagPermissionAddedFormat.format(added)
-        added > 0 -> resources.tagPermissionsAddedFormat.format(added)
-        removed == 1 -> resources.tagPermissionRemovedFormat.format(removed)
-        else -> resources.tagPermissionsRemovedFormat.format(removed)
+        added > 0 -> resources.tagPermissionsAdded(added)
+        else -> resources.tagPermissionsRemoved(removed)
     }
 
     private fun mapNotice(notice: InstallNotice) = when (notice) {

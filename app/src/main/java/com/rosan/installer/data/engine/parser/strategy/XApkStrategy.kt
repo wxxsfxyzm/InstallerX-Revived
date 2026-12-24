@@ -85,6 +85,12 @@ class XApkStrategy(
                     val entity = if (!splitName.isNullOrEmpty()) {
                         val metadata = splitName.parseSplitMetadata()
 
+                        val parsedArchitectures = apkParser.analyseArchiveEntryArchitectures(
+                            archive,
+                            entry,
+                            data,
+                            extra,
+                        )
                         AppEntity.SplitEntity(
                             packageName = manifest.packageName,
                             data = entryData,
@@ -101,6 +107,8 @@ class XApkStrategy(
                             } else {
                                 null
                             },
+                            parsedArchitectures = parsedArchitectures.orEmpty(),
+                            architecturesParsed = parsedArchitectures != null,
                         )
                     } else {
                         // Handle Base APK
@@ -242,4 +250,4 @@ private object FlexibleXapkVersionCodeSerializer : KSerializer<Long> {
 }
 
 /** Container JSON target SDK wins; the parsed base manifest is the fallback. */
-internal fun resolveXapkTargetSdk(manifestTargetSdk: String?, parsedTargetSdk: String?): String? = manifestTargetSdk ?: parsedTargetSdk
+internal fun resolveXapkTargetSdk(manifestTargetSdk: String?, parsedTargetSdk: String?): String? = manifestTargetSdk?.takeIf { it.isNotBlank() } ?: parsedTargetSdk

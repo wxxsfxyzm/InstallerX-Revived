@@ -79,6 +79,9 @@ sealed interface AppEntity {
         // Native ABIs found inside this split file, for feature splits that ship
         // libraries without being an architecture config split
         val parsedArchitectures: Set<Architecture> = emptySet(),
+        // False when the split ZIP was not inspected, so an empty ABI set is unknown
+        // rather than a native-free package
+        val architecturesParsed: Boolean = false,
     ) : AppEntity {
         override val name = "$splitName.apk"
 

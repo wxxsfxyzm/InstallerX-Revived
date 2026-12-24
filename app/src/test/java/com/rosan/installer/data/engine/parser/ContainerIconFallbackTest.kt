@@ -49,7 +49,10 @@ class ContainerIconFallbackTest {
         // implicit-permission rules need the parsed value, not null
         assertEquals("30", resolveXapkTargetSdk(null, "30"))
         assertEquals("34", resolveXapkTargetSdk("34", "30"))
+        assertEquals("30", resolveXapkTargetSdk("", "30"))
+        assertEquals("30", resolveXapkTargetSdk("   ", "30"))
         assertNull(resolveXapkTargetSdk(null, null))
+        assertNull(resolveXapkTargetSdk("", null))
     }
 
     @Test

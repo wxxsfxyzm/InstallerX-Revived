@@ -210,6 +210,54 @@ class ApkParser(
     }
 
     /**
+     * Lists native ABIs inside a split APK without loading its manifest, resources,
+     * or signatures. Returns null when the ZIP cannot be inspected, so callers can
+     * treat the ABI set as unknown instead of native-free.
+     */
+    fun analyseArchiveEntryArchitectures(
+        zipFile: UnifiedZipFile,
+        entry: UnifiedZipEntry,
+        parentData: DataEntity.FileEntity,
+        extra: AnalyseExtraEntity,
+    ): Set<Architecture>? {
+        if (isRemoteMetadataSource(parentData)) return null
+        val entryData = zipFile.toDataEntity(entry, parentData)
+        return try {
+            when {
+                entryData is DataEntity.FileDescriptorEntity ->
+                    unifiedZipFileProvider.open(entryData, allowLocalHeaderFallback = false).use { apk ->
+                        analyseArchitectures(apk)
+                    }
+
+                else -> {
+                    val tempFile = File.createTempFile(
+                        "anl_arch_${UUID.randomUUID()}",
+                        ".apk",
+                        File(extra.cacheDirectory),
+                    )
+                    try {
+                        zipFile.openEntry(entry).use { input ->
+                            tempFile.outputStream().use { output ->
+                                input.copyTo(output, ANALYSIS_COPY_BUFFER_SIZE)
+                            }
+                        }
+                        unifiedZipFileProvider.open(DataEntity.FileEntity(tempFile.absolutePath)).use { apk ->
+                            analyseArchitectures(apk)
+                        }
+                    } finally {
+                        tempFile.delete()
+                    }
+                }
+            }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Timber.w(e, "ApkParser: Split architecture analysis failed for ${entry.name}")
+            null
+        }
+    }
+
+    /**
      * Reads only the base APK manifest and native library listing, without loading
      * resources, icons, or signatures. Bundle strategies use this when container
      * metadata already supplied the label and icon, so architecture and permission
@@ -807,6 +855,7 @@ class ApkParser(
                 configValue = metadata.configValue,
                 signatureInfo = signatureInfo,
                 parsedArchitectures = architectures.orEmpty(),
+                architecturesParsed = architectures != null,
             )
         }
     }
@@ -872,18 +921,7 @@ class ApkParser(
     }
 
     /** Every native ABI shipped under lib/, empty when the APK has no native libraries. */
-    private fun analyseArchitectures(zipFile: UnifiedZipFile): Set<Architecture> {
-        val apkArchs = mutableSetOf<Architecture>()
-        zipFile.entries.forEach { entry ->
-            val name = entry.name
-            if (name.startsWith("lib/") && name.count { it == '/' } >= 2) {
-                Architecture.fromArchString(name.split('/')[1])
-                    .takeIf { it != Architecture.UNKNOWN }
-                    ?.let { apkArchs.add(it) }
-            }
-        }
-        return apkArchs
-    }
+    private fun analyseArchitectures(zipFile: UnifiedZipFile): Set<Architecture> = analyseApkArchitectures(zipFile.entries)
 
     private fun selectBestArchitecture(
         apkArchs: Set<Architecture>,
@@ -943,3 +981,18 @@ private fun DataEntity.FileEntity.apkLogContext(): String = buildString {
 }
 
 internal fun isRemoteMetadataSource(parentData: DataEntity.FileEntity): Boolean = parentData is DataEntity.FileDescriptorEntity && parentData.isNetworkSource
+
+/** Every native ABI shipped as a `.so` under lib/<abi>/, empty when the APK has no native libraries. */
+internal fun analyseApkArchitectures(entries: Iterable<UnifiedZipEntry>): Set<Architecture> {
+    val apkArchs = mutableSetOf<Architecture>()
+    entries.forEach { entry ->
+        if (entry.isDirectory) return@forEach
+        val name = entry.name
+        if (name.startsWith("lib/") && name.endsWith(".so") && name.count { it == '/' } >= 2) {
+            Architecture.fromArchString(name.split('/')[1])
+                .takeIf { it != Architecture.UNKNOWN }
+                ?.let { apkArchs.add(it) }
+        }
+    }
+    return apkArchs
+}

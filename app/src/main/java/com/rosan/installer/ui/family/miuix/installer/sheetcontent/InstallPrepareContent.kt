@@ -62,13 +62,13 @@ import com.rosan.installer.ui.feature.installer.InstallerViewAction
 import com.rosan.installer.ui.feature.installer.InstallerViewModel
 import com.rosan.installer.ui.feature.installer.mapper.InstallNoticeResources
 import com.rosan.installer.ui.feature.installer.mapper.InstallStateUiMapper
+import com.rosan.installer.ui.feature.installer.rememberUpdateDangerousPermissions
 import com.rosan.installer.ui.miuix.widgets.MiuixInfoChipGroup
 import com.rosan.installer.ui.miuix.widgets.MiuixInstallerTipCard
 import com.rosan.installer.ui.miuix.widgets.MiuixNavigationItemWidget
 import com.rosan.installer.ui.theme.miuixSheetCardColors
 import com.rosan.installer.ui.util.formatSize
 import com.rosan.installer.ui.util.isGestureNavigation
-import com.rosan.installer.util.pm.dangerousPermissions
 import com.rosan.installer.util.toast
 import kotlin.time.Duration.Companion.milliseconds
 import kotlinx.coroutines.delay
@@ -213,14 +213,8 @@ fun InstallPrepareContent(
     val textArchInfo = stringResource(R.string.installer_prepare_arch_info)
     val textArchNone = stringResource(R.string.installer_prepare_arch_none_notice)
     val textArchChanged = stringResource(R.string.installer_prepare_arch_changed_notice)
-    val tagPermissionsAdded = stringResource(R.string.tag_permissions_added)
-    val tagPermissionsRemoved = stringResource(R.string.tag_permissions_removed)
     val tagPermissionsChanged = stringResource(R.string.tag_permissions_changed)
-    val tagPermissionAdded = stringResource(R.string.tag_permission_added)
-    val tagPermissionRemoved = stringResource(R.string.tag_permission_removed)
-    val tagPermissionChanged = stringResource(R.string.tag_permission_changed)
-    val tagPermissionsChangedOneRemoved = stringResource(R.string.tag_permissions_changed_one_removed)
-    val tagPermissionChangedManyRemoved = stringResource(R.string.tag_permission_changed_many_removed)
+    val androidResources = context.resources
     val textPermissionsAdded = stringResource(R.string.installer_prepare_permissions_added)
     val textPermissionsRemoved = stringResource(R.string.installer_prepare_permissions_removed)
     val textPermissionDangerous = stringResource(R.string.installer_prepare_permission_dangerous)
@@ -233,7 +227,7 @@ fun InstallPrepareContent(
     val labelSignatureHybridClassical = stringResource(R.string.installer_signature_hybrid_classical)
     val labelSignatureHybridPqc = stringResource(R.string.installer_signature_hybrid_pqc)
 
-    val installResources = remember(errorColor, primaryColor, tagAospSignature, textAospSignature) {
+    val installResources = remember(errorColor, primaryColor, tagAospSignature, textAospSignature, tagPermissionsChanged) {
         InstallNoticeResources(
             tagDowngrade = tagDowngrade,
             textDowngrade = downgradeWarning,
@@ -304,14 +298,13 @@ fun InstallPrepareContent(
             textArchInfoFormat = textArchInfo,
             textArchNone = textArchNone,
             textArchChangedFormat = textArchChanged,
-            tagPermissionsAddedFormat = tagPermissionsAdded,
-            tagPermissionsRemovedFormat = tagPermissionsRemoved,
+            tagPermissionsAdded = { count ->
+                androidResources.getQuantityString(R.plurals.tag_permissions_added, count, count)
+            },
+            tagPermissionsRemoved = { count ->
+                androidResources.getQuantityString(R.plurals.tag_permissions_removed, count, count)
+            },
             tagPermissionsChangedFormat = tagPermissionsChanged,
-            tagPermissionAddedFormat = tagPermissionAdded,
-            tagPermissionRemovedFormat = tagPermissionRemoved,
-            tagPermissionChangedFormat = tagPermissionChanged,
-            tagPermissionsChangedOneRemovedFormat = tagPermissionsChangedOneRemoved,
-            tagPermissionChangedManyRemovedFormat = tagPermissionChangedManyRemoved,
             textPermissionsAdded = textPermissionsAdded,
             textPermissionsRemoved = textPermissionsRemoved,
             textPermissionDangerous = textPermissionDangerous,
@@ -343,9 +336,11 @@ fun InstallPrepareContent(
 
     // Execute domain logic and map to UI state within the remember block
     val checkAppSignature = settings.checkAppSignature
-    val dangerousPermissions = remember(context, entityToInstall?.permissions) {
-        context.dangerousPermissions(entityToInstall?.permissions.orEmpty())
-    }
+    val dangerousPermissions = rememberUpdateDangerousPermissions(
+        context = context,
+        entityToInstall = entityToInstall,
+        installedAppInfo = currentPackage.installedAppInfo,
+    )
     val installStateResult = remember(
         currentPackage,
         entityToInstall,

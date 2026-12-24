@@ -494,14 +494,13 @@
     <string name="installer_prepare_arch_info">原生库：%1$s</string>
     <string name="installer_prepare_arch_none_notice">此安装包不包含原生库，不绑定特定 CPU 架构。</string>
     <string name="installer_prepare_arch_changed_notice">已安装应用使用 %1$s 运行，而此安装包不包含该架构，更新后架构将发生变化。</string>
-    <string name="tag_permissions_added">+%1$d 项权限</string>
-    <string name="tag_permissions_removed">-%1$d 项权限</string>
-    <string name="tag_permissions_changed">+%1$d / -%2$d 项权限</string>
-    <string name="tag_permission_added">+%1$d 项权限</string>
-    <string name="tag_permission_removed">-%1$d 项权限</string>
-    <string name="tag_permission_changed">+%1$d / -%2$d 项权限</string>
-    <string name="tag_permissions_changed_one_removed">+%1$d / -%2$d 项权限</string>
-    <string name="tag_permission_changed_many_removed">+%1$d / -%2$d 项权限</string>
+    <plurals name="tag_permissions_added">
+        <item quantity="other">+%1$d 项权限</item>
+    </plurals>
+    <plurals name="tag_permissions_removed">
+        <item quantity="other">-%1$d 项权限</item>
+    </plurals>
+    <string name="tag_permissions_changed">+%1$d / -%2$d</string>
     <string name="installer_prepare_permissions_added">与已安装应用相比新增的权限：</string>
     <string name="installer_prepare_permissions_removed">与已安装应用相比移除的权限：</string>
     <string name="installer_prepare_permission_dangerous">危险权限</string>

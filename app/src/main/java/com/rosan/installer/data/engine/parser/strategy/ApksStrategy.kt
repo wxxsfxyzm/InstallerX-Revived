@@ -95,6 +95,7 @@ class ApksStrategy(private val apkParser: ApkParser, private val pendingApkSigna
             val metadata = name.parseSplitMetadata()
             val entryData = archive.toDataEntity(entry, data, deferLocalHeader = true)
 
+            val parsedArchitectures = apkParser.analyseArchiveEntryArchitectures(archive, entry, data, extra)
             AppEntity.SplitEntity(
                 packageName = finalBase.packageName,
                 data = entryData,
@@ -111,6 +112,8 @@ class ApksStrategy(private val apkParser: ApkParser, private val pendingApkSigna
                 } else {
                     null
                 },
+                parsedArchitectures = parsedArchitectures.orEmpty(),
+                architecturesParsed = parsedArchitectures != null,
             )
         }
 

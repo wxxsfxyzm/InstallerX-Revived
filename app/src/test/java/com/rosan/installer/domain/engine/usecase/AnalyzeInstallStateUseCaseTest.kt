@@ -769,6 +769,220 @@ class AnalyzeInstallStateUseCaseTest {
         )
     }
 
+    @Test
+    fun `inactive keep-data or archived installs do not warn about architecture changes`() {
+        val base = AppEntity.BaseEntity(
+            packageName = "example.app", sharedUserId = null,
+            data = DataEntity.FileEntity("base.apk"), versionCode = 2, versionName = "2",
+            label = "Example", icon = null, targetSdk = "36", minSdk = "28",
+            arch = Architecture.ARM,
+            architectures = setOf(Architecture.ARM),
+        )
+        fun analyze(uninstalled: Boolean, archived: Boolean) = AnalyzeInstallStateUseCase()(
+            currentPackage = PackageAnalysisResult(
+                packageName = "example.app",
+                sessionMode = SessionMode.Single,
+                appEntities = listOf(SelectInstallEntity(base, true)),
+                installedAppInfo = InstalledAppInfo(
+                    "example.app", null, "Example", 1, "1", null, 28, 36,
+                    architecture = Architecture.ARM64,
+                    isUninstalled = uninstalled,
+                    isArchived = archived,
+                ),
+                signatureCheckPerformed = false,
+                signatureMatchStatus = SignatureMatchStatus.MATCH,
+                identityStatus = PackageIdentityStatus.NOT_APPLICABLE,
+            ),
+            entityToInstall = base,
+            primaryEntity = base,
+            isSplitUpdateMode = false,
+            containerType = DataType.APK,
+            systemArch = Architecture.ARM64,
+            systemSdkInt = 36,
+            checkAppSignature = false,
+        ).notices.filterIsInstance<InstallNotice.ArchitectureInfo>().single()
+
+        assertEquals(null, analyze(uninstalled = true, archived = false).installedArch)
+        assertEquals(null, analyze(uninstalled = false, archived = true).installedArch)
+        assertEquals(Architecture.ARM64, analyze(uninstalled = false, archived = false).installedArch)
+    }
+
+    @Test
+    fun `unparsed feature splits do not claim a native-free package`() {
+        val base = AppEntity.BaseEntity(
+            packageName = "example.app", sharedUserId = null,
+            data = DataEntity.FileEntity("base.apk"), versionCode = 2, versionName = "2",
+            label = "Example", icon = null, targetSdk = "36", minSdk = "28",
+            arch = Architecture.NONE,
+        )
+        val feature = AppEntity.SplitEntity(
+            packageName = base.packageName,
+            data = DataEntity.FileEntity("feature.apk"),
+            splitName = "feature",
+            targetSdk = "36",
+            minSdk = "28",
+            arch = null,
+        )
+        val installed = InstalledAppInfo(
+            "example.app", null, "Example", 1, "1", null, 28, 36,
+            architecture = Architecture.ARM64,
+        )
+        fun analyze(split: AppEntity.SplitEntity) = AnalyzeInstallStateUseCase()(
+            currentPackage = PackageAnalysisResult(
+                packageName = base.packageName,
+                sessionMode = SessionMode.Single,
+                appEntities = listOf(SelectInstallEntity(base, true), SelectInstallEntity(split, true)),
+                installedAppInfo = installed,
+                signatureCheckPerformed = false,
+                signatureMatchStatus = SignatureMatchStatus.MATCH,
+                identityStatus = PackageIdentityStatus.NOT_APPLICABLE,
+            ),
+            entityToInstall = base,
+            primaryEntity = base,
+            isSplitUpdateMode = false,
+            containerType = DataType.APKS,
+            systemArch = Architecture.ARM64,
+            systemSdkInt = 36,
+            checkAppSignature = false,
+        ).notices.filterIsInstance<InstallNotice.ArchitectureInfo>()
+
+        assertTrue(analyze(feature).isEmpty())
+        assertEquals(
+            InstallNotice.ArchitectureInfo(setOf(Architecture.ARM64), Architecture.ARM64),
+            analyze(
+                feature.copy(
+                    parsedArchitectures = setOf(Architecture.ARM64),
+                    architecturesParsed = true,
+                ),
+            ).single(),
+        )
+        assertEquals(
+            InstallNotice.ArchitectureInfo(emptySet(), Architecture.ARM64),
+            analyze(feature.copy(architecturesParsed = true)).single(),
+        )
+    }
+
+    @Test
+    fun `implicit permissions fall back to minSdk and respect the device SDK`() {
+        fun notices(
+            targetSdk: String?,
+            minSdk: String,
+            pending: List<String>,
+            installed: List<String>,
+            systemSdkInt: Int,
+        ) = AnalyzeInstallStateUseCase()(
+            currentPackage = PackageAnalysisResult(
+                packageName = "example.app",
+                sessionMode = SessionMode.Single,
+                appEntities = listOf(
+                    SelectInstallEntity(
+                        AppEntity.BaseEntity(
+                            packageName = "example.app", sharedUserId = null,
+                            data = DataEntity.FileEntity("base.apk"), versionCode = 2,
+                            versionName = "2", label = "Example", icon = null,
+                            targetSdk = targetSdk, minSdk = minSdk, permissions = pending,
+                        ),
+                        true,
+                    ),
+                ),
+                installedAppInfo = InstalledAppInfo(
+                    "example.app", null, "Example", 1, "1", null,
+                    minSdk.toInt(), targetSdk?.toInt() ?: minSdk.toInt(),
+                    permissions = installed,
+                ),
+                signatureCheckPerformed = false,
+                signatureMatchStatus = SignatureMatchStatus.MATCH,
+                identityStatus = PackageIdentityStatus.NOT_APPLICABLE,
+            ),
+            entityToInstall = AppEntity.BaseEntity(
+                packageName = "example.app", sharedUserId = null,
+                data = DataEntity.FileEntity("base.apk"), versionCode = 2,
+                versionName = "2", label = "Example", icon = null,
+                targetSdk = targetSdk, minSdk = minSdk, permissions = pending,
+            ),
+            primaryEntity = null,
+            isSplitUpdateMode = false,
+            containerType = DataType.APK,
+            systemArch = Architecture.ARM64,
+            systemSdkInt = systemSdkInt,
+            checkAppSignature = false,
+        ).notices.filterIsInstance<InstallNotice.PermissionChanges>()
+
+        // Missing targetSdkVersion uses minSdk, so a legacy minSdk still implies POST_NOTIFICATIONS
+        assertTrue(
+            notices(
+                targetSdk = null,
+                minSdk = "28",
+                pending = listOf("android.permission.INTERNET"),
+                installed = listOf("android.permission.INTERNET", "android.permission.POST_NOTIFICATIONS"),
+                systemSdkInt = 36,
+            ).isEmpty(),
+        )
+        // POST_NOTIFICATIONS does not exist below API 33, so an explicit removal must show
+        assertEquals(
+            listOf("android.permission.POST_NOTIFICATIONS"),
+            notices(
+                targetSdk = "28",
+                minSdk = "28",
+                pending = listOf("android.permission.INTERNET"),
+                installed = listOf("android.permission.INTERNET", "android.permission.POST_NOTIFICATIONS"),
+                systemSdkInt = 32,
+            ).single().removed,
+        )
+        // Background location splits were introduced in API 29
+        assertEquals(
+            listOf("android.permission.ACCESS_BACKGROUND_LOCATION"),
+            notices(
+                targetSdk = "28",
+                minSdk = "28",
+                pending = listOf("android.permission.ACCESS_FINE_LOCATION"),
+                installed = listOf(
+                    "android.permission.ACCESS_FINE_LOCATION",
+                    "android.permission.ACCESS_COARSE_LOCATION",
+                    "android.permission.ACCESS_BACKGROUND_LOCATION",
+                ),
+                systemSdkInt = 28,
+            ).single().removed,
+        )
+    }
+
+    @Test
+    fun `dangerous permission lookup is limited to added permissions on active updates`() {
+        val pending = AppEntity.BaseEntity(
+            packageName = "example.app", sharedUserId = null,
+            data = DataEntity.FileEntity("base.apk"), versionCode = 2, versionName = "2",
+            label = "Example", icon = null, targetSdk = "36", minSdk = "28",
+            permissions = listOf("android.permission.INTERNET", "android.permission.CAMERA"),
+        )
+        val installed = InstalledAppInfo(
+            "example.app", null, "Example", 1, "1", null, 28, 36,
+            permissions = listOf("android.permission.INTERNET"),
+        )
+
+        assertEquals(
+            emptyList(),
+            permissionsNeedingDangerousClassification(pending, null),
+        )
+        assertEquals(
+            listOf("android.permission.CAMERA"),
+            permissionsNeedingDangerousClassification(pending, installed),
+        )
+        assertEquals(
+            emptyList(),
+            permissionsNeedingDangerousClassification(
+                pending,
+                installed.copy(isUninstalled = true),
+            ),
+        )
+        assertEquals(
+            emptyList(),
+            permissionsNeedingDangerousClassification(
+                pending.copy(permissions = listOf("android.permission.INTERNET")),
+                installed,
+            ),
+        )
+    }
+
     private fun aospSignature() = AppSignatureInfo(
         verified = true,
         signerSha256Set = setOf("a40da80a59d170caa950cf15c18c454d47a39b26989d8b640ecd745ba71bf5dc"),

@@ -4,6 +4,7 @@ package com.rosan.installer.domain.engine.usecase
 
 import com.rosan.installer.core.device.model.Architecture
 import com.rosan.installer.domain.engine.model.packageinfo.AppEntity
+import com.rosan.installer.domain.engine.model.packageinfo.InstalledAppInfo
 import com.rosan.installer.domain.engine.model.packageinfo.PackageAnalysisResult
 import com.rosan.installer.domain.engine.model.packageinfo.PackageIdentityStatus
 import com.rosan.installer.domain.engine.model.packageinfo.SignatureMatchStatus
@@ -224,15 +225,30 @@ class AnalyzeInstallStateUseCase {
             .filter { it !is AppEntity.DexMetadataEntity && it !is AppEntity.ModuleEntity }
         if (selectedApps.isNotEmpty()) {
             val architectures = selectedApps.flatMap { it.architectures }.toSet()
+            // Unparsed feature splits can still ship native libraries. Treating an
+            // empty ABI set as "no native code" would warn that an update dropped
+            // the installed architecture when the libraries simply were not read.
+            val nativeLibrariesUnknown = selectedApps.any { app ->
+                app is AppEntity.SplitEntity &&
+                    !app.architecturesParsed &&
+                    app.architectures.isEmpty()
+            }
             val hasNoNativeLibraries = architectures.isEmpty() &&
+                !nativeLibrariesUnknown &&
                 selectedApps.any { it is AppEntity.BaseEntity && it.arch == Architecture.NONE }
             if (architectures.isNotEmpty() || hasNoNativeLibraries) {
                 notices.add(
                     InstallNotice.ArchitectureInfo(
                         architectures = architectures,
                         // A split-only update keeps the installed base and its other
-                        // splits, so the selected files are not the resulting ABI set
-                        installedArch = if (isSplitUpdateMode) null else oldInfo?.architecture,
+                        // splits, so the selected files are not the resulting ABI set.
+                        // Keep-data uninstalls and archived packages are inactive, so
+                        // they must not trigger an architecture-changed warning.
+                        installedArch = when {
+                            isSplitUpdateMode -> null
+                            oldInfo == null || oldInfo.isUninstalled || oldInfo.isArchived -> null
+                            else -> oldInfo.architecture
+                        },
                     ),
                 )
             }
@@ -249,7 +265,12 @@ class AnalyzeInstallStateUseCase {
             // The platform adds some permissions implicitly for legacy target SDKs;
             // those are in the installed list without being declared, so claiming
             // them as removed would report a change that did not happen
-            val implicit = implicitPermissions(entityToInstall.targetSdk?.toIntOrNull(), pending)
+            val implicit = implicitPermissions(
+                targetSdk = entityToInstall.targetSdk?.toIntOrNull(),
+                minSdk = entityToInstall.minSdk?.toIntOrNull(),
+                pending = pending,
+                systemSdkInt = systemSdkInt,
+            )
             val removed = (installed - pending - implicit).sorted()
             if (added.isNotEmpty() || removed.isNotEmpty()) {
                 notices.add(
@@ -299,18 +320,27 @@ class AnalyzeInstallStateUseCase {
     // splits (BODY_SENSORS -> health.READ_HEART_RATE and similar) are
     // deliberately excluded: they are not unconditional platform behavior,
     // so claiming them could hide a real removal.
-    private fun implicitPermissions(targetSdk: Int?, pending: Set<String>): Set<String> {
-        if (targetSdk == null) return emptySet()
+    private fun implicitPermissions(
+        targetSdk: Int?,
+        minSdk: Int?,
+        pending: Set<String>,
+        systemSdkInt: Int,
+    ): Set<String> {
+        // Platform behavior: a missing targetSdkVersion defaults to minSdkVersion
+        val effectiveTargetSdk = targetSdk ?: minSdk ?: return emptySet()
         val implicit = mutableSetOf<String>()
-        // Granted implicitly to every legacy-target app, no source permission
-        if (targetSdk <= 32) implicit += "android.permission.POST_NOTIFICATIONS"
+        // Granted implicitly to every legacy-target app on Android 13+, no source permission
+        if (systemSdkInt >= 33 && effectiveTargetSdk <= 32) {
+            implicit += "android.permission.POST_NOTIFICATIONS"
+        }
         var changed = true
         while (changed) {
             changed = false
             val sources = pending + implicit
-            for ((source, splitTargetSdk, generated) in SPLIT_PERMISSIONS) {
+            for ((source, splitTargetSdk, introducedInSdk, generated) in SPLIT_PERMISSIONS) {
                 if (source in sources &&
-                    (splitTargetSdk == null || targetSdk < splitTargetSdk) &&
+                    systemSdkInt >= introducedInSdk &&
+                    (splitTargetSdk == null || effectiveTargetSdk < splitTargetSdk) &&
                     implicit.addAll(generated)
                 ) {
                     changed = true
@@ -323,6 +353,7 @@ class AnalyzeInstallStateUseCase {
     private data class SplitPermissionRule(
         val source: String,
         val splitTargetSdk: Int?,
+        val introducedInSdk: Int,
         val generated: List<String>,
     )
 
@@ -331,50 +362,60 @@ class AnalyzeInstallStateUseCase {
             SplitPermissionRule(
                 "android.permission.ACCESS_FINE_LOCATION",
                 null,
+                1,
                 listOf("android.permission.ACCESS_COARSE_LOCATION"),
             ),
             SplitPermissionRule(
                 "android.permission.WRITE_EXTERNAL_STORAGE",
                 null,
+                1,
                 listOf("android.permission.READ_EXTERNAL_STORAGE"),
             ),
             SplitPermissionRule(
                 "android.permission.READ_PRIVILEGED_PHONE_STATE",
                 null,
+                1,
                 listOf("android.permission.READ_PHONE_STATE"),
             ),
             SplitPermissionRule(
                 "android.permission.READ_CONTACTS",
+                16,
                 16,
                 listOf("android.permission.READ_CALL_LOG"),
             ),
             SplitPermissionRule(
                 "android.permission.WRITE_CONTACTS",
                 16,
+                16,
                 listOf("android.permission.WRITE_CALL_LOG"),
             ),
             SplitPermissionRule(
                 "android.permission.ACCESS_FINE_LOCATION",
+                29,
                 29,
                 listOf("android.permission.ACCESS_BACKGROUND_LOCATION"),
             ),
             SplitPermissionRule(
                 "android.permission.ACCESS_COARSE_LOCATION",
                 29,
+                29,
                 listOf("android.permission.ACCESS_BACKGROUND_LOCATION"),
             ),
             SplitPermissionRule(
                 "android.permission.READ_EXTERNAL_STORAGE",
+                29,
                 29,
                 listOf("android.permission.ACCESS_MEDIA_LOCATION"),
             ),
             SplitPermissionRule(
                 "android.permission.WRITE_EXTERNAL_STORAGE",
                 29,
+                29,
                 listOf("android.permission.ACCESS_MEDIA_LOCATION"),
             ),
             SplitPermissionRule(
                 "android.permission.BLUETOOTH",
+                31,
                 31,
                 listOf(
                     "android.permission.BLUETOOTH_SCAN",
@@ -385,6 +426,7 @@ class AnalyzeInstallStateUseCase {
             SplitPermissionRule(
                 "android.permission.BLUETOOTH_ADMIN",
                 31,
+                31,
                 listOf(
                     "android.permission.BLUETOOTH_SCAN",
                     "android.permission.BLUETOOTH_CONNECT",
@@ -394,6 +436,7 @@ class AnalyzeInstallStateUseCase {
             SplitPermissionRule(
                 "android.permission.BLUETOOTH_CONNECT",
                 31,
+                31,
                 listOf(
                     "android.permission.BLUETOOTH",
                     "android.permission.BLUETOOTH_ADMIN",
@@ -401,6 +444,7 @@ class AnalyzeInstallStateUseCase {
             ),
             SplitPermissionRule(
                 "android.permission.BLUETOOTH_SCAN",
+                31,
                 31,
                 listOf(
                     "android.permission.BLUETOOTH",
@@ -410,10 +454,12 @@ class AnalyzeInstallStateUseCase {
             SplitPermissionRule(
                 "android.permission.BODY_SENSORS",
                 33,
+                33,
                 listOf("android.permission.BODY_SENSORS_BACKGROUND"),
             ),
             SplitPermissionRule(
                 "android.permission.READ_EXTERNAL_STORAGE",
+                33,
                 33,
                 listOf(
                     "android.permission.READ_MEDIA_IMAGES",
@@ -424,6 +470,7 @@ class AnalyzeInstallStateUseCase {
             SplitPermissionRule(
                 "android.permission.WRITE_EXTERNAL_STORAGE",
                 33,
+                33,
                 listOf(
                     "android.permission.READ_MEDIA_IMAGES",
                     "android.permission.READ_MEDIA_VIDEO",
@@ -433,15 +480,18 @@ class AnalyzeInstallStateUseCase {
             SplitPermissionRule(
                 "android.permission.ACCESS_MEDIA_LOCATION",
                 34,
+                34,
                 listOf("android.permission.READ_MEDIA_VISUAL_USER_SELECTED"),
             ),
             SplitPermissionRule(
                 "android.permission.READ_MEDIA_IMAGES",
                 34,
+                34,
                 listOf("android.permission.READ_MEDIA_VISUAL_USER_SELECTED"),
             ),
             SplitPermissionRule(
                 "android.permission.READ_MEDIA_VIDEO",
+                34,
                 34,
                 listOf("android.permission.READ_MEDIA_VISUAL_USER_SELECTED"),
             ),
@@ -459,4 +509,20 @@ class AnalyzeInstallStateUseCase {
 
         else -> false
     }
+}
+
+/**
+ * Dangerous-permission classification is only needed for permissions an
+ * active update adds. Fresh installs, unchanged updates, and inactive
+ * keep-data or archived packages never consult the platform set.
+ */
+fun permissionsNeedingDangerousClassification(
+    entityToInstall: AppEntity.BaseEntity?,
+    installedAppInfo: InstalledAppInfo?,
+): List<String> {
+    val pending = entityToInstall?.permissions ?: return emptyList()
+    val installed = installedAppInfo ?: return emptyList()
+    if (installed.isUninstalled || installed.isArchived) return emptyList()
+    val installedPermissions = installed.permissions.toSet()
+    return pending.filter { it !in installedPermissions }
 }

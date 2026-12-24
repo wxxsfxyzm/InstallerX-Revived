@@ -141,10 +141,39 @@ class InstallStateUiMapperTest {
             ),
         ).notices.single()
 
-        assertEquals("+1 / -1 permission", notice.shortLabel)
+        assertEquals("+1 / -1", notice.shortLabel)
         assertTrue(notice.fullDescription.contains("- android.permission.SEND_SMS (dangerous)"))
         assertTrue(notice.fullDescription.contains("- android.permission.VIBRATE"))
         assertEquals(Color.Gray, notice.color)
+
+        val addedOne = InstallStateUiMapper(resources()).mapToUiState(
+            DomainInstallState(
+                InstallActionType.UPGRADE,
+                listOf(InstallNotice.PermissionChanges(added = listOf("android.permission.CAMERA"), removed = emptyList())),
+            ),
+        ).notices.single()
+        assertEquals("+1 permission", addedOne.shortLabel)
+
+        val addedMany = InstallStateUiMapper(resources()).mapToUiState(
+            DomainInstallState(
+                InstallActionType.UPGRADE,
+                listOf(
+                    InstallNotice.PermissionChanges(
+                        added = listOf("android.permission.CAMERA", "android.permission.SEND_SMS"),
+                        removed = emptyList(),
+                    ),
+                ),
+            ),
+        ).notices.single()
+        assertEquals("+2 permissions", addedMany.shortLabel)
+
+        val removedOne = InstallStateUiMapper(resources()).mapToUiState(
+            DomainInstallState(
+                InstallActionType.UPGRADE,
+                listOf(InstallNotice.PermissionChanges(added = emptyList(), removed = listOf("android.permission.VIBRATE"))),
+            ),
+        ).notices.single()
+        assertEquals("-1 permission", removedOne.shortLabel)
     }
 
     private fun description(stamp: SourceStampInfo?, signature: AppSignatureInfo? = null): String {
@@ -238,14 +267,9 @@ class InstallStateUiMapperTest {
         textArchInfoFormat = "Native libraries: %1\$s",
         textArchNone = "No native libraries.",
         textArchChangedFormat = "The installed app runs with %1\$s, which this package does not include.",
-        tagPermissionsAddedFormat = "+%1\$d permissions",
-        tagPermissionsRemovedFormat = "-%1\$d permissions",
-        tagPermissionsChangedFormat = "+%1\$d / -%2\$d permissions",
-        tagPermissionAddedFormat = "+%1\$d permission",
-        tagPermissionRemovedFormat = "-%1\$d permission",
-        tagPermissionChangedFormat = "+%1\$d / -%2\$d permission",
-        tagPermissionsChangedOneRemovedFormat = "+%1\$d permissions / -%2\$d permission",
-        tagPermissionChangedManyRemovedFormat = "+%1\$d permission / -%2\$d permissions",
+        tagPermissionsAdded = { count -> if (count == 1) "+$count permission" else "+$count permissions" },
+        tagPermissionsRemoved = { count -> if (count == 1) "-$count permission" else "-$count permissions" },
+        tagPermissionsChangedFormat = "+%1\$d / -%2\$d",
         textPermissionsAdded = "New permissions:",
         textPermissionsRemoved = "Removed permissions:",
         textPermissionDangerous = "dangerous",

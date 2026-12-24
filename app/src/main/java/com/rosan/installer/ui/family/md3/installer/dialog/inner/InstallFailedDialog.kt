@@ -72,14 +72,10 @@ fun installFailedDialog(viewModel: InstallerViewModel): DialogParams {
             DialogParamsType.InstallerInstallFailed.id,
         ) {
             buildList {
-                add(
-                    DialogButton(stringResource(R.string.close)) {
-                        viewModel.dispatch(InstallerViewAction.Close)
-                    },
-                )
                 // Shizuku is often started a few seconds after the install request
                 // opens. Retry the same session instead of forcing the user to
-                // reopen the package from the file manager.
+                // reopen the package from the file manager. Primary actions sit
+                // above dismiss in MD3 stacked dialog buttons.
                 if (currentError.hasErrorType(PrivilegedErrorType.SHIZUKU_NOT_WORK)) {
                     add(
                         DialogButton(stringResource(R.string.retry)) {
@@ -87,6 +83,11 @@ fun installFailedDialog(viewModel: InstallerViewModel): DialogParams {
                         },
                     )
                 }
+                add(
+                    DialogButton(stringResource(R.string.close)) {
+                        viewModel.dispatch(InstallerViewAction.Close)
+                    },
+                )
             }
         },
     )

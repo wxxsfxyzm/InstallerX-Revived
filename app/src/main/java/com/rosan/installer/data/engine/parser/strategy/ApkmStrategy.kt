@@ -76,6 +76,12 @@ class ApkmStrategy(
                         val entity = if (!splitName.isNullOrEmpty()) {
                             val metadata = splitName.parseSplitMetadata()
 
+                            val parsedArchitectures = apkParser.analyseArchiveEntryArchitectures(
+                                archive,
+                                entry,
+                                data,
+                                extra,
+                            )
                             AppEntity.SplitEntity(
                                 packageName = manifest.packageName,
                                 data = entryData,
@@ -92,6 +98,8 @@ class ApkmStrategy(
                                 } else {
                                     null
                                 },
+                                parsedArchitectures = parsedArchitectures.orEmpty(),
+                                architecturesParsed = parsedArchitectures != null,
                             )
                         } else {
                             val parsedBase = if (data.networkAppNameSource == NetworkAppNameSource.ApkResources ||
