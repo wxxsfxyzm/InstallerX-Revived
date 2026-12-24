@@ -128,6 +128,8 @@ class AppSettingsRepositoryImpl(
                 emptyList(),
             ),
             // Uninstaller
+            uninstallAuthorizer = Authorizer.fromValueOrDefault(prefs[AppDataStore.UNINSTALL_AUTHORIZER].orEmpty()),
+            uninstallCustomCommand = prefs[AppDataStore.UNINSTALL_CUSTOM_COMMAND].orEmpty(),
             uninstallFlags = prefs[AppDataStore.UNINSTALL_FLAGS] ?: 0,
             // Network
             networkSourceMode = NetworkSourceMode.fromValue(
@@ -233,6 +235,8 @@ class AppSettingsRepositoryImpl(
         StringSetting.ThemePaletteStyle -> AppDataStore.THEME_PALETTE_STYLE
         StringSetting.ThemeColorSpec -> AppDataStore.THEME_COLOR_SPEC
         StringSetting.Authorizer -> AppDataStore.AUTHORIZER
+        StringSetting.UninstallAuthorizer -> AppDataStore.UNINSTALL_AUTHORIZER
+        StringSetting.UninstallCustomCommand -> AppDataStore.UNINSTALL_CUSTOM_COMMAND
         StringSetting.CustomizeAuthorizer -> AppDataStore.CUSTOMIZE_AUTHORIZER
         StringSetting.ApplyOrderType -> AppDataStore.APPLY_ORDER_TYPE
         StringSetting.LabRootImplementation -> AppDataStore.LAB_ROOT_IMPLEMENTATION

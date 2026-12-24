@@ -14,9 +14,9 @@ import com.rosan.installer.domain.engine.model.install.UninstallFlags
 import com.rosan.installer.domain.engine.repository.AppInstallerRepository
 import com.rosan.installer.domain.engine.usecase.GetAppIconColorUseCase
 import com.rosan.installer.domain.session.model.UninstallInfo
+import com.rosan.installer.domain.settings.model.config.Authorizer
 import com.rosan.installer.domain.settings.model.config.ConfigModel
 import com.rosan.installer.domain.settings.repository.AppSettingsRepository
-import com.rosan.installer.domain.settings.repository.BooleanSetting
 import kotlinx.coroutines.flow.first
 
 class UninstallResolver(
@@ -30,7 +30,11 @@ class UninstallResolver(
 
     suspend fun resolve(activity: Activity, sessionId: String, packageName: String): Result {
         val userId = resolveUninstallUser(activity.intent)
-        val resolvedConfig = configResolver.resolve(activity)
+        val prefs = appSettingsRepo.preferencesFlow.first()
+        val resolvedConfig = configResolver.resolve(activity).withUninstallAuthorizer(
+            prefs.uninstallAuthorizer,
+            prefs.uninstallCustomCommand,
+        )
         val pm = context.packageManager
         val packageInfo = appInstaller.getUninstallPackageInfo(
             config = resolvedConfig,
@@ -54,7 +58,7 @@ class UninstallResolver(
             resolvedConfig
         }
 
-        val color = if (appSettingsRepo.getBoolean(BooleanSetting.UiDynColorFollowPkgIcon, false).first()) {
+        val color = if (prefs.useDynColorFollowPkgIcon) {
             getAppColor(
                 sessionId = sessionId,
                 packageName = packageName,
@@ -90,6 +94,15 @@ class UninstallResolver(
         val allowedRequestFlags = UninstallFlags.DELETE_ARCHIVE or UninstallFlags.DELETE_KEEP_DATA
         return requestDeleteFlags and allowedRequestFlags
     }
+}
+
+internal fun ConfigModel.withUninstallAuthorizer(selection: Authorizer, command: String): ConfigModel = when (selection) {
+    Authorizer.Global -> this
+
+    // Keep the already resolved default profile, including its custom command.
+    Authorizer.Customize -> copy(authorizer = selection, customizeAuthorizer = command)
+
+    else -> copy(authorizer = selection, customizeAuthorizer = "")
 }
 
 /** The requested user takes precedence over the process user, never the installation profile. */

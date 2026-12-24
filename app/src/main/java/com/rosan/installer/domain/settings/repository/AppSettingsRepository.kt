@@ -13,6 +13,8 @@ enum class StringSetting {
     ThemePaletteStyle,
     ThemeColorSpec,
     Authorizer,
+    UninstallAuthorizer,
+    UninstallCustomCommand,
     CustomizeAuthorizer,
     ApplyOrderType,
     LabRootImplementation,

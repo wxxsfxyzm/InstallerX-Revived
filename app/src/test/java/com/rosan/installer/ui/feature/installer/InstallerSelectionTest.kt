@@ -608,6 +608,8 @@ class InstallerSelectionTest {
             managedBlacklistPackages = emptyList(),
             managedSharedUserIdBlacklist = emptyList(),
             managedSharedUserIdExemptedPackages = emptyList(),
+            uninstallAuthorizer = com.rosan.installer.domain.settings.model.config.Authorizer.Global,
+            uninstallCustomCommand = "",
             uninstallFlags = 0,
             networkSourceMode = com.rosan.installer.domain.settings.model.config.NetworkSourceMode.entries.first(),
             networkSourceModeWarningAcknowledged = false,

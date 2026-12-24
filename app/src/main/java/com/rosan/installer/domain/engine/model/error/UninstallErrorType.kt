@@ -15,7 +15,7 @@ enum class UninstallErrorType(val legacyCode: Int, val stringResId: Int) {
         PackageManagerHidden.DELETE_FAILED_DEVICE_POLICY_MANAGER,
         R.string.exception_uninstall_failed_device_policy,
     ),
-    USER_RESTRICTED(PackageManagerHidden.DELETE_FAILED_USER_RESTRICTED, R.string.exception_install_failed_user_restricted),
+    USER_RESTRICTED(PackageManagerHidden.DELETE_FAILED_USER_RESTRICTED, R.string.exception_uninstall_failed_user_restricted),
     OWNER_BLOCKED(PackageManagerHidden.DELETE_FAILED_OWNER_BLOCKED, R.string.exception_uninstall_failed_owner_blocked),
     ABORTED(PackageManagerHidden.DELETE_FAILED_ABORTED, R.string.exception_uninstall_failed_aborted),
     USED_SHARED_LIBRARY(

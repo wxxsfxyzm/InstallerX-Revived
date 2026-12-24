@@ -35,24 +35,28 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.rosan.installer.R
 import com.rosan.installer.core.bitmask.hasFlag
 import com.rosan.installer.domain.engine.model.install.UninstallFlags
+import com.rosan.installer.domain.settings.model.config.Authorizer
 import com.rosan.installer.ui.activity.UninstallerActivity
 import com.rosan.installer.ui.core.icons.AppIcons
 import com.rosan.installer.ui.family.miuix.widgets.InstallerMiuixBackButton
+import com.rosan.installer.ui.family.miuix.widgets.InstallerMiuixSpinnerPreference
 import com.rosan.installer.ui.family.miuix.widgets.InstallerMiuixTopAppBar
+import com.rosan.installer.ui.family.miuix.widgets.MiuixCustomAuthorizerDialog
 import com.rosan.installer.ui.family.miuix.widgets.MiuixUninstallPackageDialog
 import com.rosan.installer.ui.family.miuix.widgets.installerMiuixTopBarScroll
 import com.rosan.installer.ui.feature.settings.preferred.uninstaller.UninstallerSettingsAction
 import com.rosan.installer.ui.feature.settings.preferred.uninstaller.UninstallerSettingsEvent
 import com.rosan.installer.ui.feature.settings.preferred.uninstaller.UninstallerSettingsViewModel
+import com.rosan.installer.ui.feature.settings.preferred.uninstaller.uninstallAuthorizerLabels
 import com.rosan.installer.ui.miuix.theme.rememberMiuixBlurBackdrop
 import com.rosan.installer.ui.miuix.widgets.InstallerMiuixBackdropSurface
 import com.rosan.installer.ui.miuix.widgets.MiuixNavigationItemWidget
-import com.rosan.installer.ui.miuix.widgets.MiuixSettingsTipCard
 import com.rosan.installer.ui.miuix.widgets.MiuixSwitchWidget
 import com.rosan.installer.ui.navigation.LocalNavigator
 import com.rosan.installer.util.toast
 import org.koin.androidx.compose.koinViewModel
 import top.yukonga.miuix.kmp.basic.Card
+import top.yukonga.miuix.kmp.basic.DropdownItem
 import top.yukonga.miuix.kmp.basic.MiuixScrollBehavior
 import top.yukonga.miuix.kmp.basic.Scaffold
 import top.yukonga.miuix.kmp.basic.SmallTitle
@@ -63,6 +67,28 @@ fun MiuixUninstallerGlobalSettingsPage(useBlur: Boolean, viewModel: UninstallerS
     val navigator = LocalNavigator.current
     val context = LocalContext.current
     val uiState by viewModel.state.collectAsStateWithLifecycle()
+    val labels = uninstallAuthorizerLabels()
+    val showCommandDialog = remember { mutableStateOf(false) }
+    val selectAuthorizer: (Int) -> Unit = { index ->
+        val authorizer = Authorizer.entries[index]
+        if (authorizer == Authorizer.Customize) {
+            showCommandDialog.value = true
+        } else {
+            viewModel.dispatch(UninstallerSettingsAction.ChangeAuthorizer(authorizer))
+        }
+    }
+    if (showCommandDialog.value) {
+        MiuixCustomAuthorizerDialog(
+            showState = showCommandDialog,
+            initialAuthorizer = uiState.customCommand,
+            onDismiss = { showCommandDialog.value = false },
+            onConfirm = { command ->
+                viewModel.dispatch(UninstallerSettingsAction.ChangeAuthorizer(Authorizer.Customize, command))
+                showCommandDialog.value = false
+            },
+        )
+    }
+
     val scrollBehavior = MiuixScrollBehavior()
     var showUninstallInputDialog = remember { mutableStateOf(false) }
 
@@ -120,7 +146,6 @@ fun MiuixUninstallerGlobalSettingsPage(useBlur: Boolean, viewModel: UninstallerS
                 overscrollEffect = null,
             ) {
                 item { Spacer(modifier = Modifier.size(12.dp)) }
-                item { MiuixSettingsTipCard(stringResource(R.string.uninstall_authorizer_tip)) }
                 item { SmallTitle(stringResource(R.string.global)) }
                 item {
                     Card(
@@ -128,6 +153,18 @@ fun MiuixUninstallerGlobalSettingsPage(useBlur: Boolean, viewModel: UninstallerS
                             .padding(horizontal = 12.dp)
                             .padding(bottom = 16.dp),
                     ) {
+                        InstallerMiuixSpinnerPreference(
+                            title = stringResource(R.string.uninstall_authorizer),
+                            items = labels.map { DropdownItem(title = it) },
+                            selectedIndex = uiState.authorizer.ordinal,
+                            onSelectedIndexChange = selectAuthorizer,
+                        )
+                        if (uiState.authorizer == Authorizer.Customize) {
+                            MiuixNavigationItemWidget(
+                                title = stringResource(R.string.config_authorizer_customize),
+                                description = uiState.customCommand,
+                            ) { showCommandDialog.value = true }
+                        }
                         MiuixSwitchWidget(
                             title = stringResource(id = R.string.uninstall_keep_data),
                             description = stringResource(id = R.string.uninstall_keep_data_desc),

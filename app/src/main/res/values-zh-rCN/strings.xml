@@ -592,7 +592,8 @@
     <string name="installer_live_channel_short_text_install_failed">安装失败</string>
     <string name="installer_uninstall_app">卸载应用</string>
     <string name="installer_uninstalling">正在卸载</string>
-    <string name="uninstall_authorizer_tip">卸载时始终使用默认配置中的授权方式</string>
+    <string name="uninstall_authorizer">卸载授权方式</string>
+    <string name="uninstall_authorizer_default">跟随默认配置</string>
     <string name="uninstall_keep_data">保留数据</string>
     <string name="uninstall_keep_data_desc">保留用户数据</string>
     <string name="uninstall_all_users">为所有用户卸载</string>
@@ -745,6 +746,7 @@
     <string name="exception_uninstall_failed_internal_error">包管理服务内部错误</string>
     <string name="exception_uninstall_failed_aborted">卸载过程被用户取消</string>
     <string name="exception_uninstall_failed_device_policy">卸载操作被设备政策禁用</string>
+    <string name="exception_uninstall_failed_user_restricted">系统已阻止卸载此应用</string>
     <string name="exception_uninstall_failed_owner_blocked">卸载操作被所有者禁用</string>
     <string name="exception_uninstall_failed_used_shared_library">卸载操作被阻止，因为该应用正作为共享库使用</string>
     <string name="exception_uninstall_failed_app_pinned">卸载操作被阻止，因为该应用已固定</string>

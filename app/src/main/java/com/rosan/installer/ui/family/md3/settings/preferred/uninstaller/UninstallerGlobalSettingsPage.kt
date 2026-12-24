@@ -37,17 +37,20 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.rosan.installer.R
 import com.rosan.installer.core.bitmask.hasFlag
 import com.rosan.installer.domain.engine.model.install.UninstallFlags
+import com.rosan.installer.domain.settings.model.config.Authorizer
 import com.rosan.installer.ui.activity.UninstallerActivity
 import com.rosan.installer.ui.core.icons.AppIcons
-import com.rosan.installer.ui.family.md3.widget.card.AppInfoTipCard
+import com.rosan.installer.ui.family.md3.widget.dialog.CustomAuthorizerDialog
 import com.rosan.installer.ui.family.md3.widget.dialog.UninstallPackageDialog
 import com.rosan.installer.ui.family.md3.widget.setting.AppExpressiveBackButton
 import com.rosan.installer.ui.feature.settings.preferred.uninstaller.UninstallerSettingsAction
 import com.rosan.installer.ui.feature.settings.preferred.uninstaller.UninstallerSettingsEvent
 import com.rosan.installer.ui.feature.settings.preferred.uninstaller.UninstallerSettingsViewModel
+import com.rosan.installer.ui.feature.settings.preferred.uninstaller.uninstallAuthorizerLabels
 import com.rosan.installer.ui.md3.theme.getMaterial3AppBarColor
 import com.rosan.installer.ui.md3.theme.installerMaterial3BlurEffect
 import com.rosan.installer.ui.md3.theme.rememberMaterial3BlurBackdrop
+import com.rosan.installer.ui.md3.widgets.setting.DropDownMenuWidget
 import com.rosan.installer.ui.md3.widgets.setting.NavigationItemWidget
 import com.rosan.installer.ui.md3.widgets.setting.SegmentedColumn
 import com.rosan.installer.ui.md3.widgets.setting.SwitchWidget
@@ -62,6 +65,27 @@ fun UninstallerGlobalSettingsPage(useBlur: Boolean, viewModel: UninstallerSettin
     val navigator = LocalNavigator.current
     val context = LocalContext.current
     val uiState by viewModel.state.collectAsStateWithLifecycle()
+    val labels = uninstallAuthorizerLabels()
+    val showCommandDialog = remember { mutableStateOf(false) }
+    val selectAuthorizer: (Int) -> Unit = { index ->
+        val authorizer = Authorizer.entries[index]
+        if (authorizer == Authorizer.Customize) {
+            showCommandDialog.value = true
+        } else {
+            viewModel.dispatch(UninstallerSettingsAction.ChangeAuthorizer(authorizer))
+        }
+    }
+    if (showCommandDialog.value) {
+        CustomAuthorizerDialog(
+            initialAuthorizer = uiState.customCommand,
+            onDismiss = { showCommandDialog.value = false },
+            onConfirm = { command ->
+                viewModel.dispatch(UninstallerSettingsAction.ChangeAuthorizer(Authorizer.Customize, command))
+                showCommandDialog.value = false
+            },
+        )
+    }
+
     val topAppBarState = rememberTopAppBarState()
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior(topAppBarState)
 
@@ -127,12 +151,30 @@ fun UninstallerGlobalSettingsPage(useBlur: Boolean, viewModel: UninstallerSettin
                 .then(backdrop?.let { Modifier.layerBackdrop(it) } ?: Modifier),
             contentPadding = paddingValues,
         ) {
-            item { AppInfoTipCard(text = stringResource(R.string.uninstall_authorizer_tip)) }
             // --- Group 1: Global Settings ---
             item {
                 SegmentedColumn(
                     title = stringResource(R.string.global),
                 ) {
+                    item {
+                        DropDownMenuWidget(
+                            icon = AppIcons.Authorizer,
+                            title = stringResource(R.string.uninstall_authorizer),
+                            description = labels[uiState.authorizer.ordinal],
+                            choice = uiState.authorizer.ordinal,
+                            data = labels,
+                            onChoiceChange = selectAuthorizer,
+                        )
+                    }
+                    if (uiState.authorizer == Authorizer.Customize) {
+                        item {
+                            NavigationItemWidget(
+                                icon = AppIcons.Terminal,
+                                title = stringResource(R.string.config_authorizer_customize),
+                                description = uiState.customCommand,
+                            ) { showCommandDialog.value = true }
+                        }
+                    }
                     item {
                         SwitchWidget(
                             icon = AppIcons.Save,

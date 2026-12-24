@@ -56,6 +56,8 @@ data class AppPreferences(
     val managedBlacklistPackages: List<NamedPackage>,
     val managedSharedUserIdBlacklist: List<SharedUid>,
     val managedSharedUserIdExemptedPackages: List<NamedPackage>,
+    val uninstallAuthorizer: Authorizer,
+    val uninstallCustomCommand: String,
     val uninstallFlags: Int,
     // Network Settings
     val networkSourceMode: NetworkSourceMode,

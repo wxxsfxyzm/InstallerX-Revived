@@ -105,6 +105,8 @@ class AppDataStore(private val dataStore: DataStore<Preferences>, private val js
         // ConfigUtil
         val AUTHORIZER = register(stringPreferencesKey("authorizer"), PreferenceValueType.STRING)
         val CUSTOMIZE_AUTHORIZER = register(stringPreferencesKey("customize_authorizer"), PreferenceValueType.STRING)
+        val UNINSTALL_AUTHORIZER = register(stringPreferencesKey("uninstall_authorizer"), PreferenceValueType.STRING)
+        val UNINSTALL_CUSTOM_COMMAND = register(stringPreferencesKey("uninstall_custom_command"), PreferenceValueType.STRING)
         val UNINSTALL_FLAGS = register(intPreferencesKey("uninstall_flags"), PreferenceValueType.INT)
         val USER_SET_LSPOSED_ACTIVE = register(booleanPreferencesKey("is_lsposed_active"), PreferenceValueType.BOOLEAN)
 

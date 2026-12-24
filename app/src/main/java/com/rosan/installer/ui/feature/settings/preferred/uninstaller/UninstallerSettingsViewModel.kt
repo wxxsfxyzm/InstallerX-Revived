@@ -6,9 +6,11 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.rosan.installer.R
 import com.rosan.installer.domain.engine.model.install.UninstallFlags
+import com.rosan.installer.domain.settings.model.config.Authorizer
 import com.rosan.installer.domain.settings.provider.SystemEnvProvider
 import com.rosan.installer.domain.settings.repository.AppSettingsRepository
 import com.rosan.installer.domain.settings.repository.BooleanSetting
+import com.rosan.installer.domain.settings.repository.StringSetting
 import com.rosan.installer.domain.settings.usecase.settings.ToggleUninstallFlagUseCase
 import com.rosan.installer.domain.settings.usecase.settings.UpdateSettingUseCase
 import kotlinx.coroutines.channels.BufferOverflow
@@ -36,7 +38,8 @@ class UninstallerSettingsViewModel(
 
     val state: StateFlow<UninstallerSettingsState> = appSettingsRepo.preferencesFlow.map { prefs ->
         UninstallerSettingsState(
-            authorizer = prefs.authorizer,
+            authorizer = prefs.uninstallAuthorizer,
+            customCommand = prefs.uninstallCustomCommand,
             uninstallFlags = prefs.uninstallFlags,
             uninstallerRequireBiometricAuth = prefs.uninstallerRequireBiometricAuth,
         )
@@ -48,7 +51,17 @@ class UninstallerSettingsViewModel(
 
     fun dispatch(action: UninstallerSettingsAction) {
         when (action) {
+            is UninstallerSettingsAction.ChangeAuthorizer -> viewModelScope.launch {
+                if (action.authorizer == Authorizer.Customize) {
+                    val command = action.command.trim()
+                    if (command.isBlank()) return@launch
+                    updateSetting(StringSetting.UninstallCustomCommand, command)
+                }
+                updateSetting(StringSetting.UninstallAuthorizer, action.authorizer.value)
+            }
+
             is UninstallerSettingsAction.ToggleGlobalUninstallFlag -> toggleGlobalUninstallFlag(action.flag, action.enable)
+
             is UninstallerSettingsAction.ChangeBiometricAuth -> changeBiometricAuth(action.require)
         }
     }
