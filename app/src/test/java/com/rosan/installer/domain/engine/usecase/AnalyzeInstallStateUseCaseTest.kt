@@ -496,7 +496,11 @@ class AnalyzeInstallStateUseCaseTest {
             packageName = "example.app", sharedUserId = null,
             data = DataEntity.FileEntity("base.apk"), versionCode = 2, versionName = "2",
             label = "Example", icon = null, targetSdk = "28", minSdk = "28",
-            permissions = listOf("android.permission.INTERNET", "example.app.permission.CUSTOM"),
+            permissions = listOf(
+                "android.permission.INTERNET",
+                "android.permission.ACCESS_FINE_LOCATION",
+                "example.app.permission.CUSTOM",
+            ),
             declaredDangerousPermissions = setOf("example.app.permission.CUSTOM"),
         )
         val changes = AnalyzeInstallStateUseCase()(
@@ -508,6 +512,7 @@ class AnalyzeInstallStateUseCaseTest {
                     "example.app", null, "Example", 1, "1", null, 28, 28,
                     permissions = listOf(
                         "android.permission.INTERNET",
+                        "android.permission.ACCESS_FINE_LOCATION",
                         "android.permission.ACCESS_BACKGROUND_LOCATION",
                         "android.permission.POST_NOTIFICATIONS",
                     ),
@@ -527,6 +532,86 @@ class AnalyzeInstallStateUseCaseTest {
         assertEquals(listOf("example.app.permission.CUSTOM"), changes.added)
         assertEquals(emptyList(), changes.removed)
         assertEquals(listOf("example.app.permission.CUSTOM"), changes.addedDangerous)
+    }
+
+    @Test
+    fun `explicit removal of split permission source is reported`() {
+        // Pending target 28 drops ACCESS_FINE_LOCATION, so the split
+        // ACCESS_BACKGROUND_LOCATION really is removed too and must show
+        val base = AppEntity.BaseEntity(
+            packageName = "example.app", sharedUserId = null,
+            data = DataEntity.FileEntity("base.apk"), versionCode = 2, versionName = "2",
+            label = "Example", icon = null, targetSdk = "28", minSdk = "28",
+            permissions = listOf("android.permission.INTERNET"),
+        )
+        val changes = AnalyzeInstallStateUseCase()(
+            currentPackage = PackageAnalysisResult(
+                packageName = "example.app",
+                sessionMode = SessionMode.Single,
+                appEntities = listOf(SelectInstallEntity(base, true)),
+                installedAppInfo = InstalledAppInfo(
+                    "example.app", null, "Example", 1, "1", null, 28, 28,
+                    permissions = listOf(
+                        "android.permission.INTERNET",
+                        "android.permission.ACCESS_FINE_LOCATION",
+                        "android.permission.ACCESS_BACKGROUND_LOCATION",
+                    ),
+                ),
+                signatureCheckPerformed = false,
+                signatureMatchStatus = SignatureMatchStatus.MATCH,
+                identityStatus = PackageIdentityStatus.NOT_APPLICABLE,
+            ),
+            entityToInstall = base,
+            primaryEntity = base,
+            isSplitUpdateMode = false,
+            containerType = DataType.APK,
+            systemArch = Architecture.ARM64,
+            systemSdkInt = 36,
+            checkAppSignature = false,
+        ).notices.filterIsInstance<InstallNotice.PermissionChanges>().single()
+        assertEquals(emptyList(), changes.added)
+        assertEquals(
+            listOf(
+                "android.permission.ACCESS_BACKGROUND_LOCATION",
+                "android.permission.ACCESS_FINE_LOCATION",
+            ),
+            changes.removed,
+        )
+    }
+
+    @Test
+    fun `native-free update keeps installed architecture for warning`() {
+        val base = AppEntity.BaseEntity(
+            packageName = "example.app", sharedUserId = null,
+            data = DataEntity.FileEntity("base.apk"), versionCode = 2, versionName = "2",
+            label = "Example", icon = null, targetSdk = "36", minSdk = "28",
+            arch = Architecture.NONE,
+        )
+        val result = AnalyzeInstallStateUseCase()(
+            currentPackage = PackageAnalysisResult(
+                packageName = "example.app",
+                sessionMode = SessionMode.Single,
+                appEntities = listOf(SelectInstallEntity(base, true)),
+                installedAppInfo = InstalledAppInfo(
+                    "example.app", null, "Example", 1, "1", null, 28, 36,
+                    architecture = Architecture.ARM64,
+                ),
+                signatureCheckPerformed = false,
+                signatureMatchStatus = SignatureMatchStatus.MATCH,
+                identityStatus = PackageIdentityStatus.NOT_APPLICABLE,
+            ),
+            entityToInstall = base,
+            primaryEntity = base,
+            isSplitUpdateMode = false,
+            containerType = DataType.APK,
+            systemArch = Architecture.ARM64,
+            systemSdkInt = 36,
+            checkAppSignature = false,
+        )
+        assertEquals(
+            InstallNotice.ArchitectureInfo(emptySet(), Architecture.ARM64),
+            result.notices.filterIsInstance<InstallNotice.ArchitectureInfo>().single(),
+        )
     }
 
     private fun aospSignature() = AppSignatureInfo(

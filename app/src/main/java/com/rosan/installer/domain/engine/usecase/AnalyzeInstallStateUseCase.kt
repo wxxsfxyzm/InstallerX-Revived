@@ -249,7 +249,7 @@ class AnalyzeInstallStateUseCase {
             // The platform adds some permissions implicitly for legacy target SDKs;
             // those are in the installed list without being declared, so claiming
             // them as removed would report a change that did not happen
-            val implicit = implicitPermissions(entityToInstall.targetSdk?.toIntOrNull())
+            val implicit = implicitPermissions(entityToInstall.targetSdk?.toIntOrNull(), pending)
             val removed = (installed - pending - implicit).sorted()
             if (added.isNotEmpty() || removed.isNotEmpty()) {
                 notices.add(
@@ -286,23 +286,39 @@ class AnalyzeInstallStateUseCase {
         return DomainInstallState(actionType, notices, isOplusOsdkIncompatible)
     }
 
-    private fun implicitPermissions(targetSdk: Int?): Set<String> {
+    // Split permissions are only implicit while the pending manifest still
+    // requests the source permission they were split from (platform.xml
+    // split-permission rules). If the source is gone too, the split
+    // permission really is being removed and must be reported.
+    private fun implicitPermissions(targetSdk: Int?, pending: Set<String>): Set<String> {
         if (targetSdk == null) return emptySet()
         return buildSet {
             if (targetSdk <= 28) {
-                add("android.permission.ACCESS_BACKGROUND_LOCATION")
-                add("android.permission.ACCESS_MEDIA_LOCATION")
+                if ("android.permission.ACCESS_FINE_LOCATION" in pending) {
+                    add("android.permission.ACCESS_BACKGROUND_LOCATION")
+                }
+                if ("android.permission.READ_EXTERNAL_STORAGE" in pending) {
+                    add("android.permission.ACCESS_MEDIA_LOCATION")
+                }
             }
-            if (targetSdk <= 30) {
+            if (targetSdk <= 30 &&
+                (
+                    "android.permission.BLUETOOTH" in pending ||
+                        "android.permission.BLUETOOTH_ADMIN" in pending
+                    )
+            ) {
                 add("android.permission.BLUETOOTH_SCAN")
                 add("android.permission.BLUETOOTH_CONNECT")
                 add("android.permission.BLUETOOTH_ADVERTISE")
             }
             if (targetSdk <= 32) {
+                // Granted implicitly to every legacy-target app, no source
                 add("android.permission.POST_NOTIFICATIONS")
-                add("android.permission.READ_MEDIA_IMAGES")
-                add("android.permission.READ_MEDIA_VIDEO")
-                add("android.permission.READ_MEDIA_AUDIO")
+                if ("android.permission.READ_EXTERNAL_STORAGE" in pending) {
+                    add("android.permission.READ_MEDIA_IMAGES")
+                    add("android.permission.READ_MEDIA_VIDEO")
+                    add("android.permission.READ_MEDIA_AUDIO")
+                }
             }
         }
     }

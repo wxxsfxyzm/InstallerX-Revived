@@ -502,7 +502,7 @@
     <string name="tag_sdk" translatable="false">SDK</string>
     <string name="tag_arch_32">32-Bit</string>
     <string name="tag_arch_emulated">Arch Emulated</string>
-    <string name="tag_arch_universal">Universal</string>
+    <string name="tag_arch_universal">Multi-ABI</string>
     <string name="tag_arch_none">No native code</string>
     <string name="installer_prepare_arch_info">Native libraries: %1$s</string>
     <string name="installer_prepare_arch_none_notice">This package contains no native libraries, so it is not tied to a CPU architecture.</string>

@@ -117,7 +117,7 @@ class ApkmStrategy(
                                 versionName = manifest.versionName,
                                 label = parsedBase?.label ?: manifest.label,
                                 icon = icon ?: parsedBase?.icon,
-                                targetSdk = null,
+                                targetSdk = parsedBase?.targetSdk,
                                 minSdk = manifest.minApi,
                                 arch = parsedBase?.arch,
                                 architectures = parsedBase?.architectures.orEmpty(),

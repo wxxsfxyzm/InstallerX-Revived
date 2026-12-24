@@ -107,7 +107,7 @@ class InstallStateUiMapperTest {
         ).notices.single()
 
         val universal = notice(setOf(Architecture.ARM64, Architecture.ARM), Architecture.ARM64)
-        assertEquals("Universal", universal.shortLabel)
+        assertEquals("Multi-ABI", universal.shortLabel)
         assertEquals("Native libraries: arm64-v8a, armeabi-v7a", universal.fullDescription)
         assertEquals(Color.Blue, universal.color)
 
@@ -233,7 +233,7 @@ class InstallStateUiMapperTest {
         textArch32 = "",
         tagEmulated = "",
         textArchMismatchFormat = "",
-        tagArchUniversal = "Universal",
+        tagArchUniversal = "Multi-ABI",
         tagArchNone = "No native code",
         textArchInfoFormat = "Native libraries: %1\$s",
         textArchNone = "No native libraries.",
