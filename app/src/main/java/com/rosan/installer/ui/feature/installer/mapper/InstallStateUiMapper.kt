@@ -47,6 +47,17 @@ class InstallStateUiMapper(private val resources: InstallNoticeResources) {
         )
     }
 
+    private fun permissionChangeLabel(added: Int, removed: Int): String = when {
+        added == 1 && removed == 1 -> resources.tagPermissionChangedFormat.format(added, removed)
+        added == 1 && removed > 1 -> resources.tagPermissionChangedManyRemovedFormat.format(added, removed)
+        added > 1 && removed == 1 -> resources.tagPermissionsChangedOneRemovedFormat.format(added, removed)
+        added > 0 && removed > 0 -> resources.tagPermissionsChangedFormat.format(added, removed)
+        added == 1 -> resources.tagPermissionAddedFormat.format(added)
+        added > 0 -> resources.tagPermissionsAddedFormat.format(added)
+        removed == 1 -> resources.tagPermissionRemovedFormat.format(removed)
+        else -> resources.tagPermissionsRemovedFormat.format(removed)
+    }
+
     private fun mapNotice(notice: InstallNotice) = when (notice) {
         is InstallNotice.Downgrade -> NoticeModel(
             shortLabel = resources.tagDowngrade,
@@ -141,8 +152,9 @@ class InstallStateUiMapper(private val resources: InstallNoticeResources) {
         is InstallNotice.ArchitectureInfo -> {
             val architectures = notice.architectures.sortedBy { it.arch }
             val installedArch = notice.installedArch
+            // An empty set here means a known native-free package, which also
+            // drops the ABI the installed app currently runs with
             val architectureChanged = installedArch != null &&
-                architectures.isNotEmpty() &&
                 installedArch !in notice.architectures
             NoticeModel(
                 shortLabel = when {
@@ -170,15 +182,7 @@ class InstallStateUiMapper(private val resources: InstallNoticeResources) {
         }
 
         is InstallNotice.PermissionChanges -> NoticeModel(
-            shortLabel = when {
-                notice.added.isNotEmpty() && notice.removed.isNotEmpty() ->
-                    resources.tagPermissionsChangedFormat.format(notice.added.size, notice.removed.size)
-
-                notice.added.isNotEmpty() ->
-                    resources.tagPermissionsAddedFormat.format(notice.added.size)
-
-                else -> resources.tagPermissionsRemovedFormat.format(notice.removed.size)
-            },
+            shortLabel = permissionChangeLabel(notice.added.size, notice.removed.size),
             fullDescription = buildString {
                 if (notice.added.isNotEmpty()) {
                     append(resources.textPermissionsAdded)

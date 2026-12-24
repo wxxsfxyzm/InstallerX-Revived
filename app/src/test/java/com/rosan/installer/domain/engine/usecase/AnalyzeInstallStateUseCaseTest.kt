@@ -311,8 +311,12 @@ class AnalyzeInstallStateUseCaseTest {
             sourceType = DataType.APKS,
         )
         val split = AppEntity.SplitEntity(
-            packageName = base.packageName, data = DataEntity.FileEntity("config.x86_64.apk"),
-            splitName = "config.x86_64", targetSdk = "36", minSdk = "28", arch = null,
+            packageName = base.packageName,
+            data = DataEntity.FileEntity("config.x86_64.apk"),
+            splitName = "config.x86_64",
+            targetSdk = "36",
+            minSdk = "28",
+            arch = null,
             configValue = "x86_64",
         )
         val installed = InstalledAppInfo(
@@ -321,14 +325,20 @@ class AnalyzeInstallStateUseCaseTest {
         )
         fun analyze(entities: List<SelectInstallEntity>) = AnalyzeInstallStateUseCase()(
             currentPackage = PackageAnalysisResult(
-                packageName = base.packageName, sessionMode = SessionMode.Single,
-                appEntities = entities, installedAppInfo = installed,
+                packageName = base.packageName,
+                sessionMode = SessionMode.Single,
+                appEntities = entities,
+                installedAppInfo = installed,
                 signatureCheckPerformed = false,
                 signatureMatchStatus = SignatureMatchStatus.MATCH,
                 identityStatus = PackageIdentityStatus.NOT_APPLICABLE,
             ),
-            entityToInstall = base, primaryEntity = base, isSplitUpdateMode = false,
-            containerType = DataType.APKS, systemArch = Architecture.ARM64, systemSdkInt = 36,
+            entityToInstall = base,
+            primaryEntity = base,
+            isSplitUpdateMode = false,
+            containerType = DataType.APKS,
+            systemArch = Architecture.ARM64,
+            systemSdkInt = 36,
             checkAppSignature = false,
         )
 
@@ -346,10 +356,48 @@ class AnalyzeInstallStateUseCaseTest {
     }
 
     @Test
+    fun `split-only update does not claim architecture change`() {
+        val split = AppEntity.SplitEntity(
+            packageName = "example.app",
+            data = DataEntity.FileEntity("config.armeabi_v7a.apk"),
+            splitName = "config.armeabi_v7a",
+            targetSdk = "36",
+            minSdk = "28",
+            arch = null,
+            configValue = "armeabi-v7a",
+        )
+        val result = AnalyzeInstallStateUseCase()(
+            currentPackage = PackageAnalysisResult(
+                packageName = "example.app",
+                sessionMode = SessionMode.Single,
+                appEntities = listOf(SelectInstallEntity(split, true)),
+                installedAppInfo = InstalledAppInfo(
+                    "example.app", null, "Example", 1, "1", null, 28, 36,
+                    architecture = Architecture.ARM64,
+                ),
+                signatureCheckPerformed = false,
+                signatureMatchStatus = SignatureMatchStatus.MATCH,
+                identityStatus = PackageIdentityStatus.NOT_APPLICABLE,
+            ),
+            entityToInstall = null,
+            primaryEntity = null,
+            isSplitUpdateMode = true,
+            containerType = DataType.APKS,
+            systemArch = Architecture.ARM64,
+            systemSdkInt = 36,
+            checkAppSignature = false,
+        )
+        val notice = result.notices.filterIsInstance<InstallNotice.ArchitectureInfo>().single()
+        assertEquals(setOf(Architecture.ARM), notice.architectures)
+        assertEquals(null, notice.installedArch)
+    }
+
+    @Test
     fun `architecture notice distinguishes no native code from unknown`() {
         fun analyze(arch: Architecture?) = AnalyzeInstallStateUseCase()(
             currentPackage = PackageAnalysisResult(
-                packageName = "example.app", sessionMode = SessionMode.Single,
+                packageName = "example.app",
+                sessionMode = SessionMode.Single,
                 appEntities = listOf(
                     SelectInstallEntity(
                         AppEntity.BaseEntity(
@@ -360,12 +408,17 @@ class AnalyzeInstallStateUseCaseTest {
                         true,
                     ),
                 ),
-                installedAppInfo = null, signatureCheckPerformed = false,
+                installedAppInfo = null,
+                signatureCheckPerformed = false,
                 signatureMatchStatus = SignatureMatchStatus.NOT_INSTALLED,
                 identityStatus = PackageIdentityStatus.NOT_APPLICABLE,
             ),
-            entityToInstall = null, primaryEntity = null, isSplitUpdateMode = false,
-            containerType = DataType.APK, systemArch = Architecture.ARM64, systemSdkInt = 36,
+            entityToInstall = null,
+            primaryEntity = null,
+            isSplitUpdateMode = false,
+            containerType = DataType.APK,
+            systemArch = Architecture.ARM64,
+            systemSdkInt = 36,
             checkAppSignature = false,
         )
 
@@ -385,7 +438,8 @@ class AnalyzeInstallStateUseCaseTest {
             dangerous: Set<String> = emptySet(),
         ) = AnalyzeInstallStateUseCase()(
             currentPackage = PackageAnalysisResult(
-                packageName = "example.app", sessionMode = SessionMode.Single,
+                packageName = "example.app",
+                sessionMode = SessionMode.Single,
                 appEntities = listOf(
                     SelectInstallEntity(
                         AppEntity.BaseEntity(
@@ -434,6 +488,45 @@ class AnalyzeInstallStateUseCaseTest {
         )
         // Unknown pending permissions (bundle metadata) must not claim a diff.
         assertTrue(analyze(pending = null, installed = listOf("android.permission.INTERNET")).isEmpty())
+    }
+
+    @Test
+    fun `permission changes ignore implicit legacy permissions and mark declared dangerous`() {
+        val base = AppEntity.BaseEntity(
+            packageName = "example.app", sharedUserId = null,
+            data = DataEntity.FileEntity("base.apk"), versionCode = 2, versionName = "2",
+            label = "Example", icon = null, targetSdk = "28", minSdk = "28",
+            permissions = listOf("android.permission.INTERNET", "example.app.permission.CUSTOM"),
+            declaredDangerousPermissions = setOf("example.app.permission.CUSTOM"),
+        )
+        val changes = AnalyzeInstallStateUseCase()(
+            currentPackage = PackageAnalysisResult(
+                packageName = "example.app",
+                sessionMode = SessionMode.Single,
+                appEntities = listOf(SelectInstallEntity(base, true)),
+                installedAppInfo = InstalledAppInfo(
+                    "example.app", null, "Example", 1, "1", null, 28, 28,
+                    permissions = listOf(
+                        "android.permission.INTERNET",
+                        "android.permission.ACCESS_BACKGROUND_LOCATION",
+                        "android.permission.POST_NOTIFICATIONS",
+                    ),
+                ),
+                signatureCheckPerformed = false,
+                signatureMatchStatus = SignatureMatchStatus.MATCH,
+                identityStatus = PackageIdentityStatus.NOT_APPLICABLE,
+            ),
+            entityToInstall = base,
+            primaryEntity = base,
+            isSplitUpdateMode = false,
+            containerType = DataType.APK,
+            systemArch = Architecture.ARM64,
+            systemSdkInt = 36,
+            checkAppSignature = false,
+        ).notices.filterIsInstance<InstallNotice.PermissionChanges>().single()
+        assertEquals(listOf("example.app.permission.CUSTOM"), changes.added)
+        assertEquals(emptyList(), changes.removed)
+        assertEquals(listOf("example.app.permission.CUSTOM"), changes.addedDangerous)
     }
 
     private fun aospSignature() = AppSignatureInfo(

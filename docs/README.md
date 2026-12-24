@@ -32,7 +32,7 @@ The full user guide, installation instructions, advanced options, system integra
 - **Profiles:** define how installation and uninstallation requests are handled, including install mode, authorizer override, installer/requester metadata, target user, DexOpt, auto-delete behavior, split selection, blacklist policy, and signature gates.
 - **System integration:** InstallerX can be locked as the default installer from the Home page status card, used with LSPosed modules such as [InxLocker](https://github.com/Chimioo/InxLocker), or installed as a replacement system package manager by advanced users.
 - **Modern UI:** Material 3 Expressive and Miuix interface styles, dark mode, dynamic color, advanced palettes, system icon packs, colorful dialogs, standard notifications, Live Activity, and Xiaomi HyperOS-style island notifications on supported Xiaomi devices.
-- **Safety controls:** package-name and SharedUID blacklists, signature mismatch and unknown-signature policy gates, permission preview with permission changes on update, install flags, one-time smart suggestions for selected blocked cases, and a native architecture chip (64-bit, 32-bit, universal, or no native code) with a warning when an update drops the installed app's architecture.
+- **Safety controls:** package-name and SharedUID blacklists, signature mismatch and unknown-signature policy gates, permission preview with permission changes on update, install flags, one-time smart suggestions for selected blocked cases, and a native architecture chip (the shipped ABI such as arm64-v8a or armeabi-v7a, universal, or no native code) with a warning when an update drops the installed app's architecture.
 
 ## Supported Android Versions
 

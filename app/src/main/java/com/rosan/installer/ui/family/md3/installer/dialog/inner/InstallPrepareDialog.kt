@@ -240,6 +240,11 @@ fun installPrepareDialog(viewModel: InstallerViewModel): DialogParams {
     val tagPermissionsAdded = stringResource(R.string.tag_permissions_added)
     val tagPermissionsRemoved = stringResource(R.string.tag_permissions_removed)
     val tagPermissionsChanged = stringResource(R.string.tag_permissions_changed)
+    val tagPermissionAdded = stringResource(R.string.tag_permission_added)
+    val tagPermissionRemoved = stringResource(R.string.tag_permission_removed)
+    val tagPermissionChanged = stringResource(R.string.tag_permission_changed)
+    val tagPermissionsChangedOneRemoved = stringResource(R.string.tag_permissions_changed_one_removed)
+    val tagPermissionChangedManyRemoved = stringResource(R.string.tag_permission_changed_many_removed)
     val textPermissionsAdded = stringResource(R.string.installer_prepare_permissions_added)
     val textPermissionsRemoved = stringResource(R.string.installer_prepare_permissions_removed)
     val textPermissionDangerous = stringResource(R.string.installer_prepare_permission_dangerous)
@@ -326,6 +331,11 @@ fun installPrepareDialog(viewModel: InstallerViewModel): DialogParams {
             tagPermissionsAddedFormat = tagPermissionsAdded,
             tagPermissionsRemovedFormat = tagPermissionsRemoved,
             tagPermissionsChangedFormat = tagPermissionsChanged,
+            tagPermissionAddedFormat = tagPermissionAdded,
+            tagPermissionRemovedFormat = tagPermissionRemoved,
+            tagPermissionChangedFormat = tagPermissionChanged,
+            tagPermissionsChangedOneRemovedFormat = tagPermissionsChangedOneRemoved,
+            tagPermissionChangedManyRemovedFormat = tagPermissionChangedManyRemoved,
             textPermissionsAdded = textPermissionsAdded,
             textPermissionsRemoved = textPermissionsRemoved,
             textPermissionDangerous = textPermissionDangerous,

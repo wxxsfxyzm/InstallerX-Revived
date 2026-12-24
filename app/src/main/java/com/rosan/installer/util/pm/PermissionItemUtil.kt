@@ -109,12 +109,11 @@ fun Context.getBestPermissionLabel(permission: String): String {
  * Returns the subset of [permissions] whose protection level is dangerous,
  * according to the platform. Unknown permissions are not included.
  */
-fun Context.dangerousPermissions(permissions: Collection<String>): Set<String> =
-    permissions.filter { permission ->
-        runCatching {
-            val info = packageManager.getPermissionInfo(permission, 0)
-            @Suppress("DEPRECATION")
-            (info.protectionLevel and PermissionInfo.PROTECTION_MASK_BASE) ==
-                PermissionInfo.PROTECTION_DANGEROUS
-        }.getOrDefault(false)
-    }.toSet()
+fun Context.dangerousPermissions(permissions: Collection<String>): Set<String> = permissions.filter { permission ->
+    runCatching {
+        val info = packageManager.getPermissionInfo(permission, 0)
+        @Suppress("DEPRECATION")
+        (info.protectionLevel and PermissionInfo.PROTECTION_MASK_BASE) ==
+            PermissionInfo.PROTECTION_DANGEROUS
+    }.getOrDefault(false)
+}.toSet()

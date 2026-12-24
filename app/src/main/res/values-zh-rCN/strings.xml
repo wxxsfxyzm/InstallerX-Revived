@@ -497,6 +497,11 @@
     <string name="tag_permissions_added">+%1$d 项权限</string>
     <string name="tag_permissions_removed">-%1$d 项权限</string>
     <string name="tag_permissions_changed">+%1$d / -%2$d 项权限</string>
+    <string name="tag_permission_added">+%1$d 项权限</string>
+    <string name="tag_permission_removed">-%1$d 项权限</string>
+    <string name="tag_permission_changed">+%1$d / -%2$d 项权限</string>
+    <string name="tag_permissions_changed_one_removed">+%1$d / -%2$d 项权限</string>
+    <string name="tag_permission_changed_many_removed">+%1$d / -%2$d 项权限</string>
     <string name="installer_prepare_permissions_added">与已安装应用相比新增的权限：</string>
     <string name="installer_prepare_permissions_removed">与已安装应用相比移除的权限：</string>
     <string name="installer_prepare_permission_dangerous">危险权限</string>

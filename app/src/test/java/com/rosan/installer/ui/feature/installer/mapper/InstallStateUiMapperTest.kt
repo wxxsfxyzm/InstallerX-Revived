@@ -99,13 +99,12 @@ class InstallStateUiMapperTest {
 
     @Test
     fun `architecture chip labels universal single and native-free packages`() {
-        fun notice(architectures: Set<Architecture>, installed: Architecture? = null) =
-            InstallStateUiMapper(resources()).mapToUiState(
-                DomainInstallState(
-                    InstallActionType.INSTALL,
-                    listOf(InstallNotice.ArchitectureInfo(architectures, installed)),
-                ),
-            ).notices.single()
+        fun notice(architectures: Set<Architecture>, installed: Architecture? = null) = InstallStateUiMapper(resources()).mapToUiState(
+            DomainInstallState(
+                InstallActionType.INSTALL,
+                listOf(InstallNotice.ArchitectureInfo(architectures, installed)),
+            ),
+        ).notices.single()
 
         val universal = notice(setOf(Architecture.ARM64, Architecture.ARM), Architecture.ARM64)
         assertEquals("Universal", universal.shortLabel)
@@ -120,6 +119,11 @@ class InstallStateUiMapperTest {
         val nativeFree = notice(emptySet())
         assertEquals("No native code", nativeFree.shortLabel)
         assertEquals("No native libraries.", nativeFree.fullDescription)
+
+        val nativeFreeUpdate = notice(emptySet(), Architecture.ARM64)
+        assertEquals("No native code", nativeFreeUpdate.shortLabel)
+        assertTrue(nativeFreeUpdate.fullDescription.contains("installed app runs with arm64-v8a"))
+        assertEquals(Color.Gray, nativeFreeUpdate.color)
     }
 
     @Test
@@ -137,7 +141,7 @@ class InstallStateUiMapperTest {
             ),
         ).notices.single()
 
-        assertEquals("+1 / -1 permissions", notice.shortLabel)
+        assertEquals("+1 / -1 permission", notice.shortLabel)
         assertTrue(notice.fullDescription.contains("- android.permission.SEND_SMS (dangerous)"))
         assertTrue(notice.fullDescription.contains("- android.permission.VIBRATE"))
         assertEquals(Color.Gray, notice.color)
@@ -237,6 +241,11 @@ class InstallStateUiMapperTest {
         tagPermissionsAddedFormat = "+%1\$d permissions",
         tagPermissionsRemovedFormat = "-%1\$d permissions",
         tagPermissionsChangedFormat = "+%1\$d / -%2\$d permissions",
+        tagPermissionAddedFormat = "+%1\$d permission",
+        tagPermissionRemovedFormat = "-%1\$d permission",
+        tagPermissionChangedFormat = "+%1\$d / -%2\$d permission",
+        tagPermissionsChangedOneRemovedFormat = "+%1\$d permissions / -%2\$d permission",
+        tagPermissionChangedManyRemovedFormat = "+%1\$d permission / -%2\$d permissions",
         textPermissionsAdded = "New permissions:",
         textPermissionsRemoved = "Removed permissions:",
         textPermissionDangerous = "dangerous",

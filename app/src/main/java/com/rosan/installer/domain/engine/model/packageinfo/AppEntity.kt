@@ -39,11 +39,16 @@ sealed interface AppEntity {
         val minOsdkVersion: String? = null,
         val xposedInfo: XposedModuleInfo? = null,
         override val arch: Architecture? = null,
-        override val architectures: Set<Architecture> = emptySet(),
+        override val architectures: Set<Architecture> = arch
+            ?.takeIf { it != Architecture.NONE && it != Architecture.UNKNOWN }
+            ?.let { setOf(it) } ?: emptySet(),
         override val size: Long = data.getSize(),
         override val sourceType: DataType? = null,
-        // Get from AndroidManifest.xml
+        // Get from AndroidManifest.xml; null when the manifest was not parsed completely
         val permissions: List<String>? = null,
+        // Dangerous permissions declared by this package itself, which the platform
+        // cannot classify before the package is installed
+        val declaredDangerousPermissions: Set<String> = emptySet(),
         val signatureHash: String? = null,
         val signatureInfo: AppSignatureInfo? = null,
         val fileHash: String? = null,
@@ -71,11 +76,15 @@ sealed interface AppEntity {
         // Extracted config value ("zh", "xhdpi", "arm64-v8a")
         val configValue: String? = null,
         val signatureInfo: AppSignatureInfo? = null,
+        // Native ABIs found inside this split file, for feature splits that ship
+        // libraries without being an architecture config split
+        val parsedArchitectures: Set<Architecture> = emptySet(),
     ) : AppEntity {
         override val name = "$splitName.apk"
 
         override val architectures: Set<Architecture>
             get() = buildSet {
+                addAll(parsedArchitectures)
                 arch?.takeIf { it != Architecture.NONE && it != Architecture.UNKNOWN }?.let { add(it) }
                 Architecture.fromArchString(configValue)
                     .takeIf { it != Architecture.UNKNOWN }

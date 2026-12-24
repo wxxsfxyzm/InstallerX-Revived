@@ -8,6 +8,8 @@ import android.content.pm.PackageManager
 import android.os.Build
 import com.rosan.installer.core.bitmask.hasFlag
 import com.rosan.installer.core.device.model.Architecture
+import com.rosan.installer.core.reflection.ReflectionProvider
+import com.rosan.installer.core.reflection.getValue
 import com.rosan.installer.data.engine.signature.InstalledPackageSignatureReader
 import com.rosan.installer.domain.engine.model.packageinfo.InstalledAppInfo
 import com.rosan.installer.domain.engine.provider.InstalledAppInfoProvider
@@ -18,6 +20,7 @@ import java.io.File
 class InstalledAppInfoProviderImpl(
     private val context: Context,
     private val installedPackageSignatureReader: InstalledPackageSignatureReader,
+    private val reflect: ReflectionProvider,
 ) : InstalledAppInfoProvider {
     override fun getByPackageName(packageName: String, includeSignature: Boolean): InstalledAppInfo? {
         val packageManager = context.packageManager
@@ -72,8 +75,13 @@ class InstalledAppInfoProviderImpl(
                 isArchived = packageManager.isPackageArchivedCompat(packageName),
                 packageSize = packageSize,
                 sourceDir = applicationInfo?.sourceDir,
-                architecture = Architecture.fromArchString(applicationInfo?.primaryCpuAbi)
-                    .takeIf { it != Architecture.UNKNOWN },
+                // primaryCpuAbi is a hidden field, so it is read reflectively;
+                // the app already registers hidden API exemptions at startup
+                architecture = applicationInfo?.let { info ->
+                    Architecture.fromArchString(
+                        runCatching { reflect.getValue<String>(info, "primaryCpuAbi") }.getOrNull(),
+                    ).takeIf { it != Architecture.UNKNOWN }
+                },
                 permissions = packageInfo.requestedPermissions?.toList().orEmpty(),
             )
         } catch (_: PackageManager.NameNotFoundException) {

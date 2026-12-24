@@ -3,7 +3,6 @@
 package com.rosan.installer.domain.engine.usecase
 
 import com.rosan.installer.core.device.model.Architecture
-import com.rosan.installer.core.env.DeviceConfig
 import com.rosan.installer.domain.engine.model.packageinfo.AppEntity
 import com.rosan.installer.domain.engine.model.packageinfo.PackageAnalysisResult
 import com.rosan.installer.domain.engine.model.packageinfo.PackageIdentityStatus
@@ -206,9 +205,9 @@ class AnalyzeInstallStateUseCase {
                 notices.add(InstallNotice.Arch32On64)
             }
 
-            val sysIsArm = DeviceConfig.isArm
+            val sysIsArm = systemArch in listOf(Architecture.ARM64, Architecture.ARM, Architecture.ARMEABI)
             val appIsX86 = appArch == Architecture.X86 || appArch == Architecture.X86_64
-            val sysIsX86 = DeviceConfig.isX86
+            val sysIsX86 = systemArch == Architecture.X86_64 || systemArch == Architecture.X86
             val appIsArm = appArch == Architecture.ARM || appArch == Architecture.ARM64 || appArch == Architecture.ARMEABI
 
             if ((sysIsArm && appIsX86) || (sysIsX86 && appIsArm)) {
@@ -231,7 +230,9 @@ class AnalyzeInstallStateUseCase {
                 notices.add(
                     InstallNotice.ArchitectureInfo(
                         architectures = architectures,
-                        installedArch = oldInfo?.architecture,
+                        // A split-only update keeps the installed base and its other
+                        // splits, so the selected files are not the resulting ABI set
+                        installedArch = if (isSplitUpdateMode) null else oldInfo?.architecture,
                     ),
                 )
             }
@@ -245,13 +246,19 @@ class AnalyzeInstallStateUseCase {
             val pending = pendingPermissions.toSet()
             val installed = oldInfo.permissions.toSet()
             val added = (pending - installed).sorted()
-            val removed = (installed - pending).sorted()
+            // The platform adds some permissions implicitly for legacy target SDKs;
+            // those are in the installed list without being declared, so claiming
+            // them as removed would report a change that did not happen
+            val implicit = implicitPermissions(entityToInstall.targetSdk?.toIntOrNull())
+            val removed = (installed - pending - implicit).sorted()
             if (added.isNotEmpty() || removed.isNotEmpty()) {
                 notices.add(
                     InstallNotice.PermissionChanges(
                         added = added,
                         removed = removed,
-                        addedDangerous = added.filter { it in dangerousPermissions },
+                        addedDangerous = added.filter {
+                            it in dangerousPermissions || it in entityToInstall.declaredDangerousPermissions
+                        },
                     ),
                 )
             }
@@ -277,6 +284,27 @@ class AnalyzeInstallStateUseCase {
         }
 
         return DomainInstallState(actionType, notices, isOplusOsdkIncompatible)
+    }
+
+    private fun implicitPermissions(targetSdk: Int?): Set<String> {
+        if (targetSdk == null) return emptySet()
+        return buildSet {
+            if (targetSdk <= 28) {
+                add("android.permission.ACCESS_BACKGROUND_LOCATION")
+                add("android.permission.ACCESS_MEDIA_LOCATION")
+            }
+            if (targetSdk <= 30) {
+                add("android.permission.BLUETOOTH_SCAN")
+                add("android.permission.BLUETOOTH_CONNECT")
+                add("android.permission.BLUETOOTH_ADVERTISE")
+            }
+            if (targetSdk <= 32) {
+                add("android.permission.POST_NOTIFICATIONS")
+                add("android.permission.READ_MEDIA_IMAGES")
+                add("android.permission.READ_MEDIA_VIDEO")
+                add("android.permission.READ_MEDIA_AUDIO")
+            }
+        }
     }
 
     private fun DataType?.supportsApkSignatureAnalysis() = when (this) {

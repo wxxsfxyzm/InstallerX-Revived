@@ -110,6 +110,7 @@ class XApkStrategy(
                         var parsedArch: Architecture? = null
                         var parsedArchitectures: Set<Architecture> = emptySet()
                         var parsedPermissions: List<String>? = null
+                        var parsedDeclaredDangerous: Set<String> = emptySet()
 
                         // The JSON label does not replace resources needed for a missing container icon.
                         if (resolvedLabel.isNullOrBlank() || data.networkAppNameSource == NetworkAppNameSource.ApkResources ||
@@ -128,6 +129,7 @@ class XApkStrategy(
                                 parsedArch = parsedBase.arch
                                 parsedArchitectures = parsedBase.architectures
                                 parsedPermissions = parsedBase.permissions
+                                parsedDeclaredDangerous = parsedBase.declaredDangerousPermissions
                                 // XAPK keeps the original entry entity for installation. A temporary
                                 // APK created solely for label/icon analysis is no longer needed.
                                 val parsedData = parsedBase.data
@@ -137,6 +139,17 @@ class XApkStrategy(
                                 ) {
                                     File(parsedData.path).delete()
                                 }
+                            }
+                        }
+
+                        if (parsedArch == null && parsedPermissions == null) {
+                            // Container metadata supplied label/icon, but architecture
+                            // and permission notices still need the base manifest
+                            apkParser.parseArchiveEntryMetadata(archive, entry, data, extra)?.let { metadata ->
+                                parsedArch = metadata.arch
+                                parsedArchitectures = metadata.architectures
+                                parsedPermissions = metadata.permissions
+                                parsedDeclaredDangerous = metadata.declaredDangerousPermissions
                             }
                         }
 
@@ -157,6 +170,7 @@ class XApkStrategy(
                             arch = parsedArch,
                             architectures = parsedArchitectures,
                             permissions = parsedPermissions,
+                            declaredDangerousPermissions = parsedDeclaredDangerous,
                             sourceType = extra.dataType,
                             signatureHash = signatureInfo?.primarySha256,
                             signatureInfo = signatureInfo,
