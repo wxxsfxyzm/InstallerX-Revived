@@ -294,7 +294,9 @@ class AnalyzeInstallStateUseCase {
         if (targetSdk == null) return emptySet()
         return buildSet {
             if (targetSdk <= 28) {
-                if ("android.permission.ACCESS_FINE_LOCATION" in pending) {
+                if ("android.permission.ACCESS_FINE_LOCATION" in pending ||
+                    "android.permission.ACCESS_COARSE_LOCATION" in pending
+                ) {
                     add("android.permission.ACCESS_BACKGROUND_LOCATION")
                 }
                 if ("android.permission.READ_EXTERNAL_STORAGE" in pending) {

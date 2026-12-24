@@ -222,6 +222,11 @@ class ApkParser(
         parentData: DataEntity.FileEntity,
         extra: AnalyseExtraEntity,
     ): AppEntity.BaseEntity? {
+        // Streaming a remote base APK just for notices would download it;
+        // keep the previous no-claim behavior for that source. This check
+        // must come first: a stored remote entry also resolves to a
+        // descriptor-backed entity, which would bypass a later guard.
+        if (isRemoteMetadataSource(parentData)) return null
         val entryData = zipFile.toDataEntity(entry, parentData)
         val metadataExtra = extra.copy(checkAppSignature = false)
         return try {
@@ -233,10 +238,6 @@ class ApkParser(
                         val bytes = apk.openEntry(manifest).use { readBoundedManifest(it) }
                         parseManifestBytes(bytes, entryData, metadataExtra, apk) as? AppEntity.BaseEntity
                     }
-
-                // Streaming a remote base APK just for notices would download it;
-                // keep the previous no-claim behavior for that source
-                parentData is DataEntity.FileDescriptorEntity && parentData.isNetworkSource -> null
 
                 else -> {
                     val tempFile = File.createTempFile(
@@ -940,3 +941,5 @@ private fun DataEntity.FileEntity.apkLogContext(): String = buildString {
         append(this@apkLogContext.length)
     }
 }
+
+internal fun isRemoteMetadataSource(parentData: DataEntity.FileEntity): Boolean = parentData is DataEntity.FileDescriptorEntity && parentData.isNetworkSource
