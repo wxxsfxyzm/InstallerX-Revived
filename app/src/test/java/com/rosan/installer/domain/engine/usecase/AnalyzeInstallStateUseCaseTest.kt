@@ -644,6 +644,37 @@ class AnalyzeInstallStateUseCaseTest {
                 ),
             ).isEmpty(),
         )
+        // Bluetooth legacy translation below target 31: requesting the new
+        // permission implicitly adds the legacy pair (CTS split rules)
+        assertTrue(
+            notices(
+                "30",
+                listOf("android.permission.BLUETOOTH_CONNECT"),
+                listOf(
+                    "android.permission.BLUETOOTH_CONNECT",
+                    "android.permission.BLUETOOTH",
+                    "android.permission.BLUETOOTH_ADMIN",
+                    "android.permission.POST_NOTIFICATIONS",
+                ),
+            ).isEmpty(),
+        )
+        // At target 31 the legacy pair is really removed and must show
+        assertEquals(
+            listOf(
+                "android.permission.BLUETOOTH",
+                "android.permission.BLUETOOTH_ADMIN",
+            ),
+            notices(
+                "31",
+                listOf("android.permission.BLUETOOTH_CONNECT"),
+                listOf(
+                    "android.permission.BLUETOOTH_CONNECT",
+                    "android.permission.BLUETOOTH",
+                    "android.permission.BLUETOOTH_ADMIN",
+                    "android.permission.POST_NOTIFICATIONS",
+                ),
+            ).single().removed,
+        )
         // READ_CONTACTS -> READ_CALL_LOG below target 16
         assertTrue(
             notices(

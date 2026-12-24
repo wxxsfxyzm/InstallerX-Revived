@@ -198,8 +198,8 @@ class AnalyzeInstallStateUseCase {
         // 4. Check Architecture Compatibility
         val appArch = (primaryEntity as? AppEntity.BaseEntity)?.arch
         if (appArch != null && appArch != Architecture.NONE && appArch != Architecture.UNKNOWN) {
-            val isSys64 = systemArch == Architecture.ARM64 || systemArch == Architecture.X86_64
-            val isApp32 = appArch == Architecture.ARM || appArch == Architecture.ARMEABI || appArch == Architecture.X86
+            val isSys64 = systemArch.is64Bit
+            val isApp32 = appArch.is32Bit
 
             if (isSys64 && isApp32) {
                 notices.add(InstallNotice.Arch32On64)
@@ -289,10 +289,16 @@ class AnalyzeInstallStateUseCase {
     // Split permissions are only implicit while the pending manifest still
     // requests the source permission they were split from. If the source is
     // gone too, the split permission really is being removed and must be
-    // reported. Rules mirror AOSP platform.xml split-permission entries:
-    // source -> implicit permissions, applicable below the split target SDK
-    // (null = no target limit). Applied transitively, so for example
-    // WRITE_EXTERNAL_STORAGE also implies the READ_MEDIA_* splits.
+    // reported. Rules mirror AOSP platform.xml split-permission entries as
+    // validated by CTS SplitPermissionsSystemTest, including the Bluetooth
+    // legacy-translation rules in both directions below target 31 and
+    // READ_PRIVILEGED_PHONE_STATE -> READ_PHONE_STATE: source -> implicit
+    // permissions, applicable below the split target SDK (null = no target
+    // limit). Applied transitively, so for example WRITE_EXTERNAL_STORAGE
+    // also implies the READ_MEDIA_* splits. Feature-flag-dependent health
+    // splits (BODY_SENSORS -> health.READ_HEART_RATE and similar) are
+    // deliberately excluded: they are not unconditional platform behavior,
+    // so claiming them could hide a real removal.
     private fun implicitPermissions(targetSdk: Int?, pending: Set<String>): Set<String> {
         if (targetSdk == null) return emptySet()
         val implicit = mutableSetOf<String>()
