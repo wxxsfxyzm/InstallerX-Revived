@@ -21,6 +21,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.rosan.installer.R
+import com.rosan.installer.domain.privileged.model.PrivilegedErrorType
 import com.rosan.installer.ui.family.miuix.installer.components.AppInfoSlot
 import com.rosan.installer.ui.family.miuix.installer.components.AppInfoState
 import com.rosan.installer.ui.family.miuix.widgets.MiuixErrorTextBlock
@@ -31,6 +32,7 @@ import com.rosan.installer.ui.miuix.widgets.MiuixNavigationItemWidget
 import com.rosan.installer.ui.theme.miuixSheetCardColors
 import com.rosan.installer.ui.util.isGestureNavigation
 import com.rosan.installer.ui.util.rememberErrorSuggestions
+import com.rosan.installer.util.hasErrorType
 import top.yukonga.miuix.kmp.basic.ButtonDefaults
 import top.yukonga.miuix.kmp.basic.Card
 import top.yukonga.miuix.kmp.basic.SmallTitle
@@ -70,6 +72,7 @@ fun InstallFailedContent(
                 .fillMaxWidth()
                 .navigationBarsPadding()
                 .padding(top = 8.dp, bottom = if (isGestureNavigation()) 24.dp else 0.dp),
+            horizontalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             TextButton(
                 onClick = onClose,
@@ -78,8 +81,19 @@ fun InstallFailedContent(
                     color = if (isDynamicColor) MiuixTheme.colorScheme.secondaryContainerVariant else MiuixTheme.colorScheme.secondaryVariant,
                     textColor = if (isDynamicColor) MiuixTheme.colorScheme.onSecondaryContainerVariant else MiuixTheme.colorScheme.onSecondaryVariant,
                 ),
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.weight(1f),
             )
+            // Shizuku is often started a few seconds after the install request
+            // opens. Retry the same session instead of forcing the user to
+            // reopen the package from the file manager.
+            if (currentError.hasErrorType(PrivilegedErrorType.SHIZUKU_NOT_WORK)) {
+                TextButton(
+                    onClick = { viewModel.dispatch(InstallerViewAction.Install(false)) },
+                    text = stringResource(R.string.retry),
+                    colors = ButtonDefaults.textButtonColorsPrimary(),
+                    modifier = Modifier.weight(1f),
+                )
+            }
         }
     }
 }
