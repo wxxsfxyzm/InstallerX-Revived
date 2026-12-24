@@ -570,6 +570,95 @@ class AnalyzeInstallStateUseCaseTest {
     }
 
     @Test
+    fun `complete split permission mapping does not report implicit removals`() {
+        fun notices(targetSdk: String, pending: List<String>, installed: List<String>) = AnalyzeInstallStateUseCase()(
+            currentPackage = PackageAnalysisResult(
+                packageName = "example.app",
+                sessionMode = SessionMode.Single,
+                appEntities = listOf(
+                    SelectInstallEntity(
+                        AppEntity.BaseEntity(
+                            packageName = "example.app", sharedUserId = null,
+                            data = DataEntity.FileEntity("base.apk"), versionCode = 2,
+                            versionName = "2", label = "Example", icon = null,
+                            targetSdk = targetSdk, minSdk = "28", permissions = pending,
+                        ),
+                        true,
+                    ),
+                ),
+                installedAppInfo = InstalledAppInfo(
+                    "example.app", null, "Example", 1, "1", null, 28,
+                    targetSdk.toInt(), permissions = installed,
+                ),
+                signatureCheckPerformed = false,
+                signatureMatchStatus = SignatureMatchStatus.MATCH,
+                identityStatus = PackageIdentityStatus.NOT_APPLICABLE,
+            ),
+            entityToInstall = AppEntity.BaseEntity(
+                packageName = "example.app", sharedUserId = null,
+                data = DataEntity.FileEntity("base.apk"), versionCode = 2,
+                versionName = "2", label = "Example", icon = null,
+                targetSdk = targetSdk, minSdk = "28", permissions = pending,
+            ),
+            primaryEntity = null,
+            isSplitUpdateMode = false,
+            containerType = DataType.APK,
+            systemArch = Architecture.ARM64,
+            systemSdkInt = 36,
+            checkAppSignature = false,
+        ).notices.filterIsInstance<InstallNotice.PermissionChanges>()
+
+        // FINE -> COARSE has no target SDK limit
+        assertTrue(
+            notices(
+                "36",
+                listOf("android.permission.ACCESS_FINE_LOCATION"),
+                listOf(
+                    "android.permission.ACCESS_FINE_LOCATION",
+                    "android.permission.ACCESS_COARSE_LOCATION",
+                ),
+            ).isEmpty(),
+        )
+        // WRITE -> READ -> READ_MEDIA_* applies transitively
+        assertTrue(
+            notices(
+                "32",
+                listOf("android.permission.WRITE_EXTERNAL_STORAGE"),
+                listOf(
+                    "android.permission.WRITE_EXTERNAL_STORAGE",
+                    "android.permission.READ_EXTERNAL_STORAGE",
+                    "android.permission.READ_MEDIA_IMAGES",
+                    "android.permission.POST_NOTIFICATIONS",
+                ),
+            ).isEmpty(),
+        )
+        // BODY_SENSORS -> BODY_SENSORS_BACKGROUND below target 33
+        assertTrue(
+            notices(
+                "32",
+                listOf("android.permission.BODY_SENSORS"),
+                listOf(
+                    "android.permission.BODY_SENSORS",
+                    "android.permission.BODY_SENSORS_BACKGROUND",
+                    "android.permission.POST_NOTIFICATIONS",
+                ),
+            ).isEmpty(),
+        )
+        // READ_CONTACTS -> READ_CALL_LOG below target 16
+        assertTrue(
+            notices(
+                "15",
+                listOf("android.permission.READ_CONTACTS"),
+                listOf(
+                    "android.permission.READ_CONTACTS",
+                    "android.permission.READ_CALL_LOG",
+                    "android.permission.POST_NOTIFICATIONS",
+                ),
+            ).isEmpty(),
+        )
+    }
+
+    @Test
     fun `explicit removal of split permission source is reported`() {
         // Pending target 28 drops ACCESS_FINE_LOCATION, so the split
         // ACCESS_BACKGROUND_LOCATION really is removed too and must show

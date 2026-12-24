@@ -287,42 +287,159 @@ class AnalyzeInstallStateUseCase {
     }
 
     // Split permissions are only implicit while the pending manifest still
-    // requests the source permission they were split from (platform.xml
-    // split-permission rules). If the source is gone too, the split
-    // permission really is being removed and must be reported.
+    // requests the source permission they were split from. If the source is
+    // gone too, the split permission really is being removed and must be
+    // reported. Rules mirror AOSP platform.xml split-permission entries:
+    // source -> implicit permissions, applicable below the split target SDK
+    // (null = no target limit). Applied transitively, so for example
+    // WRITE_EXTERNAL_STORAGE also implies the READ_MEDIA_* splits.
     private fun implicitPermissions(targetSdk: Int?, pending: Set<String>): Set<String> {
         if (targetSdk == null) return emptySet()
-        return buildSet {
-            if (targetSdk <= 28) {
-                if ("android.permission.ACCESS_FINE_LOCATION" in pending ||
-                    "android.permission.ACCESS_COARSE_LOCATION" in pending
+        val implicit = mutableSetOf<String>()
+        // Granted implicitly to every legacy-target app, no source permission
+        if (targetSdk <= 32) implicit += "android.permission.POST_NOTIFICATIONS"
+        var changed = true
+        while (changed) {
+            changed = false
+            val sources = pending + implicit
+            for ((source, splitTargetSdk, generated) in SPLIT_PERMISSIONS) {
+                if (source in sources &&
+                    (splitTargetSdk == null || targetSdk < splitTargetSdk) &&
+                    implicit.addAll(generated)
                 ) {
-                    add("android.permission.ACCESS_BACKGROUND_LOCATION")
-                }
-                if ("android.permission.READ_EXTERNAL_STORAGE" in pending) {
-                    add("android.permission.ACCESS_MEDIA_LOCATION")
-                }
-            }
-            if (targetSdk <= 30 &&
-                (
-                    "android.permission.BLUETOOTH" in pending ||
-                        "android.permission.BLUETOOTH_ADMIN" in pending
-                    )
-            ) {
-                add("android.permission.BLUETOOTH_SCAN")
-                add("android.permission.BLUETOOTH_CONNECT")
-                add("android.permission.BLUETOOTH_ADVERTISE")
-            }
-            if (targetSdk <= 32) {
-                // Granted implicitly to every legacy-target app, no source
-                add("android.permission.POST_NOTIFICATIONS")
-                if ("android.permission.READ_EXTERNAL_STORAGE" in pending) {
-                    add("android.permission.READ_MEDIA_IMAGES")
-                    add("android.permission.READ_MEDIA_VIDEO")
-                    add("android.permission.READ_MEDIA_AUDIO")
+                    changed = true
                 }
             }
         }
+        return implicit
+    }
+
+    private data class SplitPermissionRule(
+        val source: String,
+        val splitTargetSdk: Int?,
+        val generated: List<String>,
+    )
+
+    private companion object {
+        val SPLIT_PERMISSIONS = listOf(
+            SplitPermissionRule(
+                "android.permission.ACCESS_FINE_LOCATION",
+                null,
+                listOf("android.permission.ACCESS_COARSE_LOCATION"),
+            ),
+            SplitPermissionRule(
+                "android.permission.WRITE_EXTERNAL_STORAGE",
+                null,
+                listOf("android.permission.READ_EXTERNAL_STORAGE"),
+            ),
+            SplitPermissionRule(
+                "android.permission.READ_PRIVILEGED_PHONE_STATE",
+                null,
+                listOf("android.permission.READ_PHONE_STATE"),
+            ),
+            SplitPermissionRule(
+                "android.permission.READ_CONTACTS",
+                16,
+                listOf("android.permission.READ_CALL_LOG"),
+            ),
+            SplitPermissionRule(
+                "android.permission.WRITE_CONTACTS",
+                16,
+                listOf("android.permission.WRITE_CALL_LOG"),
+            ),
+            SplitPermissionRule(
+                "android.permission.ACCESS_FINE_LOCATION",
+                29,
+                listOf("android.permission.ACCESS_BACKGROUND_LOCATION"),
+            ),
+            SplitPermissionRule(
+                "android.permission.ACCESS_COARSE_LOCATION",
+                29,
+                listOf("android.permission.ACCESS_BACKGROUND_LOCATION"),
+            ),
+            SplitPermissionRule(
+                "android.permission.READ_EXTERNAL_STORAGE",
+                29,
+                listOf("android.permission.ACCESS_MEDIA_LOCATION"),
+            ),
+            SplitPermissionRule(
+                "android.permission.WRITE_EXTERNAL_STORAGE",
+                29,
+                listOf("android.permission.ACCESS_MEDIA_LOCATION"),
+            ),
+            SplitPermissionRule(
+                "android.permission.BLUETOOTH",
+                31,
+                listOf(
+                    "android.permission.BLUETOOTH_SCAN",
+                    "android.permission.BLUETOOTH_CONNECT",
+                    "android.permission.BLUETOOTH_ADVERTISE",
+                ),
+            ),
+            SplitPermissionRule(
+                "android.permission.BLUETOOTH_ADMIN",
+                31,
+                listOf(
+                    "android.permission.BLUETOOTH_SCAN",
+                    "android.permission.BLUETOOTH_CONNECT",
+                    "android.permission.BLUETOOTH_ADVERTISE",
+                ),
+            ),
+            SplitPermissionRule(
+                "android.permission.BLUETOOTH_CONNECT",
+                31,
+                listOf(
+                    "android.permission.BLUETOOTH",
+                    "android.permission.BLUETOOTH_ADMIN",
+                ),
+            ),
+            SplitPermissionRule(
+                "android.permission.BLUETOOTH_SCAN",
+                31,
+                listOf(
+                    "android.permission.BLUETOOTH",
+                    "android.permission.BLUETOOTH_ADMIN",
+                ),
+            ),
+            SplitPermissionRule(
+                "android.permission.BODY_SENSORS",
+                33,
+                listOf("android.permission.BODY_SENSORS_BACKGROUND"),
+            ),
+            SplitPermissionRule(
+                "android.permission.READ_EXTERNAL_STORAGE",
+                33,
+                listOf(
+                    "android.permission.READ_MEDIA_IMAGES",
+                    "android.permission.READ_MEDIA_VIDEO",
+                    "android.permission.READ_MEDIA_AUDIO",
+                ),
+            ),
+            SplitPermissionRule(
+                "android.permission.WRITE_EXTERNAL_STORAGE",
+                33,
+                listOf(
+                    "android.permission.READ_MEDIA_IMAGES",
+                    "android.permission.READ_MEDIA_VIDEO",
+                    "android.permission.READ_MEDIA_AUDIO",
+                ),
+            ),
+            SplitPermissionRule(
+                "android.permission.ACCESS_MEDIA_LOCATION",
+                34,
+                listOf("android.permission.READ_MEDIA_VISUAL_USER_SELECTED"),
+            ),
+            SplitPermissionRule(
+                "android.permission.READ_MEDIA_IMAGES",
+                34,
+                listOf("android.permission.READ_MEDIA_VISUAL_USER_SELECTED"),
+            ),
+            SplitPermissionRule(
+                "android.permission.READ_MEDIA_VIDEO",
+                34,
+                listOf("android.permission.READ_MEDIA_VISUAL_USER_SELECTED"),
+            ),
+        )
     }
 
     private fun DataType?.supportsApkSignatureAnalysis() = when (this) {
