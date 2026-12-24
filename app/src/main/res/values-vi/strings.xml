@@ -190,7 +190,6 @@
     <string name="installer_live_channel_short_text_install_failed">Thất bại</string>
     <string name="installer_uninstall_app">Gỡ cài đặt Ứng dụng</string>
     <string name="installer_uninstalling">Đang gỡ cài đặt</string>
-    <string name="uninstall_authorizer_tip">Trình gỡ cài đặt luôn sử dụng trình uỷ quyền được đặt trong hồ sơ mặc định</string>
     <string name="uninstall_keep_data">Giữ lại Dữ liệu</string>
     <string name="uninstall_keep_data_desc">Dữ liệu và bộ nhớ đệm của ứng dụng sẽ được giữ lại</string>
     <string name="uninstall_all_users">Cho Tất cả Người dùng</string>

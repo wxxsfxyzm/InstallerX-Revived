@@ -559,7 +559,6 @@
     <string name="uninstaller_settings_desc">Altere as configurações globais do desinstalador</string>
     <string name="installer_settings_auto_clear_time_never_desc">Nunca limpar a notificação de instalação bem-sucedida</string>
     <string name="installer_settings_auto_clear_time_seconds_format_desc">Limpar a notificação de conclusão da instalação após %d segundos</string>
-    <string name="uninstall_authorizer_tip">O desinstalador utiliza sempre o autorizador definido no perfil padrão</string>
     <string name="uninstall_all_users_disabled">A desinstalação para todos os usuários foi desativada</string>
     <string name="uninstall_system_app_disabled">A remoção de apps do sistema foi desativada</string>
     <string name="uninstall_call_uninstaller">Invocar desinstalador</string>

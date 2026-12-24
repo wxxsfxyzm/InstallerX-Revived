@@ -542,7 +542,6 @@
     <string name="installer_splits_only_tip">Выбран только split APKs. Они будут добавлены в существующее приложение</string>
     <string name="installer_install_confirm">Подтверждение установки</string>
     <string name="installer_notification_tap_to_disable">Нажмите на сервисных уведомлениях для их отключения</string>
-    <string name="uninstall_authorizer_tip">Деинсталлятор всегда использует авторизатор, заданный в профиле по умолчанию</string>
     <string name="uninstall_all_users_disabled">Удаление для всех пользователей было отключено</string>
     <string name="uninstall_system_app_disabled">Удаление системных приложений было отключено</string>
     <string name="uninstall_call_uninstaller">Вызвать деинсталлятор</string>

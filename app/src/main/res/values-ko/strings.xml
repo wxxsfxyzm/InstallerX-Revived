@@ -413,7 +413,6 @@
     <string name="installer_live_channel_short_text_install_failed">실패</string>
     <string name="installer_uninstall_app">앱 제거</string>
     <string name="installer_uninstalling">제거 중</string>
-    <string name="uninstall_authorizer_tip">제거 시 항상 기본 프로필에 설정된 권한 방식을 사용합니다</string>
     <string name="uninstall_keep_data">데이터 유지</string>
     <string name="uninstall_keep_data_desc">앱 데이터와 캐시가 유지됩니다</string>
     <string name="uninstall_all_users">모든 사용자</string>

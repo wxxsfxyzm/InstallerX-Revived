@@ -407,7 +407,6 @@
     <string name="installer_live_channel_short_text_install_failed">Falhou</string>
     <string name="installer_uninstall_app">Desinstalar App</string>
     <string name="installer_uninstalling">A desinstalar</string>
-    <string name="uninstall_authorizer_tip">O desinstalador utiliza sempre o autorizador definido no perfil padrão</string>
     <string name="uninstall_keep_data">Manter os Dados</string>
     <string name="uninstall_keep_data_desc">Os dados e o cache da app serão mantidos</string>
     <string name="uninstall_all_users">Para Todos os Utilizadores</string>

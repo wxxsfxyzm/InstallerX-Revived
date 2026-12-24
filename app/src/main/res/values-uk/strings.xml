@@ -384,7 +384,6 @@
     <string name="installer_live_channel_short_text_install_failed">Не вдалося</string>
     <string name="installer_uninstall_app">Деінсталювати застосунок</string>
     <string name="installer_uninstalling">Деінсталювання</string>
-    <string name="uninstall_authorizer_tip">Деінсталятор завжди використовує авторизатор, заданий у профілі за замовчуванням</string>
     <string name="installer_running">InstallerX Revived працює</string>
     <string name="installer_version_short">Вер. %1$s (%2$s)</string>
     <string name="installer_version_name_label">Ім\'я Версії:</string>

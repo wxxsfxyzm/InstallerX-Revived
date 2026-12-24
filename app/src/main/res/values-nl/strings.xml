@@ -560,7 +560,6 @@
     <string name="installer_settings_auto_clear_time_never_desc">Nooit de melding van succesvolle installatie verwijderen</string>
     <string name="installer_settings_auto_clear_time_seconds_format_desc">Verwijder melding van succesvolle installatie na %d seconden</string>
     <string name="installer_notification_tap_to_disable">Voorgrondservicemelding, klik om uit te schakelen</string>
-    <string name="uninstall_authorizer_tip">De verwijderaar gebruikt altijd de autorisatiegever die is ingesteld in het standaardprofiel</string>
     <string name="uninstall_all_users_disabled">Verwijdering voor alle gebruikers was uitgeschakeld</string>
     <string name="uninstall_system_app_disabled">Het verwijderen van systeemapps was uitgeschakeld</string>
     <string name="uninstall_call_uninstaller">Verwijderaar aanroepen</string>

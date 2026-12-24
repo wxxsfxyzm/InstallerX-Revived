@@ -549,7 +549,6 @@
     <string name="installer_live_channel_short_text_install_failed">Nieudane</string>
     <string name="installer_uninstall_app">Odinstaluj aplikację</string>
     <string name="installer_uninstalling">Odinstalowywanie</string>
-    <string name="uninstall_authorizer_tip">Deinstalator zawsze używa autoryzatora ustawionego w domyślnym profilu</string>
     <string name="uninstall_keep_data">Zachowaj dane</string>
     <string name="uninstall_keep_data_desc">Dane aplikacji i pamięć podręczna zostaną zachowane</string>
     <string name="uninstall_all_users">Dla wszystkich użytkowników</string>

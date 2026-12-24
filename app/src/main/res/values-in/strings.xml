@@ -261,7 +261,6 @@
     <string name="installer_live_channel_short_text_install_failed">Gagal</string>
     <string name="installer_uninstall_app">Copot Aplikasi</string>
     <string name="installer_uninstalling">Mencopot</string>
-    <string name="uninstall_authorizer_tip">Uninstall selalu menggunakan set otorisasi pada profil semula</string>
     <string name="uninstall_keep_data">Simpan Data</string>
     <string name="uninstall_keep_data_desc">Data dan cache aplikasi akan tetap tersimpan</string>
     <string name="uninstall_all_users">Untuk Semua Pengguna</string>

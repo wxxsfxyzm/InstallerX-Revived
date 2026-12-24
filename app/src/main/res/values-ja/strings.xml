@@ -208,7 +208,6 @@
     <string name="installer_live_channel_short_text_install_failed">失敗</string>
     <string name="installer_uninstall_app">アプリをアンインストール</string>
     <string name="installer_uninstalling">アンインストール中</string>
-    <string name="uninstall_authorizer_tip">アンインストーラーは常にデフォルト プロファイルに設定された承認ツールを使用します</string>
     <string name="uninstall_keep_data">データを保持</string>
     <string name="uninstall_keep_data_desc">アプリデータとキャッシュは保持されます</string>
     <string name="installer_background_channel_name">バックグラウンド通知</string>

@@ -564,7 +564,6 @@
     <string name="installer_splits_only_tip">僅選取拆分 APK，將會加入至現有應用程式中</string>
     <string name="installer_install_confirm">安裝確認</string>
     <string name="installer_notification_tap_to_disable">前景服務通知，點擊以停用</string>
-    <string name="uninstall_authorizer_tip">解除安裝時始終使用預設設定檔中的授權方式</string>
     <string name="uninstall_all_users_disabled">已停用「為所有使用者解除安裝」功能</string>
     <string name="uninstall_system_app_disabled">已停用卸載系統應用程式</string>
     <string name="uninstall_call_uninstaller">呼叫解除安裝器</string>

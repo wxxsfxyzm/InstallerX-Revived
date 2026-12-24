@@ -592,7 +592,6 @@
     <string name="installer_notification_desc">Arka plan servis bildirimi, işe yaramaz</string>
     <string name="installer_live_channel_name_desc">Yükleme ilerlemesini canlı güncelleme olarak gösterir</string>
     <string name="installer_live_channel_short_text_pending_install">Beklemede</string>
-    <string name="uninstall_authorizer_tip">Kaldırıcı her zaman varsayılan profilde ayarlanmış yetkilendiriciyi kullanır</string>
     <string name="uninstall_all_users_disabled">Tüm kullanıcılar için kaldırma devre dışı bırakıldı</string>
     <string name="uninstall_system_app_disabled">Sistem uygulaması kaldırma devre dışı bırakıldı</string>
     <string name="uninstall_call_uninstaller">Kaldırıcıyı çağır</string>

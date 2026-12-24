@@ -533,7 +533,6 @@
     <string name="installer_install_confirm">Confirmar Instalación</string>
     <string name="installer_installing_module">Instalando Módulo</string>
     <string name="installer_install_complete">Instalación Completada</string>
-    <string name="uninstall_authorizer_tip">El desinstalador siempre usa el autorizador establecido en el perfil predeterminado</string>
     <string name="uninstall_all_users_disabled">La desinstalación para todos los usuarios fue desactivada</string>
     <string name="uninstall_call_uninstaller">Llamar al desinstalador</string>
     <string name="uninstall_call_uninstaller_manually">Llamar a desinstalador manualmente</string>

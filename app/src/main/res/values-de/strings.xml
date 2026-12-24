@@ -560,7 +560,6 @@
     <string name="config_install_reason_device_setup">Geräteeinrichtung</string>
     <string name="config_error_package_name_empty">Paketname darf nicht leer sein</string>
     <string name="installer_notification_tap_to_disable">Benachrichtigung für den Vordergrunddienst, tippen Sie zum Deaktivieren.</string>
-    <string name="uninstall_authorizer_tip">Uninstaller verwenden Sie immer den Authorizer im Standardprofil eingestellt</string>
     <string name="uninstall_all_users_disabled">Die Deinstallation für alle Benutzer wurde deaktiviert</string>
     <string name="uninstall_system_app_disabled">Die Entfernung der System-App wurde deaktiviert</string>
     <string name="uninstall_call_uninstaller">Ruf Deinstaller an</string>
