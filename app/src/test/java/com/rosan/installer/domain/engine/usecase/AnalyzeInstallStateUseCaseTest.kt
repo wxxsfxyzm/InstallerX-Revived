@@ -516,8 +516,11 @@ class AnalyzeInstallStateUseCaseTest {
                 identityStatus = PackageIdentityStatus.NOT_APPLICABLE,
             ),
             entityToInstall = base,
-            primaryEntity = null, isSplitUpdateMode = false,
-            containerType = DataType.APK, systemArch = Architecture.ARM64, systemSdkInt = 36,
+            primaryEntity = null,
+            isSplitUpdateMode = false,
+            containerType = DataType.APK,
+            systemArch = Architecture.ARM64,
+            systemSdkInt = 36,
             checkAppSignature = false,
         ).notices.filterIsInstance<InstallNotice.PermissionChanges>()
         assertTrue(notices.isEmpty())
