@@ -64,4 +64,18 @@ class ApkArchitectureScanTest {
             )
         }
     }
+
+    @Test
+    fun `nested APK streams report native libraries without a temp file`() {
+        val nested = File(tempDirectory, "feature.apk")
+        ZipOutputStream(nested.outputStream()).use { zip ->
+            zip.putNextEntry(ZipEntry("lib/armeabi-v7a/libfoo.so"))
+            zip.write(byteArrayOf(0x7f, 0x45, 0x4c, 0x46))
+            zip.closeEntry()
+        }
+
+        nested.inputStream().use { input ->
+            assertEquals(setOf(Architecture.ARM), analyseApkArchitectures(input))
+        }
+    }
 }

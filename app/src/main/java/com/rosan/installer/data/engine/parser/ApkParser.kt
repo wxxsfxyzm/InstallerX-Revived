@@ -26,10 +26,13 @@ import com.rosan.installer.domain.engine.model.packageinfo.AppEntity
 import com.rosan.installer.domain.engine.model.packageinfo.XposedModuleInfo
 import com.rosan.installer.domain.engine.model.source.AnalysisMaterializationPolicy
 import com.rosan.installer.domain.engine.model.source.DataEntity
+import com.rosan.installer.domain.engine.model.source.SplitMetadata
 import com.rosan.installer.domain.settings.model.preferences.NetworkAppNameSource
 import java.io.File
 import java.io.IOException
+import java.io.InputStream
 import java.util.UUID
+import java.util.zip.ZipInputStream
 import kotlinx.coroutines.CancellationException
 import org.xmlpull.v1.XmlPullParser
 import org.xmlpull.v1.XmlPullParserException
@@ -221,39 +224,69 @@ class ApkParser(
         extra: AnalyseExtraEntity,
     ): Set<Architecture>? {
         if (isRemoteMetadataSource(parentData)) return null
-        val entryData = zipFile.toDataEntity(entry, parentData)
         return try {
-            when {
-                entryData is DataEntity.FileDescriptorEntity ->
-                    unifiedZipFileProvider.open(entryData, allowLocalHeaderFallback = false).use { apk ->
-                        analyseArchitectures(apk)
-                    }
+            zipFile.openEntry(entry).use { input ->
+                analyseApkArchitectures(input)
+            }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (streamError: Exception) {
+            Timber.d(streamError, "ApkParser: Streaming split architecture scan failed for ${entry.name}")
+            scanArchiveEntryArchitecturesFromCache(zipFile, entry, extra)
+        }
+    }
 
-                else -> {
-                    val tempFile = File.createTempFile(
-                        "anl_arch_${UUID.randomUUID()}",
-                        ".apk",
-                        File(extra.cacheDirectory),
-                    )
-                    try {
-                        zipFile.openEntry(entry).use { input ->
-                            tempFile.outputStream().use { output ->
-                                input.copyTo(output, ANALYSIS_COPY_BUFFER_SIZE)
-                            }
-                        }
-                        unifiedZipFileProvider.open(DataEntity.FileEntity(tempFile.absolutePath)).use { apk ->
-                            analyseArchitectures(apk)
-                        }
-                    } finally {
-                        tempFile.delete()
-                    }
+    /**
+     * Resolves a split's native ABI set without scanning config splits whose
+     * architecture or non-native role is already known from the filename.
+     */
+    fun scanSplitArchitecturesIfNeeded(
+        metadata: SplitMetadata,
+        zipFile: UnifiedZipFile,
+        entry: UnifiedZipEntry,
+        parentData: DataEntity.FileEntity,
+        extra: AnalyseExtraEntity,
+    ): Pair<Set<Architecture>, Boolean> {
+        if (!metadata.requiresNativeLibraryScan()) {
+            return emptySet<Architecture>() to true
+        }
+        val parsed = analyseArchiveEntryArchitectures(zipFile, entry, parentData, extra)
+        return parsed.orEmpty() to (parsed != null)
+    }
+
+    private fun scanArchiveEntryArchitecturesFromCache(
+        zipFile: UnifiedZipFile,
+        entry: UnifiedZipEntry,
+        extra: AnalyseExtraEntity,
+    ): Set<Architecture>? {
+        val cacheDirectory = File(extra.cacheDirectory)
+        if (!cacheDirectory.exists() && !cacheDirectory.mkdirs()) {
+            Timber.w("ApkParser: Unable to create split architecture cache directory: ${extra.cacheDirectory}")
+            return null
+        }
+        val tempFile = File.createTempFile(
+            "anl_arch_${UUID.randomUUID()}",
+            ".apk",
+            cacheDirectory,
+        )
+        return try {
+            zipFile.openEntry(entry).use { input ->
+                tempFile.outputStream().use { output ->
+                    input.copyTo(output, ANALYSIS_COPY_BUFFER_SIZE)
                 }
+            }
+            unifiedZipFileProvider.open(DataEntity.FileEntity(tempFile.absolutePath)).use { apk ->
+                analyseArchitectures(apk)
             }
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
             Timber.w(e, "ApkParser: Split architecture analysis failed for ${entry.name}")
             null
+        } finally {
+            if (!tempFile.delete() && tempFile.exists()) {
+                Timber.w("ApkParser: Failed to delete split architecture temp file: ${tempFile.path}")
+            }
         }
     }
 
@@ -983,11 +1016,26 @@ private fun DataEntity.FileEntity.apkLogContext(): String = buildString {
 internal fun isRemoteMetadataSource(parentData: DataEntity.FileEntity): Boolean = parentData is DataEntity.FileDescriptorEntity && parentData.isNetworkSource
 
 /** Every native ABI shipped as a `.so` under lib/<abi>/, empty when the APK has no native libraries. */
-internal fun analyseApkArchitectures(entries: Iterable<UnifiedZipEntry>): Set<Architecture> {
+internal fun analyseApkArchitectures(entries: Iterable<UnifiedZipEntry>): Set<Architecture> = analyseApkArchitectureNames(entries.map { it.name to it.isDirectory })
+
+/** Scan a nested APK stream without extracting it to a temp file. */
+internal fun analyseApkArchitectures(input: InputStream): Set<Architecture> {
+    val entries = mutableListOf<Pair<String, Boolean>>()
+    ZipInputStream(input).use { zip ->
+        var entry = zip.nextEntry
+        while (entry != null) {
+            entries += entry.name to (entry.isDirectory || entry.name.endsWith("/"))
+            zip.closeEntry()
+            entry = zip.nextEntry
+        }
+    }
+    return analyseApkArchitectureNames(entries)
+}
+
+internal fun analyseApkArchitectureNames(entries: Iterable<Pair<String, Boolean>>): Set<Architecture> {
     val apkArchs = mutableSetOf<Architecture>()
-    entries.forEach { entry ->
-        if (entry.isDirectory) return@forEach
-        val name = entry.name
+    entries.forEach { (name, isDirectory) ->
+        if (isDirectory) return@forEach
         if (name.startsWith("lib/") && name.endsWith(".so") && name.count { it == '/' } >= 2) {
             Architecture.fromArchString(name.split('/')[1])
                 .takeIf { it != Architecture.UNKNOWN }

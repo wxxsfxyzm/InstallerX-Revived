@@ -249,6 +249,7 @@ class AnalyzeInstallStateUseCase {
                             oldInfo == null || oldInfo.isUninstalled || oldInfo.isArchived -> null
                             else -> oldInfo.architecture
                         },
+                        nativeLibrariesUnknown = nativeLibrariesUnknown,
                     ),
                 )
             }

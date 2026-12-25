@@ -124,6 +124,22 @@ class InstallStateUiMapperTest {
         assertEquals("No native code", nativeFreeUpdate.shortLabel)
         assertTrue(nativeFreeUpdate.fullDescription.contains("installed app runs with arm64-v8a"))
         assertEquals(Color.Gray, nativeFreeUpdate.color)
+
+        val incomplete = InstallStateUiMapper(resources()).mapToUiState(
+            DomainInstallState(
+                InstallActionType.UPGRADE,
+                listOf(
+                    InstallNotice.ArchitectureInfo(
+                        architectures = setOf(Architecture.ARM64),
+                        installedArch = Architecture.ARM,
+                        nativeLibrariesUnknown = true,
+                    ),
+                ),
+            ),
+        ).notices.single()
+        assertEquals("arm64-v8a", incomplete.shortLabel)
+        assertFalse(incomplete.fullDescription.contains("installed app runs with"))
+        assertEquals(Color.Blue, incomplete.color)
     }
 
     @Test

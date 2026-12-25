@@ -85,7 +85,8 @@ class XApkStrategy(
                     val entity = if (!splitName.isNullOrEmpty()) {
                         val metadata = splitName.parseSplitMetadata()
 
-                        val parsedArchitectures = apkParser.analyseArchiveEntryArchitectures(
+                        val (parsedArchitectures, architecturesParsed) = apkParser.scanSplitArchitecturesIfNeeded(
+                            metadata,
                             archive,
                             entry,
                             data,
@@ -107,8 +108,8 @@ class XApkStrategy(
                             } else {
                                 null
                             },
-                            parsedArchitectures = parsedArchitectures.orEmpty(),
-                            architecturesParsed = parsedArchitectures != null,
+                            parsedArchitectures = parsedArchitectures,
+                            architecturesParsed = architecturesParsed,
                         )
                     } else {
                         // Handle Base APK

@@ -93,7 +93,10 @@ class InstalledAppInfoProviderImpl(
 }
 
 /** Permissions the platform added implicitly, per requestedPermissionsFlags. */
-internal fun PackageInfo.implicitRequestedPermissions(): List<String> {
+internal fun PackageInfo.implicitRequestedPermissions(
+    sdkInt: Int = Build.VERSION.SDK_INT,
+): List<String> {
+    if (sdkInt < Build.VERSION_CODES.UPSIDE_DOWN_CAKE) return emptyList()
     val permissions = requestedPermissions ?: return emptyList()
     val flags = requestedPermissionsFlags ?: return emptyList()
     return permissions.filterIndexed { index, _ ->

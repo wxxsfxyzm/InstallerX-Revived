@@ -149,7 +149,8 @@ class InstallStateUiMapper(private val resources: InstallNoticeResources) {
             val installedArch = notice.installedArch
             // An empty set here means a known native-free package, which also
             // drops the ABI the installed app currently runs with
-            val architectureChanged = installedArch != null &&
+            val architectureChanged = !notice.nativeLibrariesUnknown &&
+                installedArch != null &&
                 installedArch !in notice.architectures
             NoticeModel(
                 shortLabel = when {

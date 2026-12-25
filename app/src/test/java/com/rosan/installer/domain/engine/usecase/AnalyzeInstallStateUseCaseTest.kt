@@ -929,6 +929,50 @@ class AnalyzeInstallStateUseCaseTest {
     }
 
     @Test
+    fun `unreadable selected split does not warn that a known base ABI changed`() {
+        val base = AppEntity.BaseEntity(
+            packageName = "example.app", sharedUserId = null,
+            data = DataEntity.FileEntity("base.apk"), versionCode = 2, versionName = "2",
+            label = "Example", icon = null, targetSdk = "36", minSdk = "28",
+            arch = Architecture.ARM64,
+            architectures = setOf(Architecture.ARM64),
+        )
+        val feature = AppEntity.SplitEntity(
+            packageName = base.packageName,
+            data = DataEntity.FileEntity("feature.apk"),
+            splitName = "feature",
+            targetSdk = "36",
+            minSdk = "28",
+            arch = null,
+        )
+        val notice = AnalyzeInstallStateUseCase()(
+            currentPackage = PackageAnalysisResult(
+                packageName = base.packageName,
+                sessionMode = SessionMode.Single,
+                appEntities = listOf(SelectInstallEntity(base, true), SelectInstallEntity(feature, true)),
+                installedAppInfo = InstalledAppInfo(
+                    "example.app", null, "Example", 1, "1", null, 28, 36,
+                    architecture = Architecture.ARM,
+                ),
+                signatureCheckPerformed = false,
+                signatureMatchStatus = SignatureMatchStatus.MATCH,
+                identityStatus = PackageIdentityStatus.NOT_APPLICABLE,
+            ),
+            entityToInstall = base,
+            primaryEntity = base,
+            isSplitUpdateMode = false,
+            containerType = DataType.APKS,
+            systemArch = Architecture.ARM64,
+            systemSdkInt = 36,
+            checkAppSignature = false,
+        ).notices.filterIsInstance<InstallNotice.ArchitectureInfo>().single()
+
+        assertEquals(setOf(Architecture.ARM64), notice.architectures)
+        assertEquals(Architecture.ARM, notice.installedArch)
+        assertTrue(notice.nativeLibrariesUnknown)
+    }
+
+    @Test
     fun `implicit permissions fall back to minSdk and respect the device SDK`() {
         fun notices(
             targetSdk: String?,

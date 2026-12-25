@@ -46,6 +46,9 @@ sealed interface InstallNotice {
     data class ArchitectureInfo(
         val architectures: Set<Architecture>,
         val installedArch: Architecture? = null,
+        // True when a selected split's native libraries could not be read, so a
+        // missing installed ABI is not yet evidence of an architecture change
+        val nativeLibrariesUnknown: Boolean = false,
     ) : InstallNotice
     data class Emulated(val appArch: Architecture, val sysArch: Architecture) : InstallNotice
 
