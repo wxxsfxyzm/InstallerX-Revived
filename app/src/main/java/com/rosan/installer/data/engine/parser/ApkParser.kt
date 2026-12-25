@@ -26,10 +26,13 @@ import com.rosan.installer.domain.engine.model.packageinfo.AppEntity
 import com.rosan.installer.domain.engine.model.packageinfo.XposedModuleInfo
 import com.rosan.installer.domain.engine.model.source.AnalysisMaterializationPolicy
 import com.rosan.installer.domain.engine.model.source.DataEntity
+import com.rosan.installer.domain.engine.model.source.SplitMetadata
 import com.rosan.installer.domain.settings.model.preferences.NetworkAppNameSource
 import java.io.File
 import java.io.IOException
+import java.io.InputStream
 import java.util.UUID
+import java.util.zip.ZipInputStream
 import kotlinx.coroutines.CancellationException
 import org.xmlpull.v1.XmlPullParser
 import org.xmlpull.v1.XmlPullParserException
@@ -83,11 +86,9 @@ class ApkParser(
             }
 
             val architectureStartedAt = System.nanoTime()
-            val bestArch = archive?.let {
-                analyseAndSelectBestArchitecture(it, DeviceConfig.supportedArchitectures)
-            }
+            val architectures = archive?.let { analyseArchitectures(it) }
             Timber.d(
-                "ApkParser: Selected Arch for $sourceContext is $bestArch " +
+                "ApkParser: Architectures for $sourceContext are $architectures " +
                     "in ${architectureStartedAt.elapsedMillis()} ms",
             )
 
@@ -112,7 +113,7 @@ class ApkParser(
                                     path,
                                     data,
                                     extra,
-                                    bestArch ?: Architecture.UNKNOWN,
+                                    architectures,
                                 )
                             }
                         } else {
@@ -124,7 +125,7 @@ class ApkParser(
                                 path,
                                 data,
                                 extra,
-                                bestArch ?: Architecture.UNKNOWN,
+                                architectures,
                             )
                         }
                     } finally {
@@ -211,6 +212,150 @@ class ApkParser(
         }
     }
 
+    /**
+     * Lists native ABIs inside a split APK without loading its manifest, resources,
+     * or signatures. Returns null when the ZIP cannot be inspected, so callers can
+     * treat the ABI set as unknown instead of native-free.
+     */
+    fun analyseArchiveEntryArchitectures(
+        zipFile: UnifiedZipFile,
+        entry: UnifiedZipEntry,
+        parentData: DataEntity.FileEntity,
+        extra: AnalyseExtraEntity,
+    ): Set<Architecture>? {
+        if (isRemoteMetadataSource(parentData)) return null
+        return try {
+            zipFile.openEntry(entry).use { input ->
+                analyseApkArchitectures(input)
+            }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (streamError: Exception) {
+            Timber.d(streamError, "ApkParser: Streaming split architecture scan failed for ${entry.name}")
+            scanArchiveEntryArchitecturesFromCache(zipFile, entry, extra)
+        }
+    }
+
+    /**
+     * Resolves a split's native ABI set without scanning config splits whose
+     * architecture or non-native role is already known from the filename.
+     */
+    fun scanSplitArchitecturesIfNeeded(
+        metadata: SplitMetadata,
+        zipFile: UnifiedZipFile,
+        entry: UnifiedZipEntry,
+        parentData: DataEntity.FileEntity,
+        extra: AnalyseExtraEntity,
+    ): Pair<Set<Architecture>, Boolean> {
+        if (!metadata.requiresNativeLibraryScan()) {
+            return emptySet<Architecture>() to true
+        }
+        val parsed = analyseArchiveEntryArchitectures(zipFile, entry, parentData, extra)
+        return parsed.orEmpty() to (parsed != null)
+    }
+
+    private fun scanArchiveEntryArchitecturesFromCache(
+        zipFile: UnifiedZipFile,
+        entry: UnifiedZipEntry,
+        extra: AnalyseExtraEntity,
+    ): Set<Architecture>? {
+        val cacheDirectory = File(extra.cacheDirectory)
+        if (!cacheDirectory.exists() && !cacheDirectory.mkdirs()) {
+            Timber.w("ApkParser: Unable to create split architecture cache directory: ${extra.cacheDirectory}")
+            return null
+        }
+        val tempFile = File.createTempFile(
+            "anl_arch_${UUID.randomUUID()}",
+            ".apk",
+            cacheDirectory,
+        )
+        return try {
+            zipFile.openEntry(entry).use { input ->
+                tempFile.outputStream().use { output ->
+                    input.copyTo(output, ANALYSIS_COPY_BUFFER_SIZE)
+                }
+            }
+            unifiedZipFileProvider.open(DataEntity.FileEntity(tempFile.absolutePath)).use { apk ->
+                analyseArchitectures(apk)
+            }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Timber.w(e, "ApkParser: Split architecture analysis failed for ${entry.name}")
+            null
+        } finally {
+            if (!tempFile.delete() && tempFile.exists()) {
+                Timber.w("ApkParser: Failed to delete split architecture temp file: ${tempFile.path}")
+            }
+        }
+    }
+
+    /**
+     * Reads only the base APK manifest and native library listing, without loading
+     * resources, icons, or signatures. Bundle strategies use this when container
+     * metadata already supplied the label and icon, so architecture and permission
+     * notices still have data. Returns null when the metadata cannot be read, in
+     * which case no architecture or permission claim is made.
+     */
+    fun parseArchiveEntryMetadata(
+        zipFile: UnifiedZipFile,
+        entry: UnifiedZipEntry,
+        parentData: DataEntity.FileEntity,
+        extra: AnalyseExtraEntity,
+    ): AppEntity.BaseEntity? {
+        // Streaming a remote base APK just for notices would download it;
+        // keep the previous no-claim behavior for that source. This check
+        // must come first: a stored remote entry also resolves to a
+        // descriptor-backed entity, which would bypass a later guard.
+        if (isRemoteMetadataSource(parentData)) return null
+        val entryData = zipFile.toDataEntity(entry, parentData)
+        val metadataExtra = extra.copy(checkAppSignature = false)
+        return try {
+            when {
+                entryData is DataEntity.FileDescriptorEntity ->
+                    unifiedZipFileProvider.open(entryData, allowLocalHeaderFallback = false).use { apk ->
+                        val manifest = apk.getEntry("AndroidManifest.xml")
+                            ?: throw IOException("Base APK has no AndroidManifest.xml")
+                        val bytes = apk.openEntry(manifest).use { readBoundedManifest(it) }
+                        parseManifestBytes(bytes, entryData, metadataExtra, apk) as? AppEntity.BaseEntity
+                    }
+
+                else -> {
+                    val tempFile = File.createTempFile(
+                        "anl_meta_${UUID.randomUUID()}",
+                        ".apk",
+                        File(extra.cacheDirectory),
+                    )
+                    try {
+                        zipFile.openEntry(entry).use { input ->
+                            tempFile.outputStream().use { output ->
+                                input.copyTo(output, ANALYSIS_COPY_BUFFER_SIZE)
+                            }
+                        }
+                        unifiedZipFileProvider.open(DataEntity.FileEntity(tempFile.absolutePath)).use { apk ->
+                            val manifest = apk.getEntry("AndroidManifest.xml")
+                                ?: throw IOException("Base APK has no AndroidManifest.xml")
+                            val bytes = apk.openEntry(manifest).use { readBoundedManifest(it) }
+                            parseManifestBytes(
+                                bytes,
+                                DataEntity.FileEntity(tempFile.absolutePath),
+                                metadataExtra,
+                                apk,
+                            ) as? AppEntity.BaseEntity
+                        }
+                    } finally {
+                        tempFile.delete()
+                    }
+                }
+            }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Timber.w(e, "ApkParser: Base metadata analysis failed for ${entry.name}")
+            null
+        }
+    }
+
     private fun parseRemoteArchiveEntry(
         entryData: DataEntity,
         parent: DataEntity.FileDescriptorEntity,
@@ -263,8 +408,7 @@ class ApkParser(
                 path = data.toString(),
                 data = data,
                 extra = extra,
-                arch = archive?.let { analyseAndSelectBestArchitecture(it, DeviceConfig.supportedArchitectures) }
-                    ?: Architecture.UNKNOWN,
+                architectures = archive?.let { analyseArchitectures(it) },
             )
         }
     }
@@ -465,7 +609,7 @@ class ApkParser(
         path: String,
         data: DataEntity,
         extra: AnalyseExtraEntity,
-        arch: Architecture,
+        architectures: Set<Architecture>?,
     ): AppEntity {
         var packageName: String? = null
         var sharedUserId: String? = null
@@ -479,6 +623,8 @@ class ApkParser(
         var minSdk: String? = null
         var targetSdk: String? = null
         val permissions = mutableListOf<String>()
+        val declaredDangerousPermissions = mutableSetOf<String>()
+        var manifestComplete = true
         val signatureInfo = if (extra.checkAppSignature) {
             pendingApkSignatureAnalyzer.analyze(data, extra.cacheDirectory, zipFile, extra.checkSourceStamp)
         } else {
@@ -629,9 +775,39 @@ class ApkParser(
                                 }
                             }
 
-                            "uses-permission", "uses-permission-sdk-m" -> {
-                                manifestParser.getAndroidAttributeValue("name", android.R.attr.name)
-                                    ?.let { if (it.isNotBlank()) permissions.add(it) }
+                            "uses-permission", "uses-permission-sdk-23", "uses-permission-sdk-m" -> {
+                                // Match the platform filtering applied to the installed
+                                // app's requested permissions, so an unchanged update
+                                // does not report expired permissions as added
+                                val maxSdkVersion = manifestParser.getAndroidAttributeIntValue(
+                                    "maxSdkVersion",
+                                    android.R.attr.maxSdkVersion,
+                                    -1,
+                                )
+                                if (maxSdkVersion < 0 || maxSdkVersion >= Build.VERSION.SDK_INT) {
+                                    manifestParser.getAndroidAttributeValue("name", android.R.attr.name)
+                                        ?.let { if (it.isNotBlank()) permissions.add(it) }
+                                }
+                            }
+
+                            "permission" -> {
+                                // A custom dangerous permission cannot be classified by
+                                // the platform before this package is installed
+                                val protectionLevel = manifestParser.getAndroidAttributeValue(
+                                    "protectionLevel",
+                                    android.R.attr.protectionLevel,
+                                )
+                                val protectionLevelInt = manifestParser.getAndroidAttributeIntValue(
+                                    "protectionLevel",
+                                    android.R.attr.protectionLevel,
+                                    -1,
+                                )
+                                val isDangerous = protectionLevel?.split('|')?.any { it.trim() == "dangerous" } == true ||
+                                    (protectionLevelInt >= 0 && (protectionLevelInt and 0xf) == 1)
+                                if (isDangerous) {
+                                    manifestParser.getAndroidAttributeValue("name", android.R.attr.name)
+                                        ?.let { if (it.isNotBlank()) declaredDangerousPermissions.add(it) }
+                                }
                             }
                         }
 
@@ -649,6 +825,7 @@ class ApkParser(
             }
         } catch (e: Exception) {
             if (!e.isRecoverableManifestParseException() || packageName.isNullOrEmpty()) throw e
+            manifestComplete = false
             Timber.w(e, "ApkParser: Manifest parsing stopped early for $path. Optional manifest data may be incomplete.")
         }
 
@@ -684,8 +861,13 @@ class ApkParser(
                 minSdk = minSdk,
                 minOsdkVersion = minOsdkVersion,
                 xposedInfo = xposedInfo, // Using the extracted info object
-                arch = arch,
-                permissions = permissions,
+                arch = architectures?.let {
+                    selectBestArchitecture(it, DeviceConfig.supportedArchitectures)
+                } ?: Architecture.UNKNOWN,
+                architectures = architectures.orEmpty(),
+                // A partially collected list would claim unparsed permissions as removed
+                permissions = if (manifestComplete) permissions else null,
+                declaredDangerousPermissions = declaredDangerousPermissions,
                 sourceType = extra.dataType,
                 signatureHash = signatureHash,
                 signatureInfo = signatureInfo,
@@ -705,6 +887,8 @@ class ApkParser(
                 filterType = metadata.filterType,
                 configValue = metadata.configValue,
                 signatureInfo = signatureInfo,
+                parsedArchitectures = architectures.orEmpty(),
+                architecturesParsed = architectures != null,
             )
         }
     }
@@ -769,20 +953,13 @@ class ApkParser(
         const val ANALYSIS_COPY_BUFFER_SIZE = 1024 * 1024
     }
 
-    private fun analyseAndSelectBestArchitecture(
-        zipFile: UnifiedZipFile,
-        deviceSupportedArchs: List<Architecture>,
-    ): Architecture? {
-        val apkArchs = mutableSetOf<Architecture>()
-        zipFile.entries.forEach { entry ->
-            val name = entry.name
-            if (name.startsWith("lib/") && name.count { it == '/' } >= 2) {
-                Architecture.fromArchString(name.split('/')[1])
-                    .takeIf { it != Architecture.UNKNOWN }
-                    ?.let { apkArchs.add(it) }
-            }
-        }
+    /** Every native ABI shipped under lib/, empty when the APK has no native libraries. */
+    private fun analyseArchitectures(zipFile: UnifiedZipFile): Set<Architecture> = analyseApkArchitectures(zipFile.entries)
 
+    private fun selectBestArchitecture(
+        apkArchs: Set<Architecture>,
+        deviceSupportedArchs: List<Architecture>,
+    ): Architecture {
         if (apkArchs.isEmpty()) return Architecture.NONE
 
         // If the APK contains an architecture explicitly supported by the device, return it.
@@ -805,7 +982,7 @@ class ApkParser(
             ?: apkArchs.firstOrNull { it == Architecture.ARM }
             ?: apkArchs.firstOrNull { it == Architecture.X86_64 }
             ?: apkArchs.firstOrNull { it == Architecture.X86 }
-            ?: apkArchs.firstOrNull()
+            ?: apkArchs.first()
     }
 }
 
@@ -834,4 +1011,36 @@ private fun DataEntity.FileEntity.apkLogContext(): String = buildString {
         append(", rangeLength=")
         append(this@apkLogContext.length)
     }
+}
+
+internal fun isRemoteMetadataSource(parentData: DataEntity.FileEntity): Boolean = parentData is DataEntity.FileDescriptorEntity && parentData.isNetworkSource
+
+/** Every native ABI shipped as a `.so` under lib/<abi>/, empty when the APK has no native libraries. */
+internal fun analyseApkArchitectures(entries: Iterable<UnifiedZipEntry>): Set<Architecture> = analyseApkArchitectureNames(entries.map { it.name to it.isDirectory })
+
+/** Scan a nested APK stream without extracting it to a temp file. */
+internal fun analyseApkArchitectures(input: InputStream): Set<Architecture> {
+    val entries = mutableListOf<Pair<String, Boolean>>()
+    ZipInputStream(input).use { zip ->
+        var entry = zip.nextEntry
+        while (entry != null) {
+            entries += entry.name to (entry.isDirectory || entry.name.endsWith("/"))
+            zip.closeEntry()
+            entry = zip.nextEntry
+        }
+    }
+    return analyseApkArchitectureNames(entries)
+}
+
+internal fun analyseApkArchitectureNames(entries: Iterable<Pair<String, Boolean>>): Set<Architecture> {
+    val apkArchs = mutableSetOf<Architecture>()
+    entries.forEach { (name, isDirectory) ->
+        if (isDirectory) return@forEach
+        if (name.startsWith("lib/") && name.endsWith(".so") && name.count { it == '/' } >= 2) {
+            Architecture.fromArchString(name.split('/')[1])
+                .takeIf { it != Architecture.UNKNOWN }
+                ?.let { apkArchs.add(it) }
+        }
+    }
+    return apkArchs
 }

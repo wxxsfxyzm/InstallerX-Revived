@@ -3,6 +3,7 @@
 package com.rosan.installer.data.engine.parser.strategy
 
 import android.graphics.drawable.Drawable
+import com.rosan.installer.core.device.model.Architecture
 import com.rosan.installer.data.engine.parser.ApkParser
 import com.rosan.installer.data.engine.parser.UnifiedZipFile
 import com.rosan.installer.data.engine.parser.openContainerMetadata
@@ -84,6 +85,13 @@ class XApkStrategy(
                     val entity = if (!splitName.isNullOrEmpty()) {
                         val metadata = splitName.parseSplitMetadata()
 
+                        val (parsedArchitectures, architecturesParsed) = apkParser.scanSplitArchitecturesIfNeeded(
+                            metadata,
+                            archive,
+                            entry,
+                            data,
+                            extra,
+                        )
                         AppEntity.SplitEntity(
                             packageName = manifest.packageName,
                             data = entryData,
@@ -100,12 +108,19 @@ class XApkStrategy(
                             } else {
                                 null
                             },
+                            parsedArchitectures = parsedArchitectures,
+                            architecturesParsed = architecturesParsed,
                         )
                     } else {
                         // Handle Base APK
                         var resolvedLabel = manifest.label
                         var resolvedIcon = icon
                         var signatureInfo: AppSignatureInfo? = null
+                        var parsedArch: Architecture? = null
+                        var parsedArchitectures: Set<Architecture> = emptySet()
+                        var parsedPermissions: List<String>? = null
+                        var parsedDeclaredDangerous: Set<String> = emptySet()
+                        var parsedTargetSdk: String? = null
 
                         // The JSON label does not replace resources needed for a missing container icon.
                         if (resolvedLabel.isNullOrBlank() || data.networkAppNameSource == NetworkAppNameSource.ApkResources ||
@@ -121,6 +136,11 @@ class XApkStrategy(
                                     resolvedIcon = parsedBase.icon
                                 }
                                 signatureInfo = parsedBase.signatureInfo
+                                parsedArch = parsedBase.arch
+                                parsedArchitectures = parsedBase.architectures
+                                parsedPermissions = parsedBase.permissions
+                                parsedDeclaredDangerous = parsedBase.declaredDangerousPermissions
+                                parsedTargetSdk = parsedBase.targetSdk
                                 // XAPK keeps the original entry entity for installation. A temporary
                                 // APK created solely for label/icon analysis is no longer needed.
                                 val parsedData = parsedBase.data
@@ -130,6 +150,18 @@ class XApkStrategy(
                                 ) {
                                     File(parsedData.path).delete()
                                 }
+                            }
+                        }
+
+                        if (parsedArch == null && parsedPermissions == null) {
+                            // Container metadata supplied label/icon, but architecture
+                            // and permission notices still need the base manifest
+                            apkParser.parseArchiveEntryMetadata(archive, entry, data, extra)?.let { metadata ->
+                                parsedArch = metadata.arch
+                                parsedArchitectures = metadata.architectures
+                                parsedPermissions = metadata.permissions
+                                parsedDeclaredDangerous = metadata.declaredDangerousPermissions
+                                parsedTargetSdk = metadata.targetSdk
                             }
                         }
 
@@ -145,8 +177,12 @@ class XApkStrategy(
                             versionName = manifest.versionName,
                             label = resolvedLabel,
                             icon = resolvedIcon,
-                            targetSdk = manifest.targetSdk,
+                            targetSdk = resolveXapkTargetSdk(manifest.targetSdk, parsedTargetSdk),
                             minSdk = manifest.minSdk,
+                            arch = parsedArch,
+                            architectures = parsedArchitectures,
+                            permissions = parsedPermissions,
+                            declaredDangerousPermissions = parsedDeclaredDangerous,
                             sourceType = extra.dataType,
                             signatureHash = signatureInfo?.primarySha256,
                             signatureInfo = signatureInfo,
@@ -213,3 +249,6 @@ private object FlexibleXapkVersionCodeSerializer : KSerializer<Long> {
         }
     }
 }
+
+/** Container JSON target SDK wins; the parsed base manifest is the fallback. */
+internal fun resolveXapkTargetSdk(manifestTargetSdk: String?, parsedTargetSdk: String?): String? = manifestTargetSdk?.takeIf { it.isNotBlank() } ?: parsedTargetSdk

@@ -196,7 +196,7 @@ class InstallerViewModel(
 
             is InstallerViewAction.InstallMultiple -> installMultiple()
 
-            is InstallerViewAction.Install -> install(action.background)
+            is InstallerViewAction.Install -> install(action.triggerAuth, action.background)
 
             is InstallerViewAction.RequestUnknownSourcePermission -> requestUnknownSourcePermission()
 
@@ -596,7 +596,7 @@ class InstallerViewModel(
                 if (newStage is InstallerStage.InstallPrepare && session.config.installMode == InstallMode.AutoDialog) {
                     autoInstallJob = viewModelScope.launch {
                         delay(500.milliseconds)
-                        if (_localState.value.stage is InstallerStage.InstallPrepare) install()
+                        if (_localState.value.stage is InstallerStage.InstallPrepare) install(triggerAuth = true)
                     }
                 }
             }
@@ -811,10 +811,13 @@ class InstallerViewModel(
         }
     }
 
-    private fun install(background: Boolean = false) {
+    private fun install(triggerAuth: Boolean, background: Boolean = false) {
         autoInstallJob?.cancel()
-        Timber.d("Standard installation triggered. Background: $background, Contains Module: $isInstallingModule")
-        session.install(true, background)
+        Timber.d(
+            "Standard installation triggered. TriggerAuth: $triggerAuth, Background: $background, " +
+                "Contains Module: $isInstallingModule",
+        )
+        session.install(triggerAuth, background)
     }
 
     private fun requestUnknownSourcePermission() {

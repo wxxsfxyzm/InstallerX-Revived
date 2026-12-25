@@ -24,6 +24,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -48,6 +49,7 @@ import com.rosan.installer.ui.feature.installer.InstallerViewAction
 import com.rosan.installer.ui.feature.installer.InstallerViewModel
 import com.rosan.installer.ui.feature.installer.mapper.InstallNoticeResources
 import com.rosan.installer.ui.feature.installer.mapper.InstallStateUiMapper
+import com.rosan.installer.ui.feature.installer.rememberUpdateDangerousPermissions
 import com.rosan.installer.ui.md3.widgets.chip.Chip
 import com.rosan.installer.ui.md3.widgets.chip.InstallInfoChipGroup
 import org.koin.compose.koinInject
@@ -114,6 +116,7 @@ private fun installPrepareTooManyDialog(viewModel: InstallerViewModel) = DialogP
 
 @Composable
 fun installPrepareDialog(viewModel: InstallerViewModel): DialogParams {
+    val context = LocalContext.current
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val config = uiState.config
     val currentPackageName = uiState.currentPackageName
@@ -229,6 +232,16 @@ fun installPrepareDialog(viewModel: InstallerViewModel): DialogParams {
     val textArch32 = stringResource(R.string.installer_prepare_arch_32_notice)
     val tagEmulated = stringResource(R.string.tag_arch_emulated)
     val textArchMismatch = stringResource(R.string.installer_prepare_arch_mismatch_notice)
+    val tagArchUniversal = stringResource(R.string.tag_arch_universal)
+    val tagArchNone = stringResource(R.string.tag_arch_none)
+    val textArchInfo = stringResource(R.string.installer_prepare_arch_info)
+    val textArchNone = stringResource(R.string.installer_prepare_arch_none_notice)
+    val textArchChanged = stringResource(R.string.installer_prepare_arch_changed_notice)
+    val tagPermissionsChanged = stringResource(R.string.tag_permissions_changed)
+    val androidResources = context.resources
+    val textPermissionsAdded = stringResource(R.string.installer_prepare_permissions_added)
+    val textPermissionsRemoved = stringResource(R.string.installer_prepare_permissions_removed)
+    val textPermissionDangerous = stringResource(R.string.installer_prepare_permission_dangerous)
     val tagIdentical = stringResource(R.string.tag_identical)
     val textIdentical = stringResource(R.string.installer_prepare_identical_notice)
     val tagXposed = stringResource(R.string.tag_xposed)
@@ -238,7 +251,7 @@ fun installPrepareDialog(viewModel: InstallerViewModel): DialogParams {
     val labelSignatureHybridClassical = stringResource(R.string.installer_signature_hybrid_classical)
     val labelSignatureHybridPqc = stringResource(R.string.installer_signature_hybrid_pqc)
 
-    val installResources = remember(primaryColor, errorColor, tertiaryColor, tagAospSignature, textAospSignature) {
+    val installResources = remember(primaryColor, errorColor, tertiaryColor, tagAospSignature, textAospSignature, tagPermissionsChanged) {
         InstallNoticeResources(
             tagDowngrade = tagDowngrade,
             textDowngrade = downgradeWarning,
@@ -304,6 +317,21 @@ fun installPrepareDialog(viewModel: InstallerViewModel): DialogParams {
             textArch32 = textArch32,
             tagEmulated = tagEmulated,
             textArchMismatchFormat = textArchMismatch,
+            tagArchUniversal = tagArchUniversal,
+            tagArchNone = tagArchNone,
+            textArchInfoFormat = textArchInfo,
+            textArchNone = textArchNone,
+            textArchChangedFormat = textArchChanged,
+            tagPermissionsAdded = { count ->
+                androidResources.getQuantityString(R.plurals.tag_permissions_added, count, count)
+            },
+            tagPermissionsRemoved = { count ->
+                androidResources.getQuantityString(R.plurals.tag_permissions_removed, count, count)
+            },
+            tagPermissionsChangedFormat = tagPermissionsChanged,
+            textPermissionsAdded = textPermissionsAdded,
+            textPermissionsRemoved = textPermissionsRemoved,
+            textPermissionDangerous = textPermissionDangerous,
             tagIdentical = tagIdentical,
             textIdentical = textIdentical,
             tagXposed = tagXposed,
@@ -332,6 +360,11 @@ fun installPrepareDialog(viewModel: InstallerViewModel): DialogParams {
 
     // Execute domain logic and map to UI state within the remember block
     val checkAppSignature = settings.checkAppSignature
+    val dangerousPermissions = rememberUpdateDangerousPermissions(
+        context = context,
+        entityToInstall = entityToInstall,
+        installedAppInfo = currentPackage.installedAppInfo,
+    )
     val installStateResult = remember(
         currentPackage,
         entityToInstall,
@@ -343,6 +376,7 @@ fun installPrepareDialog(viewModel: InstallerViewModel): DialogParams {
         settings.detectXposedModule,
         checkOplusOsdk,
         deviceOplusOsdkVersion,
+        dangerousPermissions,
         installStateUiMapper,
     ) {
         // 1. Get pure domain state
@@ -360,6 +394,7 @@ fun installPrepareDialog(viewModel: InstallerViewModel): DialogParams {
             showSignatureInfoOnMatch = settings.showSignatureInfoOnMatch,
             showSignatureDetails = settings.showSignatureDetails,
             detectXposedModule = settings.detectXposedModule,
+            dangerousPermissions = dangerousPermissions,
         )
 
         // 2. Map to UI state

@@ -111,6 +111,37 @@ class RemoteSplitArchiveTest {
         }
     }
 
+    @Test
+    fun `remote parent is a metadata skip source even for stored entries`() {
+        val directory = Files.createTempDirectory("remote-metadata").toFile()
+        try {
+            val backing = File(directory, "bundle.apkm")
+            ZipOutputStream(backing.outputStream()).use { zip ->
+                zip.writeEntry("base.apk", apk("manifest".toByteArray(), ByteArray(64)), ZipEntry.STORED)
+            }
+            val source = remote(backing, AtomicLong())
+            // The guard runs on the parent before entry resolution, so a
+            // stored entry resolving to a descriptor cannot bypass it
+            assertTrue(isRemoteMetadataSource(source))
+            provider.open(source).use { archive ->
+                val entryData = archive.toDataEntity(requireNotNull(archive.getEntry("base.apk")), source)
+                assertIs<DataEntity.FileDescriptorEntity>(entryData)
+            }
+            val local = DataEntity.FileDescriptorEntity(
+                path = backing.absolutePath,
+                startOffset = 0,
+                length = backing.length(),
+                channelFactory = { FileChannel.open(backing.toPath(), StandardOpenOption.READ) },
+                descriptorFactory = { error("not used") },
+                isNetworkSource = false,
+            )
+            assertEquals(false, isRemoteMetadataSource(local))
+            assertEquals(false, isRemoteMetadataSource(DataEntity.FileEntity(backing.absolutePath)))
+        } finally {
+            directory.deleteRecursively()
+        }
+    }
+
     private fun remote(backing: File, reads: AtomicLong) = DataEntity.FileDescriptorEntity(
         path = "https://example.com/${backing.name}",
         startOffset = 0,

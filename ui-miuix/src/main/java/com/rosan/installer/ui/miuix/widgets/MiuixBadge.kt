@@ -19,6 +19,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -32,6 +33,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.rosan.installer.ui.core.widgets.chip.NoticeModel
+import com.rosan.installer.ui.core.widgets.chip.resolveLiveNotice
 import top.yukonga.miuix.kmp.basic.Surface
 import top.yukonga.miuix.kmp.basic.Text
 import top.yukonga.miuix.kmp.basic.TextButton
@@ -75,6 +77,14 @@ fun MiuixBadge(
 fun MiuixInfoChipGroup(modifier: Modifier = Modifier, notices: List<NoticeModel>, confirmLabel: String) {
     var selectedNotice by remember { mutableStateOf<NoticeModel?>(null) }
     val showDialog = remember { mutableStateOf(false) }
+    val liveNotice = notices.resolveLiveNotice(selectedNotice)
+
+    LaunchedEffect(liveNotice, selectedNotice) {
+        if (selectedNotice != null && liveNotice == null) {
+            showDialog.value = false
+            selectedNotice = null
+        }
+    }
 
     if (notices.isEmpty()) {
         Spacer(modifier = Modifier.height(12.dp))
@@ -101,11 +111,11 @@ fun MiuixInfoChipGroup(modifier: Modifier = Modifier, notices: List<NoticeModel>
         }
     }
 
-    if (selectedNotice != null) {
+    if (liveNotice != null) {
         WindowDialog(
             show = showDialog.value,
-            title = selectedNotice!!.shortLabel,
-            titleColor = selectedNotice!!.color,
+            title = liveNotice.shortLabel,
+            titleColor = liveNotice.color,
             onDismissRequest = {
                 showDialog.value = false
             },
@@ -120,7 +130,7 @@ fun MiuixInfoChipGroup(modifier: Modifier = Modifier, notices: List<NoticeModel>
                             .verticalScroll(rememberScrollState()),
                     ) {
                         Text(
-                            text = selectedNotice!!.fullDescription,
+                            text = liveNotice.fullDescription,
                             color = MiuixTheme.colorScheme.onSurface,
                         )
                     }

@@ -76,6 +76,13 @@ class ApkmStrategy(
                         val entity = if (!splitName.isNullOrEmpty()) {
                             val metadata = splitName.parseSplitMetadata()
 
+                            val (parsedArchitectures, architecturesParsed) = apkParser.scanSplitArchitecturesIfNeeded(
+                                metadata,
+                                archive,
+                                entry,
+                                data,
+                                extra,
+                            )
                             AppEntity.SplitEntity(
                                 packageName = manifest.packageName,
                                 data = entryData,
@@ -92,6 +99,8 @@ class ApkmStrategy(
                                 } else {
                                     null
                                 },
+                                parsedArchitectures = parsedArchitectures,
+                                architecturesParsed = architecturesParsed,
                             )
                         } else {
                             val parsedBase = if (data.networkAppNameSource == NetworkAppNameSource.ApkResources ||
@@ -100,7 +109,9 @@ class ApkmStrategy(
                                 apkParser.parseArchiveEntryFull(archive, entry, data, extra)
                                     .filterIsInstance<AppEntity.BaseEntity>().firstOrNull()
                             } else {
-                                null
+                                // Container metadata supplied label/icon, but architecture
+                                // and permission notices still need the base manifest
+                                apkParser.parseArchiveEntryMetadata(archive, entry, data, extra)
                             }
                             val signatureInfo = parsedBase?.signatureInfo ?: if (checkSignatures) {
                                 pendingApkSignatureAnalyzer.analyze(entryData, extra.cacheDirectory, checkSourceStamp = extra.checkSourceStamp)
@@ -115,8 +126,12 @@ class ApkmStrategy(
                                 versionName = manifest.versionName,
                                 label = parsedBase?.label ?: manifest.label,
                                 icon = icon ?: parsedBase?.icon,
-                                targetSdk = null,
+                                targetSdk = parsedBase?.targetSdk,
                                 minSdk = manifest.minApi,
+                                arch = parsedBase?.arch,
+                                architectures = parsedBase?.architectures.orEmpty(),
+                                permissions = parsedBase?.permissions,
+                                declaredDangerousPermissions = parsedBase?.declaredDangerousPermissions.orEmpty(),
                                 sourceType = extra.dataType,
                                 signatureHash = signatureInfo?.primarySha256,
                                 signatureInfo = signatureInfo,

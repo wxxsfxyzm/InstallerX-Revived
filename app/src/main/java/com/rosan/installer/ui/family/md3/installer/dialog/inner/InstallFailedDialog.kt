@@ -22,6 +22,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.rosan.installer.R
+import com.rosan.installer.domain.privileged.model.PrivilegedErrorType
 import com.rosan.installer.ui.core.icons.AppIcons
 import com.rosan.installer.ui.family.md3.installer.components.ErrorTextBlock
 import com.rosan.installer.ui.family.md3.installer.dialog.DialogButton
@@ -34,6 +35,7 @@ import com.rosan.installer.ui.feature.installer.InstallerViewAction
 import com.rosan.installer.ui.feature.installer.InstallerViewModel
 import com.rosan.installer.ui.md3.widgets.chip.Chip
 import com.rosan.installer.ui.util.rememberErrorSuggestions
+import com.rosan.installer.util.hasErrorType
 import kotlinx.coroutines.delay
 
 @Composable
@@ -69,11 +71,24 @@ fun installFailedDialog(viewModel: InstallerViewModel): DialogParams {
         buttons = dialogButtons(
             DialogParamsType.InstallerInstallFailed.id,
         ) {
-            listOf(
-                DialogButton(stringResource(R.string.close)) {
-                    viewModel.dispatch(InstallerViewAction.Close)
-                },
-            )
+            buildList {
+                // Shizuku is often started a few seconds after the install request
+                // opens. Retry the same session instead of forcing the user to
+                // reopen the package from the file manager. Primary actions sit
+                // above dismiss in MD3 stacked dialog buttons.
+                if (currentError.hasErrorType(PrivilegedErrorType.SHIZUKU_NOT_WORK)) {
+                    add(
+                        DialogButton(stringResource(R.string.retry)) {
+                            viewModel.dispatch(InstallerViewAction.Install(false))
+                        },
+                    )
+                }
+                add(
+                    DialogButton(stringResource(R.string.close)) {
+                        viewModel.dispatch(InstallerViewAction.Close)
+                    },
+                )
+            }
         },
     )
 }
