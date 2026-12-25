@@ -479,19 +479,19 @@ class AnalyzeInstallStateUseCase {
             ),
             SplitPermissionRule(
                 "android.permission.ACCESS_MEDIA_LOCATION",
-                34,
+                null,
                 34,
                 listOf("android.permission.READ_MEDIA_VISUAL_USER_SELECTED"),
             ),
             SplitPermissionRule(
                 "android.permission.READ_MEDIA_IMAGES",
-                34,
+                null,
                 34,
                 listOf("android.permission.READ_MEDIA_VISUAL_USER_SELECTED"),
             ),
             SplitPermissionRule(
                 "android.permission.READ_MEDIA_VIDEO",
-                34,
+                null,
                 34,
                 listOf("android.permission.READ_MEDIA_VISUAL_USER_SELECTED"),
             ),

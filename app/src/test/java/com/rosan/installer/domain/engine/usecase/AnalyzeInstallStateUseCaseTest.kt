@@ -644,6 +644,36 @@ class AnalyzeInstallStateUseCaseTest {
                 ),
             ).isEmpty(),
         )
+        // Visual-media split has no target limit (CTS NO_TARGET): unchanged
+        // updates at 33/34/35 must not report it removed
+        for (sdk in listOf("33", "34", "35")) {
+            assertTrue(
+                notices(
+                    sdk,
+                    listOf("android.permission.READ_MEDIA_IMAGES"),
+                    listOf(
+                        "android.permission.READ_MEDIA_IMAGES",
+                        "android.permission.READ_MEDIA_VISUAL_USER_SELECTED",
+                    ),
+                ).isEmpty(),
+            )
+        }
+        // Genuine removal of the source still reports both
+        assertEquals(
+            listOf(
+                "android.permission.READ_MEDIA_IMAGES",
+                "android.permission.READ_MEDIA_VISUAL_USER_SELECTED",
+            ),
+            notices(
+                "35",
+                listOf("android.permission.CAMERA"),
+                listOf(
+                    "android.permission.CAMERA",
+                    "android.permission.READ_MEDIA_IMAGES",
+                    "android.permission.READ_MEDIA_VISUAL_USER_SELECTED",
+                ),
+            ).single().removed,
+        )
         // Bluetooth legacy translation below target 31: requesting the new
         // permission implicitly adds the legacy pair (CTS split rules)
         assertTrue(
