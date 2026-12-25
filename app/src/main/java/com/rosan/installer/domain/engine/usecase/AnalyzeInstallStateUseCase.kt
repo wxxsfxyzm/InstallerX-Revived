@@ -271,7 +271,7 @@ class AnalyzeInstallStateUseCase {
                 pending = pending,
                 systemSdkInt = systemSdkInt,
             )
-            val removed = (installed - pending - implicit).sorted()
+            val removed = (installed - pending - implicit - oldInfo.implicitPermissions.toSet()).sorted()
             if (added.isNotEmpty() || removed.isNotEmpty()) {
                 notices.add(
                     InstallNotice.PermissionChanges(

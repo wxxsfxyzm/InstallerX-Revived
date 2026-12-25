@@ -491,6 +491,39 @@ class AnalyzeInstallStateUseCaseTest {
     }
 
     @Test
+    fun `platform implicit installed permissions are not reported removed`() {
+        val base = AppEntity.BaseEntity(
+            packageName = "example.app", sharedUserId = null,
+            data = DataEntity.FileEntity("base.apk"), versionCode = 2, versionName = "2",
+            label = "Example", icon = null, targetSdk = "36", minSdk = "28",
+            permissions = listOf("android.permission.INTERNET"),
+        )
+        val notices = AnalyzeInstallStateUseCase()(
+            currentPackage = PackageAnalysisResult(
+                packageName = "example.app",
+                sessionMode = SessionMode.Single,
+                appEntities = listOf(SelectInstallEntity(base, true)),
+                installedAppInfo = InstalledAppInfo(
+                    "example.app", null, "Example", 1, "1", null, 28, 36,
+                    permissions = listOf(
+                        "android.permission.INTERNET",
+                        "android.permission.VIBRATE",
+                    ),
+                    implicitPermissions = listOf("android.permission.VIBRATE"),
+                ),
+                signatureCheckPerformed = false,
+                signatureMatchStatus = SignatureMatchStatus.MATCH,
+                identityStatus = PackageIdentityStatus.NOT_APPLICABLE,
+            ),
+            entityToInstall = base,
+            primaryEntity = null, isSplitUpdateMode = false,
+            containerType = DataType.APK, systemArch = Architecture.ARM64, systemSdkInt = 36,
+            checkAppSignature = false,
+        ).notices.filterIsInstance<InstallNotice.PermissionChanges>()
+        assertTrue(notices.isEmpty())
+    }
+
+    @Test
     fun `permission changes ignore implicit legacy permissions and mark declared dangerous`() {
         val base = AppEntity.BaseEntity(
             packageName = "example.app", sharedUserId = null,

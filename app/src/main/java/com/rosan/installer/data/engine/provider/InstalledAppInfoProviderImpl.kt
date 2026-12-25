@@ -4,6 +4,7 @@ package com.rosan.installer.data.engine.provider
 
 import android.content.Context
 import android.content.pm.ApplicationInfo
+import android.content.pm.PackageInfo
 import android.content.pm.PackageManager
 import android.os.Build
 import com.rosan.installer.core.bitmask.hasFlag
@@ -83,9 +84,19 @@ class InstalledAppInfoProviderImpl(
                     ).takeIf { it != Architecture.UNKNOWN }
                 },
                 permissions = packageInfo.requestedPermissions?.toList().orEmpty(),
+                implicitPermissions = packageInfo.implicitRequestedPermissions(),
             )
         } catch (_: PackageManager.NameNotFoundException) {
             null
         }
+    }
+}
+
+/** Permissions the platform added implicitly, per requestedPermissionsFlags. */
+internal fun PackageInfo.implicitRequestedPermissions(): List<String> {
+    val permissions = requestedPermissions ?: return emptyList()
+    val flags = requestedPermissionsFlags ?: return emptyList()
+    return permissions.filterIndexed { index, _ ->
+        flags.getOrElse(index) { 0 } and PackageInfo.REQUESTED_PERMISSION_IMPLICIT != 0
     }
 }
