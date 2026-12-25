@@ -22,13 +22,13 @@ import com.rosan.installer.domain.device.model.ShizukuMode
 import com.rosan.installer.domain.device.provider.DeviceCapabilityProvider
 import com.rosan.installer.domain.engine.model.error.InstallErrorType
 import com.rosan.installer.domain.engine.model.install.InstallOption
-import com.rosan.installer.domain.privileged.model.PrivilegedErrorType
 import com.rosan.installer.domain.settings.model.config.Authorizer
 import com.rosan.installer.domain.settings.model.config.InstallerMode
 import com.rosan.installer.ui.core.icons.AppIcons
 import com.rosan.installer.ui.feature.installer.InstallerViewAction
 import com.rosan.installer.ui.feature.installer.InstallerViewModel
 import com.rosan.installer.util.hasErrorType
+import com.rosan.installer.util.isAuthorizerUnavailable
 import org.koin.compose.koinInject
 
 private const val SYSTEM_INSTALLER_PACKAGE_NAME = "com.android.shell"
@@ -307,7 +307,7 @@ fun rememberErrorSuggestions(
                 )
             }
 
-            if (error.hasErrorType(PrivilegedErrorType.DHIZUKU_NOT_WORK)) {
+            if (error.isAuthorizerUnavailable()) {
                 add(
                     ErrorSuggestion(
                         labelRes = R.string.retry,

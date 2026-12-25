@@ -5,6 +5,7 @@ package com.rosan.installer.data.engine.repository
 import android.content.Context
 import android.content.pm.PackageInfo
 import android.os.Build
+import android.os.DeadObjectException
 import com.rosan.installer.core.env.AppConfig
 import com.rosan.installer.core.reflection.ReflectionProvider
 import com.rosan.installer.data.engine.executor.appinstaller.DhizukuAppInstallerRepoImpl
@@ -186,23 +187,25 @@ class AppInstallerRepositoryImpl(
     ): T {
         try {
             return action(repo)
-        } catch (e: IllegalStateException) {
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: RuntimeException) {
             throw when (repo) {
-                is ShizukuAppInstallerRepoImpl if e.message?.contains("binder haven't been received") == true ->
+                is ShizukuAppInstallerRepoImpl if e.isAuthorizerConnectionLost() ->
                     PrivilegedException(
                         errorType = PrivilegedErrorType.SHIZUKU_NOT_WORK,
                         message = "Shizuku service connection lost during operation.",
                         cause = e,
                     )
 
-                is DhizukuAppInstallerRepoImpl if e.message?.contains("KoinApplication has not been started") == true ->
+                is DhizukuAppInstallerRepoImpl if e.isAuthorizerConnectionLost() ->
                     PrivilegedException(
                         errorType = PrivilegedErrorType.DHIZUKU_NOT_WORK,
                         message = "Dhizuku service connection lost during operation.",
                         cause = e,
                     )
 
-                is ProcessAppInstallerRepoImpl if e.message?.contains("Failed to initialize AppProcess for Hook Mode") == true ->
+                is ProcessAppInstallerRepoImpl if e is IllegalStateException && e.message?.contains("Failed to initialize AppProcess for Hook Mode") == true ->
                     PrivilegedException(
                         errorType = if (config.authorizer == Authorizer.Root) {
                             PrivilegedErrorType.ROOT_NOT_WORK
@@ -261,3 +264,19 @@ class AppInstallerRepositoryImpl(
         else -> ProcessAppInstallerRepoImpl(context, reflect, deviceCapabilityProvider, postInstallTaskProvider, appSettingsRepo)
     }
 }
+
+/**
+ * Whether Shizuku or Dhizuku died while a wrapped binder was in use.
+ *
+ * A call in flight fails with [DeadObjectException], which both wrappers rethrow as a
+ * [RuntimeException]. Later calls find no binder. Dhizuku can also answer before its own
+ * process has finished starting, which surfaces as the Koin message.
+ */
+internal fun RuntimeException.isAuthorizerConnectionLost(): Boolean = cause is DeadObjectException ||
+    (
+        this is IllegalStateException &&
+            (
+                message?.contains("binder haven't been received") == true ||
+                    message?.contains("KoinApplication has not been started") == true
+                )
+        )

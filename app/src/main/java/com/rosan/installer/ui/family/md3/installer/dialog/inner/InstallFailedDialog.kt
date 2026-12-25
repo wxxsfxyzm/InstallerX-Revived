@@ -34,6 +34,7 @@ import com.rosan.installer.ui.feature.installer.InstallerViewAction
 import com.rosan.installer.ui.feature.installer.InstallerViewModel
 import com.rosan.installer.ui.md3.widgets.chip.Chip
 import com.rosan.installer.ui.util.rememberErrorSuggestions
+import com.rosan.installer.util.isAuthorizerUnavailable
 import kotlinx.coroutines.delay
 
 @Composable
@@ -56,7 +57,8 @@ fun installFailedDialog(viewModel: InstallerViewModel): DialogParams {
                 ErrorTextBlock(
                     currentError,
                     suggestions = {
-                        if (viewSettings.showSmartSuggestion) {
+                        // Retrying an unavailable authorizer is a basic action, not a smart suggestion.
+                        if (viewSettings.showSmartSuggestion || currentError.isAuthorizerUnavailable()) {
                             ErrorSuggestions(
                                 error = currentError,
                                 viewModel = viewModel,

@@ -100,3 +100,16 @@ fun Throwable.hasErrorType(vararg types: AnalyseErrorType): Boolean = this is An
  * @return `true` if the [PrivilegedErrorType] is found, `false` otherwise.
  */
 fun Throwable.hasErrorType(vararg types: PrivilegedErrorType): Boolean = this is PrivilegedException && this.errorType in types
+
+/**
+ * Returns whether the installation failed because no authorizer could be reached.
+ *
+ * The authorizer may become available later, so the same installation can be retried.
+ */
+fun Throwable.isAuthorizerUnavailable(): Boolean = hasErrorType(
+    PrivilegedErrorType.APP_PROCESS_NOT_WORK,
+    PrivilegedErrorType.DHIZUKU_DEAD_SERVICE,
+    PrivilegedErrorType.DHIZUKU_NOT_WORK,
+    PrivilegedErrorType.ROOT_NOT_WORK,
+    PrivilegedErrorType.SHIZUKU_NOT_WORK,
+) || hasErrorType(InstallErrorType.ALL_AUTHORIZERS_FAILED)

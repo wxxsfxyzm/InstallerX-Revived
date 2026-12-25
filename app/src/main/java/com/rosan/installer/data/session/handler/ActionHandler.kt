@@ -59,7 +59,10 @@ import com.rosan.installer.domain.settings.repository.StringSetting
 import com.rosan.installer.framework.auth.safeBiometricAuthOrThrow
 import com.rosan.installer.framework.packageupdate.SelfUpdateRecoveryManager
 import com.rosan.installer.util.getErrorMessage
+import com.rosan.installer.util.isAuthorizerUnavailable
 import java.io.File
+import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.TimeSource
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -67,6 +70,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
@@ -468,12 +472,13 @@ class ActionHandler(override val scope: CoroutineScope, override val session: In
     ).first().let { BiometricAuthMode.fromValueOrDefault(it) }
 
     private suspend fun handleSingleInstall(triggerAuth: Boolean, background: Boolean) {
+        val isRetry = session.progress.first() is ProgressEntity.InstallFailed
         executeSingleInstall(
             session = session,
             triggerAuth = triggerAuth,
             background = background,
             authenticate = { requestUserBiometricAuthentication(true) },
-            performInstall = ::performInstallLogic,
+            performInstall = { keepRetryVisible(isRetry, install = ::performInstallLogic) },
         )
     }
 
@@ -1058,6 +1063,30 @@ internal suspend fun executeSingleInstall(
     session.moduleLog = emptyList()
     performInstall()
 }
+
+/**
+ * Delays an immediate authorizer failure on a retry.
+ *
+ * Session progress keeps only the latest state, so a failure within a few milliseconds replaces
+ * the installing state before it is shown and the retry looks like it did nothing.
+ */
+internal suspend fun keepRetryVisible(
+    isRetry: Boolean,
+    timeSource: TimeSource = TimeSource.Monotonic,
+    install: suspend () -> Unit,
+) {
+    val startedAt = timeSource.markNow()
+    try {
+        install()
+    } catch (error: Exception) {
+        if (isRetry && error.isAuthorizerUnavailable()) {
+            delay(MIN_RETRY_VISIBLE_DURATION - startedAt.elapsedNow())
+        }
+        throw error
+    }
+}
+
+private val MIN_RETRY_VISIBLE_DURATION = 500.milliseconds
 
 internal fun shouldRequireInstallBiometricAuth(
     globalMode: BiometricAuthMode,
