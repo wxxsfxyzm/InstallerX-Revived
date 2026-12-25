@@ -21,7 +21,10 @@ object PackageManagerUtil {
         onPendingUserAction: (suspend () -> Unit)? = null,
     ) {
         val intent = awaitInstallResult(
-            receive = receiver::getResult,
+            receive = {
+                receiver.getResult()
+                    ?: throw InstallException(InstallErrorType.RESULT_TIMEOUT, "No installation result received from the system")
+            },
             status = { it.getIntExtra(PackageInstaller.EXTRA_STATUS, PackageInstaller.STATUS_FAILURE) },
         ) { pending ->
             if (onPendingUserAction != null) {
@@ -51,6 +54,7 @@ object PackageManagerUtil {
 
     suspend fun uninstallResultVerify(context: Context, receiver: LocalIntentReceiver) {
         val intent = receiver.getResult()
+            ?: throw UninstallException(UninstallErrorType.RESULT_TIMEOUT, "No uninstallation result received from the system")
         val status =
             intent.getIntExtra(PackageInstaller.EXTRA_STATUS, PackageInstaller.STATUS_FAILURE)
         val action =

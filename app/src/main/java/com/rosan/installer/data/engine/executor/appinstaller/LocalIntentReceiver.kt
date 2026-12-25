@@ -9,9 +9,11 @@ import android.content.IntentSender
 import android.os.Bundle
 import android.os.IBinder
 import com.rosan.installer.core.reflection.ReflectionProvider
+import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
 import kotlinx.coroutines.channels.Channel
-import kotlinx.coroutines.withTimeout
+import kotlinx.coroutines.channels.ReceiveChannel
+import kotlinx.coroutines.withTimeoutOrNull
 import timber.log.Timber
 
 class LocalIntentReceiver(private val reflect: ReflectionProvider) {
@@ -48,7 +50,12 @@ class LocalIntentReceiver(private val reflect: ReflectionProvider) {
         IIntentSender::class.java,
     )!!.newInstance(localSender) as IntentSender
 
-    suspend fun getResult(): Intent = withTimeout(RESULT_TIMEOUT_MS.milliseconds) {
-        channel.receive()
-    }
+    /** Returns null when the system reports nothing in time. */
+    suspend fun getResult(): Intent? = receiveWithin(RESULT_TIMEOUT_MS.milliseconds, channel)
 }
+
+/**
+ * Reports a timeout as null. The exception from withTimeout is a CancellationException, which
+ * callers treat as a user cancellation and would leave the operation in progress forever.
+ */
+internal suspend fun <T : Any> receiveWithin(timeout: Duration, channel: ReceiveChannel<T>): T? = withTimeoutOrNull(timeout) { channel.receive() }

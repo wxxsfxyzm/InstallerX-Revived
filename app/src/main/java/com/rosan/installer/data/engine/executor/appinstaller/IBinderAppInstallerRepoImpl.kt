@@ -310,7 +310,8 @@ abstract class IBinderAppInstallerRepoImpl(
             onPhaseChanged(InstallPhase.INSTALLING)
             commit(config, createdSession.first, session)
         } catch (e: Exception) {
-            session?.abandon()
+            // Cleanup must not hide why the installation failed.
+            session?.runCatching { abandon() }?.onFailure(e::addSuppressed)
             throw e
         } finally {
             val _ = session?.runCatching { close() }

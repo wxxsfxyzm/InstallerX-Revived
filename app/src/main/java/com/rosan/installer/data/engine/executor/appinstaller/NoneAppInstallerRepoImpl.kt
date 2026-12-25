@@ -126,7 +126,8 @@ class NoneAppInstallerRepoImpl(
 
                 PackageManagerUtil.installResultVerify(context, receiver)
             } catch (e: Exception) {
-                session?.abandon()
+                // Cleanup must not hide why the installation failed.
+                session?.runCatching { abandon() }?.onFailure(e::addSuppressed)
                 throw e
             } finally {
                 session?.close()
