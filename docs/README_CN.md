@@ -102,6 +102,21 @@ gpr.key=YOUR_PERSONAL_ACCESS_TOKEN
 
 部分 OEM 系统会严格限制默认安装器。请从首页状态卡进入默认安装器页面后尝试锁定。如果 ROM 仍然阻止锁定，请配合 [InxLocker](https://github.com/Chimioo/InxLocker) 等 LSPosed 模块使用。
 
+### 可以通过脚本或自动化应用锁定默认安装器吗？
+
+可以。发送显式广播，并附带布尔参数 `lock`，`true` 为锁定，`false` 为清除锁定：
+
+```bash
+adb shell am broadcast \
+  -n com.rosan.installer.x.revived/com.rosan.installer.framework.receiver.DefaultInstallerReceiver \
+  -a com.rosan.installer.action.SET_DEFAULT_INSTALLER \
+  --ez lock true
+```
+
+发送方需要持有 `android.permission.DUMP` 权限。ADB shell 和 Root 已持有该权限；其他应用需要在清单中声明，并通过 `adb shell pm grant <包名> android.permission.DUMP` 授予。
+
+该命令使用全局授权方式；开启实验室中的智能授权后，还会依次尝试备选列表。Shizuku 和 Dhizuku 需要事先运行并已授权 InstallerX，因为该命令不会弹出授权请求。
+
 ### HyperOS 提示安装系统应用需要有效安装者？
 
 这是 OEM 安全限制。InstallerX 可以通过配置文件声明安装者信息，并在 HyperOS 上默认使用 `com.android.shell` 作为兼容安装者包名。该功能需要 Shizuku 或 Root，Dhizuku 不支持。

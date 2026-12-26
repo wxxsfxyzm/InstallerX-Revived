@@ -281,6 +281,7 @@
     <string name="default_installer_lsposed_managed">The Xposed module manages the default installer, so there is nothing to change</string>
     <string name="default_installer_unchanged">Couldn\'t confirm the default installer changed</string>
     <string name="default_installer_no_authorizer">No authorizer was available to change the default installer</string>
+    <string name="default_installer_missing_lock_extra">Specify whether to lock or unlock with the boolean extra \"lock\"</string>
     <string name="default_installer_timed_out">No authorizer answered in time</string>
     <string name="locking_default_installer">Setting as default installer…</string>
     <string name="unlocking_default_installer">Unsetting default installer…</string>

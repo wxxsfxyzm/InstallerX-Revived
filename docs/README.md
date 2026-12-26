@@ -103,6 +103,21 @@ Before opening an issue, please read [CONTRIBUTING.md](../CONTRIBUTING.md) for t
 
 Some OEM systems strictly control the default package installer. Open the default installer page from the Home page status card and try locking from there. If the ROM still prevents it, use an LSPosed module such as [InxLocker](https://github.com/Chimioo/InxLocker).
 
+### Can I lock the default installer from a script or automation app?
+
+Yes. Send an explicit broadcast with the boolean extra `lock`, where `true` locks and `false` unlocks:
+
+```bash
+adb shell am broadcast \
+  -n com.rosan.installer.x.revived/com.rosan.installer.framework.receiver.DefaultInstallerReceiver \
+  -a com.rosan.installer.action.SET_DEFAULT_INSTALLER \
+  --ez lock true
+```
+
+The sender needs `android.permission.DUMP`. ADB shell and Root already have it. Other apps must declare it in their manifest and be granted it with `adb shell pm grant <package> android.permission.DUMP`.
+
+The command uses the global authorizer, followed by the fallback list when Lab smart authorization is on. Shizuku and Dhizuku must already be running and have granted InstallerX permission, because the command never opens their permission dialogs.
+
 ### HyperOS says installing system apps requires a valid installer
 
 This is an OEM security restriction. InstallerX can declare installer metadata through profiles, and on HyperOS it uses `com.android.shell` as the default compatibility installer package. Shizuku or Root is required for this workflow; Dhizuku is not enough.
