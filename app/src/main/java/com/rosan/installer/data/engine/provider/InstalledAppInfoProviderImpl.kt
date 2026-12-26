@@ -4,6 +4,7 @@ package com.rosan.installer.data.engine.provider
 
 import android.content.Context
 import android.content.pm.ApplicationInfo
+import android.content.pm.PackageInfo
 import android.content.pm.PackageManager
 import android.os.Build
 import com.rosan.installer.core.bitmask.hasFlag
@@ -26,11 +27,16 @@ class InstalledAppInfoProviderImpl(
             val packageInfo = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
                 packageManager.getPackageInfo(
                     packageName,
-                    PackageManager.PackageInfoFlags.of(PackageManager.MATCH_UNINSTALLED_PACKAGES.toLong()),
+                    PackageManager.PackageInfoFlags.of(
+                        (PackageManager.MATCH_UNINSTALLED_PACKAGES or PackageManager.GET_PERMISSIONS).toLong(),
+                    ),
                 )
             } else {
                 @Suppress("DEPRECATION")
-                packageManager.getPackageInfo(packageName, PackageManager.MATCH_UNINSTALLED_PACKAGES)
+                packageManager.getPackageInfo(
+                    packageName,
+                    PackageManager.MATCH_UNINSTALLED_PACKAGES or PackageManager.GET_PERMISSIONS,
+                )
             }
 
             val applicationInfo = packageInfo.applicationInfo
@@ -66,9 +72,23 @@ class InstalledAppInfoProviderImpl(
                 isArchived = packageManager.isPackageArchivedCompat(packageName),
                 packageSize = packageSize,
                 sourceDir = applicationInfo?.sourceDir,
+                permissions = packageInfo.requestedPermissions?.toList().orEmpty(),
+                implicitPermissions = packageInfo.implicitRequestedPermissions(),
             )
         } catch (_: PackageManager.NameNotFoundException) {
             null
         }
+    }
+}
+
+/** Permissions the platform added implicitly, per requestedPermissionsFlags. */
+internal fun PackageInfo.implicitRequestedPermissions(
+    sdkInt: Int = Build.VERSION.SDK_INT,
+): List<String> {
+    if (sdkInt < Build.VERSION_CODES.UPSIDE_DOWN_CAKE) return emptyList()
+    val permissions = requestedPermissions ?: return emptyList()
+    val flags = requestedPermissionsFlags ?: return emptyList()
+    return permissions.filterIndexed { index, _ ->
+        flags.getOrElse(index) { 0 } and PackageInfo.REQUESTED_PERMISSION_IMPLICIT != 0
     }
 }

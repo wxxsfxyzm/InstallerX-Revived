@@ -100,7 +100,9 @@ class ApkmStrategy(
                                 apkParser.parseArchiveEntryFull(archive, entry, data, extra)
                                     .filterIsInstance<AppEntity.BaseEntity>().firstOrNull()
                             } else {
-                                null
+                                // Container metadata supplied label/icon, but permission
+                                // notices still need the base manifest
+                                apkParser.parseArchiveEntryMetadata(archive, entry, data, extra)
                             }
                             val signatureInfo = parsedBase?.signatureInfo ?: if (checkSignatures) {
                                 pendingApkSignatureAnalyzer.analyze(entryData, extra.cacheDirectory, checkSourceStamp = extra.checkSourceStamp)
@@ -115,8 +117,10 @@ class ApkmStrategy(
                                 versionName = manifest.versionName,
                                 label = parsedBase?.label ?: manifest.label,
                                 icon = icon ?: parsedBase?.icon,
-                                targetSdk = null,
+                                targetSdk = parsedBase?.targetSdk,
                                 minSdk = manifest.minApi,
+                                permissions = parsedBase?.permissions,
+                                declaredDangerousPermissions = parsedBase?.declaredDangerousPermissions.orEmpty(),
                                 sourceType = extra.dataType,
                                 signatureHash = signatureInfo?.primarySha256,
                                 signatureInfo = signatureInfo,

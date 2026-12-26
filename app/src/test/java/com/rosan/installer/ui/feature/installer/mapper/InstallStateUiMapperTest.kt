@@ -117,6 +117,56 @@ class InstallStateUiMapperTest {
         return InstallStateUiMapper(resources()).mapToUiState(state).notices.single().fullDescription
     }
 
+    @Test
+    fun `permission change chip counts and marks dangerous additions`() {
+        val notice = InstallStateUiMapper(resources()).mapToUiState(
+            DomainInstallState(
+                InstallActionType.UPGRADE,
+                listOf(
+                    InstallNotice.PermissionChanges(
+                        added = listOf("android.permission.SEND_SMS"),
+                        removed = listOf("android.permission.VIBRATE"),
+                        addedDangerous = listOf("android.permission.SEND_SMS"),
+                    ),
+                ),
+            ),
+        ).notices.single()
+
+        assertEquals("+1 / -1", notice.shortLabel)
+        assertTrue(notice.fullDescription.contains("- android.permission.SEND_SMS (dangerous)"))
+        assertTrue(notice.fullDescription.contains("- android.permission.VIBRATE"))
+        assertEquals(Color.Gray, notice.color)
+
+        val addedOne = InstallStateUiMapper(resources()).mapToUiState(
+            DomainInstallState(
+                InstallActionType.UPGRADE,
+                listOf(InstallNotice.PermissionChanges(added = listOf("android.permission.CAMERA"), removed = emptyList())),
+            ),
+        ).notices.single()
+        assertEquals("+1 permission", addedOne.shortLabel)
+
+        val addedMany = InstallStateUiMapper(resources()).mapToUiState(
+            DomainInstallState(
+                InstallActionType.UPGRADE,
+                listOf(
+                    InstallNotice.PermissionChanges(
+                        added = listOf("android.permission.CAMERA", "android.permission.SEND_SMS"),
+                        removed = emptyList(),
+                    ),
+                ),
+            ),
+        ).notices.single()
+        assertEquals("+2 permissions", addedMany.shortLabel)
+
+        val removedOne = InstallStateUiMapper(resources()).mapToUiState(
+            DomainInstallState(
+                InstallActionType.UPGRADE,
+                listOf(InstallNotice.PermissionChanges(added = emptyList(), removed = listOf("android.permission.VIBRATE"))),
+            ),
+        ).notices.single()
+        assertEquals("-1 permission", removedOne.shortLabel)
+    }
+
     private fun resources() = InstallNoticeResources(
         tagDowngrade = "",
         textDowngrade = "",
@@ -182,6 +232,12 @@ class InstallStateUiMapperTest {
         textArch32 = "",
         tagEmulated = "",
         textArchMismatchFormat = "",
+        tagPermissionsAdded = { count -> if (count == 1) "+$count permission" else "+$count permissions" },
+        tagPermissionsRemoved = { count -> if (count == 1) "-$count permission" else "-$count permissions" },
+        tagPermissionsChangedFormat = "+%1\$d / -%2\$d",
+        textPermissionsAdded = "New permissions:",
+        textPermissionsRemoved = "Removed permissions:",
+        textPermissionDangerous = "dangerous",
         tagIdentical = "",
         textIdentical = "",
         tagXposed = "",

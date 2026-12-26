@@ -47,6 +47,12 @@ class InstallStateUiMapper(private val resources: InstallNoticeResources) {
         )
     }
 
+    private fun permissionChangeLabel(added: Int, removed: Int): String = when {
+        added > 0 && removed > 0 -> resources.tagPermissionsChangedFormat.format(added, removed)
+        added > 0 -> resources.tagPermissionsAdded(added)
+        else -> resources.tagPermissionsRemoved(removed)
+    }
+
     private fun mapNotice(notice: InstallNotice) = when (notice) {
         is InstallNotice.Downgrade -> NoticeModel(
             shortLabel = resources.tagDowngrade,
@@ -136,6 +142,33 @@ class InstallStateUiMapper(private val resources: InstallNoticeResources) {
             shortLabel = resources.tagEmulated,
             fullDescription = resources.textArchMismatchFormat.format(notice.appArch.name, notice.sysArch.name),
             color = resources.tertiaryColor,
+        )
+
+        is InstallNotice.PermissionChanges -> NoticeModel(
+            shortLabel = permissionChangeLabel(notice.added.size, notice.removed.size),
+            fullDescription = buildString {
+                if (notice.added.isNotEmpty()) {
+                    append(resources.textPermissionsAdded)
+                    notice.added.forEach { permission ->
+                        append("\n- ")
+                        append(permission)
+                        if (permission in notice.addedDangerous) {
+                            append(" (")
+                            append(resources.textPermissionDangerous)
+                            append(")")
+                        }
+                    }
+                }
+                if (notice.removed.isNotEmpty()) {
+                    if (isNotEmpty()) append("\n\n")
+                    append(resources.textPermissionsRemoved)
+                    notice.removed.forEach { permission ->
+                        append("\n- ")
+                        append(permission)
+                    }
+                }
+            },
+            color = if (notice.added.isNotEmpty()) resources.tertiaryColor else resources.primaryColor,
         )
 
         is InstallNotice.Identical -> NoticeModel(

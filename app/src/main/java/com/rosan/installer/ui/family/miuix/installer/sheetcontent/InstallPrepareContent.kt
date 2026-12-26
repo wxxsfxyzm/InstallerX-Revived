@@ -62,6 +62,7 @@ import com.rosan.installer.ui.feature.installer.InstallerViewAction
 import com.rosan.installer.ui.feature.installer.InstallerViewModel
 import com.rosan.installer.ui.feature.installer.mapper.InstallNoticeResources
 import com.rosan.installer.ui.feature.installer.mapper.InstallStateUiMapper
+import com.rosan.installer.ui.feature.installer.rememberUpdateDangerousPermissions
 import com.rosan.installer.ui.miuix.widgets.MiuixInfoChipGroup
 import com.rosan.installer.ui.miuix.widgets.MiuixInstallerTipCard
 import com.rosan.installer.ui.miuix.widgets.MiuixNavigationItemWidget
@@ -207,6 +208,11 @@ fun InstallPrepareContent(
     val textArch32 = stringResource(R.string.installer_prepare_arch_32_notice)
     val tagEmulated = stringResource(R.string.tag_arch_emulated)
     val textArchMismatch = stringResource(R.string.installer_prepare_arch_mismatch_notice)
+    val tagPermissionsChanged = stringResource(R.string.tag_permissions_changed)
+    val androidResources = context.resources
+    val textPermissionsAdded = stringResource(R.string.installer_prepare_permissions_added)
+    val textPermissionsRemoved = stringResource(R.string.installer_prepare_permissions_removed)
+    val textPermissionDangerous = stringResource(R.string.installer_prepare_permission_dangerous)
     val tagIdentical = stringResource(R.string.tag_identical)
     val textIdentical = stringResource(R.string.installer_prepare_identical_notice)
     val tagXposed = stringResource(R.string.tag_xposed)
@@ -216,7 +222,7 @@ fun InstallPrepareContent(
     val labelSignatureHybridClassical = stringResource(R.string.installer_signature_hybrid_classical)
     val labelSignatureHybridPqc = stringResource(R.string.installer_signature_hybrid_pqc)
 
-    val installResources = remember(errorColor, primaryColor, tagAospSignature, textAospSignature) {
+    val installResources = remember(errorColor, primaryColor, tagAospSignature, textAospSignature, tagPermissionsChanged) {
         InstallNoticeResources(
             tagDowngrade = tagDowngrade,
             textDowngrade = downgradeWarning,
@@ -282,6 +288,16 @@ fun InstallPrepareContent(
             textArch32 = textArch32,
             tagEmulated = tagEmulated,
             textArchMismatchFormat = textArchMismatch,
+            tagPermissionsAdded = { count ->
+                androidResources.getQuantityString(R.plurals.tag_permissions_added, count, count)
+            },
+            tagPermissionsRemoved = { count ->
+                androidResources.getQuantityString(R.plurals.tag_permissions_removed, count, count)
+            },
+            tagPermissionsChangedFormat = tagPermissionsChanged,
+            textPermissionsAdded = textPermissionsAdded,
+            textPermissionsRemoved = textPermissionsRemoved,
+            textPermissionDangerous = textPermissionDangerous,
             tagIdentical = tagIdentical,
             textIdentical = textIdentical,
             tagXposed = tagXposed,
@@ -310,6 +326,11 @@ fun InstallPrepareContent(
 
     // Execute domain logic and map to UI state within the remember block
     val checkAppSignature = settings.checkAppSignature
+    val dangerousPermissions = rememberUpdateDangerousPermissions(
+        context = context,
+        entityToInstall = entityToInstall,
+        installedAppInfo = currentPackage.installedAppInfo,
+    )
     val installStateResult = remember(
         currentPackage,
         entityToInstall,
@@ -321,6 +342,7 @@ fun InstallPrepareContent(
         settings.detectXposedModule,
         checkOplusOsdk,
         deviceOplusOsdkVersion,
+        dangerousPermissions,
         installStateUiMapper,
     ) {
         // 1. Get pure domain state
@@ -338,6 +360,7 @@ fun InstallPrepareContent(
             showSignatureInfoOnMatch = settings.showSignatureInfoOnMatch,
             showSignatureDetails = settings.showSignatureDetails,
             detectXposedModule = settings.detectXposedModule,
+            dangerousPermissions = dangerousPermissions,
         )
 
         // 2. Map to UI state
