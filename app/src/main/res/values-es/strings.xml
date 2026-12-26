@@ -1011,4 +1011,13 @@
     <string name="uninstall_authorizer">Autorizador de desinstalación</string>
     <string name="uninstall_authorizer_default">Seguir el perfil predeterminado</string>
     <string name="exception_uninstall_failed_user_restricted">El sistema bloqueó la desinstalación de esta aplicación</string>
+    <string name="default_installer_changed_with">Se ha cambiado el instalador predeterminado; se usará %1$s en su lugar</string>
+    <string name="default_installer_change_failed">No se pudo cambiar el instalador predeterminado: %1$s</string>
+    <string name="default_installer_lsposed_managed">El módulo Xposed gestiona el instalador predeterminado, por lo que no hay nada que cambiar</string>
+    <string name="default_installer_unchanged">No se pudo confirmar si se cambió el instalador predeterminado</string>
+    <string name="default_installer_no_authorizer">No había ningún autorizador disponible para cambiar el instalador predeterminado</string>
+    <string name="default_installer_missing_lock_extra">Especifica si se debe bloquear o desbloquear mediante el extra booleano \"lock\"</string>
+    <string name="default_installer_timed_out">Ningún autorizador respondió a tiempo</string>
+    <string name="exception_install_failed_result_timeout">El sistema no informó del resultado de la instalación a tiempo. Comprueba si la aplicación se instaló antes de volver a intentarlo</string>
+    <string name="exception_uninstall_failed_result_timeout">El sistema no informó del resultado de la desinstalación a tiempo. Comprueba si la aplicación se desinstaló antes de volver a intentarlo</string>
 </resources>
