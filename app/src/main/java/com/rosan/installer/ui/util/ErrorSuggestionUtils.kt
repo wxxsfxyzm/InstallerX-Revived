@@ -28,7 +28,6 @@ import com.rosan.installer.ui.core.icons.AppIcons
 import com.rosan.installer.ui.feature.installer.InstallerViewAction
 import com.rosan.installer.ui.feature.installer.InstallerViewModel
 import com.rosan.installer.util.hasErrorType
-import com.rosan.installer.util.isAuthorizerUnavailable
 import org.koin.compose.koinInject
 
 private const val SYSTEM_INSTALLER_PACKAGE_NAME = "com.android.shell"
@@ -294,17 +293,6 @@ fun rememberErrorSuggestions(
 
             val isNoneSystemAppMode = config.authorizer == Authorizer.None && !capabilityProvider.isSystemApp
             if (error.hasErrorType(InstallErrorType.MISSING_INSTALL_PERMISSION) && isNoneSystemAppMode) {
-                add(
-                    ErrorSuggestion(
-                        labelRes = R.string.retry,
-                        descriptionRes = R.string.suggestion_retry_install_desc,
-                        icon = AppIcons.Retry,
-                        onClick = { viewModel.dispatch(InstallerViewAction.Install(false)) },
-                    ),
-                )
-            }
-
-            if (error.isAuthorizerUnavailable()) {
                 add(
                     ErrorSuggestion(
                         labelRes = R.string.retry,
