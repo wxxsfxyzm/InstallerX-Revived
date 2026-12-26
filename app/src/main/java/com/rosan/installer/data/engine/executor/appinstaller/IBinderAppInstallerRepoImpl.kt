@@ -307,6 +307,7 @@ abstract class IBinderAppInstallerRepoImpl(
             platformSessionId = createdSession.first
             metadata.onPlatformSessionActiveChanged(createdSession.first, true)
             installIts(entities, session, progressWriter)
+            Timber.d("Session ${createdSession.first}: all entries written for $packageName")
             onPhaseChanged(InstallPhase.INSTALLING)
             commit(config, createdSession.first, session)
         } catch (e: Exception) {
@@ -485,6 +486,7 @@ abstract class IBinderAppInstallerRepoImpl(
     protected open suspend fun commit(config: ConfigModel, sessionId: Int, session: Session) {
         val receiver = LocalIntentReceiver(reflect)
         session.commit(receiver.getIntentSender())
+        Timber.d("Session $sessionId: committed with ${config.authorizer}, waiting for the system result")
         PackageManagerUtil.installResultVerify(context, receiver)
     }
 

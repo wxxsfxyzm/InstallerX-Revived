@@ -13,8 +13,16 @@ import com.rosan.installer.domain.engine.exception.InstallException
 import com.rosan.installer.domain.engine.exception.UninstallException
 import com.rosan.installer.domain.engine.model.error.InstallErrorType
 import com.rosan.installer.domain.engine.model.error.UninstallErrorType
+import timber.log.Timber
 
 object PackageManagerUtil {
+    private fun Intent.logInstallResult() = Timber.d(
+        "System install result: status=%d, legacyStatus=%d, message=%s",
+        getIntExtra(PackageInstaller.EXTRA_STATUS, PackageInstaller.STATUS_FAILURE),
+        getIntExtra(PackageInstallerHidden.EXTRA_LEGACY_STATUS, PackageInstaller.STATUS_FAILURE),
+        getStringExtra(PackageInstaller.EXTRA_STATUS_MESSAGE),
+    )
+
     suspend fun installResultVerify(
         context: Context,
         receiver: LocalIntentReceiver,
@@ -22,8 +30,10 @@ object PackageManagerUtil {
     ) {
         val intent = awaitInstallResult(
             receive = {
-                receiver.getResult()
+                val result = receiver.getResult()
                     ?: throw InstallException(InstallErrorType.RESULT_TIMEOUT, "No installation result received from the system")
+                result.logInstallResult()
+                result
             },
             status = { it.getIntExtra(PackageInstaller.EXTRA_STATUS, PackageInstaller.STATUS_FAILURE) },
         ) { pending ->
@@ -32,6 +42,7 @@ object PackageManagerUtil {
             } else {
                 val action = IntentCompat.getParcelableExtra(pending, Intent.EXTRA_INTENT, Intent::class.java)
                     ?: throw InstallException(InstallErrorType.UNKNOWN, "Missing pending installation user action")
+                Timber.d("Opening the system install confirmation: ${action.action}")
                 context.startActivity(action.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
             }
         }
