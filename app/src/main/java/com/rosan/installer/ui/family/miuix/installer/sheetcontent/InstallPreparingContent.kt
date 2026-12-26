@@ -16,6 +16,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.rosan.installer.R
@@ -61,7 +62,7 @@ fun InstallPreparingContent(
         Column(
             modifier = Modifier
                 .align(Alignment.Center)
-                .padding(bottom = 100.dp),
+                .padding(start = 24.dp, end = 24.dp, bottom = 100.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             InfiniteProgressIndicator()
@@ -72,6 +73,7 @@ fun InstallPreparingContent(
                 text = descriptionText ?: stringResource(descriptionRes),
                 color = MiuixTheme.colorScheme.onSurface,
                 style = MiuixTheme.textStyles.body1,
+                textAlign = TextAlign.Center,
             )
         }
 
