@@ -292,11 +292,11 @@ fun LabPage(useBlur: Boolean, viewModel: LabSettingsViewModel = koinViewModel())
                     }
                 }
             }
-            if (AppConfig.isRespectPlatformInstallPolicyAvailable) {
-                item {
-                    SegmentedColumn(
-                        title = stringResource(R.string.lab_unstable_features),
-                    ) {
+            item {
+                SegmentedColumn(
+                    title = stringResource(R.string.lab_unstable_features),
+                ) {
+                    if (AppConfig.isRespectPlatformInstallPolicyAvailable) {
                         item {
                             SwitchWidget(
                                 icon = AppIcons.InstallRequester,
@@ -310,6 +310,19 @@ fun LabPage(useBlur: Boolean, viewModel: LabSettingsViewModel = koinViewModel())
                                 },
                             )
                         }
+                    }
+                    item {
+                        SwitchWidget(
+                            icon = AppIcons.InstallRequester,
+                            title = stringResource(R.string.lab_magicos_auto_approve_fix),
+                            description = stringResource(R.string.lab_magicos_auto_approve_fix_desc),
+                            checked = uiState.labMagicOsAutoApproveFix,
+                            onCheckedChange = {
+                                viewModel.dispatch(
+                                    LabSettingsAction.LabChangeMagicOsAutoApproveFix(it),
+                                )
+                            },
+                        )
                     }
                 }
             }
