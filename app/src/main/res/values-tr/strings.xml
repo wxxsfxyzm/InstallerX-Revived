@@ -931,7 +931,7 @@
     <string name="network_source_mode_warning_title">İmza doğrulama sınırlamaları</string>
     <string name="config_network_source_cache">Tam indirme</string>
     <string name="config_network_source_cache_desc">Analizden önce kaynak kodun tamamını indirin, Maksimum Uyumluluk</string>
-    <string name="config_network_source_smart">Akıllı</string>
+    <string name="config_network_source_smart">Otomatik</string>
     <string name="config_network_source_smart_desc">Destekleniyorsa tek bir APK dosyasını doğrudan aktarın, diğer kaynakları indirin</string>
     <string name="config_network_source_low_storage">Düşük depolama</string>
     <string name="config_network_source_low_storage_desc">Tek bir APK dosyasının akış yoluyla aktarılmasını destekleyin; paket arşivlerini tamamen indirin</string>

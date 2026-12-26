@@ -821,7 +821,7 @@
     <string name="locking_default_installer">Definindo como instalador padrão…</string>
     <string name="unlocking_default_installer">Desativando o instalador padrão…</string>
     <string name="config_try_multiple_authorizers_on_install">Autorização inteligente</string>
-    <string name="config_try_multiple_authorizers_on_install_desc">Quando o autorizador selecionado pelo perfil não estiver disponível, tente os autorizadores habilitados nessa ordem</string>
+    <string name="config_try_multiple_authorizers_on_install_desc">Quando o autorizador selecionado para instalação ou desinstalação não estiver disponível, tente os autorizadores habilitados nessa ordem</string>
     <string name="config_smart_authorizer_fallback_list">Lista de autorizadores alternativos</string>
     <string name="config_smart_authorizer_fallback_list_desc">Selecionar e ordenar autorizadores alternativos.\nOrdem atual: %1$s</string>
     <string name="config_smart_authorizer_fallback_list_tip">Selecione pelo menos um item. Arraste para ordenar.</string>
@@ -1004,4 +1004,7 @@
     <string name="theme_settings_miuix_os_version">Interface MIUIX</string>
     <string name="theme_settings_miuix_os3">OS3</string>
     <string name="theme_settings_miuix_os4">OS4</string>
+    <string name="uninstall_authorizer">Autorizador de desinstalador</string>
+    <string name="uninstall_authorizer_default">Seguir o padrão do perfil</string>
+    <string name="exception_uninstall_failed_user_restricted">O sistema bloqueou a desinstalação deste app</string>
 </resources>
