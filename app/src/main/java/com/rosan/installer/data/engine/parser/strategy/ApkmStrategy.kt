@@ -76,6 +76,13 @@ class ApkmStrategy(
                         val entity = if (!splitName.isNullOrEmpty()) {
                             val metadata = splitName.parseSplitMetadata()
 
+                            val (parsedArchitectures, architecturesParsed) = apkParser.scanSplitArchitecturesIfNeeded(
+                                metadata,
+                                archive,
+                                entry,
+                                data,
+                                extra,
+                            )
                             AppEntity.SplitEntity(
                                 packageName = manifest.packageName,
                                 data = entryData,
@@ -92,6 +99,8 @@ class ApkmStrategy(
                                 } else {
                                     null
                                 },
+                                parsedArchitectures = parsedArchitectures,
+                                architecturesParsed = architecturesParsed,
                             )
                         } else {
                             val parsedBase = if (data.networkAppNameSource == NetworkAppNameSource.ApkResources ||
@@ -102,6 +111,16 @@ class ApkmStrategy(
                             } else {
                                 null
                             }
+                            // Container metadata already supplied label/icon. Stream the
+                            // nested base APK for native library names instead of parsing
+                            // the manifest or copying the APK to a temp file.
+                            val (arch, architectures) = apkParser.resolveContainerBaseArchitectures(
+                                parsedBase,
+                                archive,
+                                entry,
+                                data,
+                                extra,
+                            )
                             val signatureInfo = parsedBase?.signatureInfo ?: if (checkSignatures) {
                                 pendingApkSignatureAnalyzer.analyze(entryData, extra.cacheDirectory, checkSourceStamp = extra.checkSourceStamp)
                             } else {
@@ -117,6 +136,8 @@ class ApkmStrategy(
                                 icon = icon ?: parsedBase?.icon,
                                 targetSdk = null,
                                 minSdk = manifest.minApi,
+                                arch = arch,
+                                architectures = architectures,
                                 sourceType = extra.dataType,
                                 signatureHash = signatureInfo?.primarySha256,
                                 signatureInfo = signatureInfo,

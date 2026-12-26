@@ -95,6 +95,16 @@ class ApksStrategy(private val apkParser: ApkParser, private val pendingApkSigna
             val metadata = name.parseSplitMetadata()
             val entryData = archive.toDataEntity(entry, data, deferLocalHeader = true)
 
+            // Selection can still change in the install UI, so scan feature
+            // splits once here. Config splits skip the scan, and the nested
+            // APK is read as a stream instead of extracted to a temp file.
+            val (parsedArchitectures, architecturesParsed) = apkParser.scanSplitArchitecturesIfNeeded(
+                metadata,
+                archive,
+                entry,
+                data,
+                extra,
+            )
             AppEntity.SplitEntity(
                 packageName = finalBase.packageName,
                 data = entryData,
@@ -111,6 +121,8 @@ class ApksStrategy(private val apkParser: ApkParser, private val pendingApkSigna
                 } else {
                     null
                 },
+                parsedArchitectures = parsedArchitectures,
+                architecturesParsed = architecturesParsed,
             )
         }
 
