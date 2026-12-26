@@ -197,7 +197,7 @@ jobs:
           echo -e "${CHANGELOG_BODY_OUTPUT}${CHANGELOG_LINK_OUTPUT}"
 
       - name: Create Latest Preview Release
-        uses: softprops/action-gh-release@v3.0.6
+        uses: softprops/action-gh-release@v3.1.0
         with:
           name: "InstallerX Revived Preview (${{ steps.vars.outputs.SHORT_SHA }})"
           tag_name: "${{ steps.rename_apks.outputs.version_tag }}"

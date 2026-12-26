@@ -137,7 +137,7 @@ jobs:
           echo "apk=${NEW_APK_PATH}" >> "$GITHUB_OUTPUT"
 
       - name: Create GitHub Release
-        uses: softprops/action-gh-release@v3.0.6
+        uses: softprops/action-gh-release@v3.1.0
         with:
           name: "InstallerX Revived stable ${{ inputs.version_tag }}"
           # Use the exact input as the tag name
