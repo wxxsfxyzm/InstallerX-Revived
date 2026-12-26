@@ -53,10 +53,9 @@ class ShizukuNonAdbAppInstallerRepoImpl(
     override suspend fun prepareSessionCreation(
         config: ConfigModel,
         params: PackageInstaller.SessionParams,
-        respectPlatformInstallPolicy: Boolean,
     ) {
         params.installFlags = nonAdbInstallFlags(params.installFlags)
-        if (!respectPlatformInstallPolicy && Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
             // A one-off request for this app's next session, not a persistent global setting.
             resolvePackageInstallerBinder().disableVerificationForUid(Process.myUid())
         }

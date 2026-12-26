@@ -72,7 +72,6 @@ class EditViewModel(
             globalInstallerBiometricAuthMode = prefs.installerRequireBiometricAuth,
             checkAppSignature = prefs.checkAppSignature,
             allowInternetAccess = prefs.allowInternetAccess,
-            labRespectPlatformInstallPolicy = prefs.labRespectPlatformInstallPolicy,
         )
     }.stateIn(
         scope = viewModelScope,

@@ -539,7 +539,6 @@
     <string name="installer_split_name_label">Splitsingsnaam:</string>
     <string name="exception_install_parse_failed_skipped">Het pakket was overgeslagen en zou genegeerd moeten worden</string>
     <string name="exception_uninstall_failed_aborted">Verwijdering afgebroken door gebruiker</string>
-    <string name="lab_unstable_features">Onstabiele functies</string>
     <string name="config_error_package_not_found">Pakket niet gevonden</string>
     <string name="config_customize_install_reason_desc">Stel de installatiereden in voor nieuwe geïnstalleerde apps. Selecteren van de gebruiker zal er normaal voor zorgen dat er een icoon op het startscherm komt.</string>
     <string name="config_install_reason_unknown">Onbekende reden</string>
@@ -806,8 +805,6 @@
     <string name="unlocking_default_installer">Uitzetten als standaard installateur…</string>
     <string name="config_try_multiple_authorizers_on_install">Slimme autorisatie</string>
     <string name="config_try_multiple_authorizers_on_install_desc">Wanneer de autorisatiegever die gekozen is door het profiel niet beschikbaar is, probeer dan een andere</string>
-    <string name="lab_respect_platform_install_policy">Installatiebeleid van platform respecteren</string>
-    <string name="lab_respect_platform_install_policy_desc">De Android PackageInstaller bronmachtiging en gebruikerschecks toepassen voor installatie. Niet beschikbaar voor Dhizuku of bij installeren zonder privileges</string>
     <string name="config_smart_authorizer_fallback_list">Terugvallijst van autorisatiegevers</string>
     <string name="config_smart_authorizer_fallback_list_desc">Selecteer en sorteer terugvalautorisatiegevers.\nSelecteer de autorisatievolgorde: %1$s</string>
     <string name="config_smart_authorizer_fallback_list_tip">Selecteer tenminste een item. Slepen om te sorteren.</string>
@@ -815,13 +812,10 @@
     <string name="config_authorizer_command_desc">Opdracht: %1$s</string>
     <string name="config_auto_approve_session">Sessie-installaties automatisch toestaan</string>
     <string name="config_auto_approve_session_desc">Automatisch installatieaanvragen van apps toestaan zonder melding</string>
-    <string name="config_auto_approve_session_disabled_desc">Niet beschikbaar wanneer Platformbeleid respecteren is ingeschakeld</string>
     <string name="config_auto_approve_session_warning">Inschakelen zal apps binnen het bereik van dit profiel toestaan om stilletjes apps te installeren zonder expliciete toestemming. Wees gewaarschuwd.</string>
     <string name="config_toast_mode_disable">Nooit een toastmelding laten zien</string>
     <string name="config_toast_mode_background_only">Alleen wanneer de dialoog is verborgen</string>
     <string name="config_toast_mode_always">Altijd toastmelding laten zien</string>
-    <string name="config_customize_install_reason_disabled_desc">Wanneer Platformbeleid respecteren is ingeschakeld, standaard instellen op de gebruiker</string>
-    <string name="config_customize_package_source_disabled_desc">Wanneer Platformbeleid respecteren is ingeschakeld, automatisch ingevuld van de bron</string>
     <string name="config_install_requester_mode_disable">Niet ingesteld</string>
     <string name="config_declare_installer_system_default_desc">Standaard ingesteld op de installatiestarter</string>
     <string name="pre_approve">Vooraf toestaan</string>

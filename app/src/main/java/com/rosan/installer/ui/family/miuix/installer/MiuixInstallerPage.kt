@@ -554,9 +554,7 @@ fun MiuixInstallerPage(
                         }
 
                         is InstallerStage.InstallWaitingUnknownSource -> {
-                            val sourceAppLabel = uiState.unknownSourcePermissionAppLabel
-                                ?: uiState.initiatorAppLabel
-                                ?: stringResource(R.string.installer_label_unknown)
+                            val sourceAppLabel = stringResource(R.string.app_name)
                             val showPermissionAction = rememberUnknownSourcePermissionActionVisible(
                                 isWaitingUnknownSource = true,
                             )

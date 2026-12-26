@@ -168,7 +168,6 @@
     <string name="suggestion_retry_install_desc">再度インストールしてください</string>
     <string name="suggestion_allow_test_app">テストを許可</string>
     <string name="suggestion_allow_downgrade">一度だけダウングレードを許可</string>
-    <string name="lab_unstable_features">不安定な機能</string>
     <string name="lab_http_profile">HTTP セキュリティ ポリシー</string>
     <string name="lab_http_profile_all">すべて許可（安全でない）</string>
     <string name="suggestion_user_restricted">USB インストールを有効化</string>
@@ -842,8 +841,6 @@
     <string name="backup_settings_restore_failed">設定のバックアップを復元できませんでした</string>
     <string name="config_try_multiple_authorizers_on_install">スマート認証</string>
     <string name="config_try_multiple_authorizers_on_install_desc">プロファイルで選択された承認者が利用できない場合は、有効な承認者を順番に試します</string>
-    <string name="lab_respect_platform_install_policy">プラットフォームのインストール ポリシーを遵守</string>
-    <string name="lab_respect_platform_install_policy_desc">インストール前に、Android PackageInstaller のソース権限とユーザー制限のチェックを適用します。Dhizuku または権限なしのインストールでは利用できません</string>
     <string name="config_smart_authorizer_fallback_list_tip">少なくとも 1 つの項目を選択してください。ドラッグして並べ替えます。</string>
     <string name="config_smart_authorizer_must_choose_one">必ず 1 つ選んでください！</string>
     <string name="config_authorizer_command_desc">コマンド: %1$s</string>
@@ -901,10 +898,7 @@
     <string name="exception_install_failed_blocked_by_profile_signature_unknown">プロファイルは、署名を検証できないアプリのインストールをブロックします</string>
     <string name="installer_writing">書き込み中…</string>
     <string name="tag_signature_match">署名の一致</string>
-    <string name="config_auto_approve_session_disabled_desc">「プラットフォームのインストール ポリシーを遵守」が有効になっている場合は利用できません</string>
     <string name="config_auto_approve_session_warning">このスイッチを有効にすると、このプロファイルの適用範囲内のアプリは、ユーザーによる明示的な許可なしに、バックグラウンドでアプリをインストールできるようになります。有効にする際は十分にご注意ください。</string>
-    <string name="config_customize_install_reason_disabled_desc">「プラットフォームのインストール ポリシーを遵守」が有効になっている場合、デフォルトは「ユーザー」になります</string>
-    <string name="config_customize_package_source_disabled_desc">「プラットフォームのインストール ポリシーを遵守」が有効になっている場合、ソースから自動的に入力されます</string>
     <string name="history_recording">履歴の記録</string>
     <string name="history_enable">履歴を有効化</string>
     <string name="history_show_indicators">インジケーターを表示</string>

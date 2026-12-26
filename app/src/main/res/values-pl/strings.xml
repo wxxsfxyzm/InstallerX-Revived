@@ -273,8 +273,6 @@
     <string name="authorizer_customization_desc">Opcje dostrajania dla obsługiwanych autoryzatorów</string>
     <string name="config_try_multiple_authorizers_on_install">Inteligentna autoryzacja</string>
     <string name="config_try_multiple_authorizers_on_install_desc">Jeśli wybrany przez profil autoryzator jest niedostępny, wypróbuj włączonych autoryzatorów, aby</string>
-    <string name="lab_respect_platform_install_policy">Szanuj zasady instalacji platformy</string>
-    <string name="lab_respect_platform_install_policy_desc">Przed instalacją należy sprawdzić uprawnienia źródłowe i ograniczenia użytkownika w instalatorze pakietu Android. Niedostępne dla instalacji Dhizuku i instalacji bez uprawnień.</string>
     <string name="config_smart_authorizer_fallback_list">Lista autoryzatorów zapasowych</string>
     <string name="config_smart_authorizer_fallback_list_desc">Wybierz i posortuj autoryzatorów zapasowych.\nWybrana kolejność autoryzacji: %1$s</string>
     <string name="config_smart_authorizer_fallback_list_tip">Wybierz co najmniej jeden element. Przeciągnij, aby posortować.</string>
@@ -301,7 +299,6 @@
     <string name="config_install_mode_ignore">Ignoruj</string>
     <string name="config_auto_approve_session">Automatyczne zatwierdzanie instalacji sesji</string>
     <string name="config_auto_approve_session_desc">Ciche zatwierdzanie żądań instalacji sesji z aplikacji docelowych</string>
-    <string name="config_auto_approve_session_disabled_desc">Niedostępne, gdy włączona jest zasada Respect platformy</string>
     <string name="config_auto_approve_session_warning">Włączenie tego przełącznika umożliwia aplikacjom w zakresie tego profilu cichą instalację aplikacji bez wyraźnej autoryzacji użytkownika. Włączaj tę opcję ostrożnie.</string>
     <string name="config_install_show_toast">Pokaż Toast</string>
     <string name="config_install_show_toast_desc">Kontroluje, czy po instalacji ma być wyświetlany komunikat</string>
@@ -310,7 +307,6 @@
     <string name="config_toast_mode_always">Zawsze pokazuj Toast</string>
     <string name="config_customize_install_reason">Dostosuj powód instalacji</string>
     <string name="config_customize_install_reason_desc">Określ powód instalacji nowo zainstalowanych aplikacji. Wybranie opcji „Użytkownik” zazwyczaj pozwala programowi uruchamiającemu utworzyć ikonę na pulpicie.</string>
-    <string name="config_customize_install_reason_disabled_desc">Gdy włączona jest zasada „Poszanuj zasady platformy”, domyślnie jest to „Użytkownik”</string>
     <string name="config_install_reason">Zainstaluj powód</string>
     <string name="config_install_reason_unknown">Nieznany powód</string>
     <string name="config_install_reason_policy">Zasada dotyczące urządzenia</string>
@@ -319,7 +315,6 @@
     <string name="config_install_reason_user">Użytkownik</string>
     <string name="config_customize_package_source">Dostosuj źródło pakietu</string>
     <string name="config_customize_package_source_desc">Określ źródło pakietu. Plik lokalny lub plik do pobrania będą podlegać większym ograniczeniom</string>
-    <string name="config_customize_package_source_disabled_desc">Gdy włączona jest zasada „Poszanuj zasady platformy”, wypełniane automatycznie ze źródła</string>
     <string name="config_package_source">Źródło pakietu</string>
     <string name="config_package_source_unspecified">Nieokreślony</string>
     <string name="config_package_source_other">Inny</string>

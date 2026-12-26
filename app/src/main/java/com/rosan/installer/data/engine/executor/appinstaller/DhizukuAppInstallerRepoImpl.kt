@@ -29,7 +29,6 @@ class DhizukuAppInstallerRepoImpl(
     override suspend fun prepareSessionCreation(
         config: ConfigModel,
         params: PackageInstaller.SessionParams,
-        respectPlatformInstallPolicy: Boolean,
     ) = logOwnerType()
 
     /** A profile owner may lack the silent install privilege of a device owner. */

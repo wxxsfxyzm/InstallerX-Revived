@@ -78,7 +78,6 @@ data class AppPreferences(
     val labShowFilePath: Boolean,
     val labShowInstallInitiator: Boolean,
     val labInstallWithoutUserAction: Boolean,
-    val labRespectPlatformInstallPolicy: Boolean,
     val labShizukuNonAdbInstall: Boolean,
     val labEnableAbiOverride: Boolean,
     val labTryDifferentArchitecture: Boolean,

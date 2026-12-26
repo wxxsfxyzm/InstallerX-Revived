@@ -2,7 +2,6 @@
 // Copyright (C) 2026 InstallerX Revived contributors
 package com.rosan.installer.data.engine.executor.appinstaller
 
-import android.Manifest
 import android.content.pm.PackageInstaller
 import android.content.pm.PackageManager
 import android.net.Uri
@@ -21,26 +20,19 @@ internal fun PackageInstaller.SessionParams.applySessionContext(
     metadata: InstallMetadata,
     entities: List<InstallEntity>,
     installerPackageName: String?,
-    respectPlatformInstallPolicy: Boolean,
 ) {
     applyMetadata(
         metadata = metadata,
         entities = entities,
         installerPackageName = installerPackageName,
-        respectPlatformInstallPolicy = respectPlatformInstallPolicy,
     )
-    applyInstallReasonAndPackageSource(
-        config = config,
-        metadata = metadata,
-        respectPlatformInstallPolicy = respectPlatformInstallPolicy,
-    )
+    applyInstallReasonAndPackageSource(config)
 }
 
 private fun PackageInstaller.SessionParams.applyMetadata(
     metadata: InstallMetadata,
     entities: List<InstallEntity>,
     installerPackageName: String?,
-    respectPlatformInstallPolicy: Boolean,
 ) {
     installerPackageName
         ?.takeIf { it.isNotBlank() }
@@ -61,26 +53,10 @@ private fun PackageInstaller.SessionParams.applyMetadata(
 
     entities.firstNotNullOfOrNull { it.installLocation }
         ?.let(::setInstallLocation)
-
-    if (
-        respectPlatformInstallPolicy &&
-        Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE
-    ) {
-        setPermissionState(
-            Manifest.permission.USE_FULL_SCREEN_INTENT,
-            PackageInstaller.SessionParams.PERMISSION_STATE_DENIED,
-        )
-    }
 }
 
-private fun PackageInstaller.SessionParams.applyInstallReasonAndPackageSource(
-    config: ConfigModel,
-    metadata: InstallMetadata,
-    respectPlatformInstallPolicy: Boolean,
-) {
+private fun PackageInstaller.SessionParams.applyInstallReasonAndPackageSource(config: ConfigModel) {
     val installReason = when {
-        respectPlatformInstallPolicy -> InstallReason.fromInt(PackageManager.INSTALL_REASON_USER)
-
         config.enableCustomizeInstallReason -> config.installReason
 
         else -> if (config.authorizer == Authorizer.Dhizuku) {
@@ -94,11 +70,7 @@ private fun PackageInstaller.SessionParams.applyInstallReasonAndPackageSource(
 
     // Only available on Android 13+.
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-        val packageSource = when {
-            respectPlatformInstallPolicy -> metadata.defaultPackageSource()
-            config.enableCustomizePackageSource -> config.packageSource
-            else -> PackageSource.UNSPECIFIED
-        }
+        val packageSource = if (config.enableCustomizePackageSource) config.packageSource else PackageSource.UNSPECIFIED
         Timber.d("Setting packageSource to ${packageSource.name} (${packageSource.value})")
         setPackageSource(packageSource.value)
     }
@@ -117,5 +89,3 @@ private fun List<InstallEntity>.totalInstallSize(): Long? {
     if (sizes.any { it <= 0L }) return null
     return sizes.sum()
 }
-
-private fun InstallMetadata.defaultPackageSource(): PackageSource = if (referrerUri.isNullOrBlank()) PackageSource.LOCAL_FILE else PackageSource.DOWNLOADED_FILE

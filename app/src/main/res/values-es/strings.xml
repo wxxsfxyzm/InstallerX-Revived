@@ -574,7 +574,6 @@
     <string name="lab_http_profile_secure">Solo conexiones seguras (HTTPS)</string>
     <string name="lab_http_profile_local">Permitir texto local plano (Localhost)</string>
     <string name="lab_http_profile_all">Permitir todo (Inseguro)</string>
-    <string name="lab_unstable_features">Características inestables</string>
     <string name="uninstall_system_app_disabled">Se deshabilitó la eliminación de la aplicación del sistema</string>
     <string name="installer_notification_tap_to_disable">Notificación de servicio en primer plano, toca para desactivar</string>
     <string name="lab_module_flashing_show_art">Mostrar arte ASCII</string>
@@ -875,7 +874,6 @@
     <string name="installer_signature_valid_until">Válido hasta</string>
     <string name="installer_signature_public_key_algorithm">Algoritmo de clave pública</string>
     <string name="installer_signature_subject">Sujeto</string>
-    <string name="lab_respect_platform_install_policy_desc">Aplicar los controles de permisos de origen y de restricción de usuario del Instalador de paquetes de Android antes de la instalación. No disponible para Dhizuku o instalaciones sin privilegios</string>
     <string name="installer_waiting_unknown_source_desc">Conceder a %1$s el permiso de \"Instalar aplicaciones desconocidas\"</string>
     <string name="installer_install_pre_approval">Preaprobación de instalación</string>
     <string name="pre_approve">Preaprobar</string>
@@ -905,7 +903,6 @@
     <string name="unarchive_error_installer_uninstalled_message">%1$s ya no está instalado y no se puede restaurar esta aplicación</string>
     <string name="unarchive_error_generic_title">No se puede restaurar la aplicación</string>
     <string name="unarchive_error_generic_message">No se pudo restaurar la aplicación archivada</string>
-    <string name="lab_respect_platform_install_policy">Respeta la política de instalación de la plataforma</string>
     <string name="unarchive_action_continue">Continuar</string>
     <string name="unarchive_action_app_settings">Ajustes de la aplicación</string>
     <string name="unarchive_action_clear_storage">Borrar almacenamiento</string>
@@ -914,12 +911,9 @@
     <string name="installer_result_pending">Ya hay otra instalación en curso. Espera a que termine y vuelve a intentarlo.</string>
     <string name="config_auto_approve_session">Aprobar automáticamente las instalaciones de la sesión</string>
     <string name="config_auto_approve_session_desc">Aprobar silenciosamente las solicitudes de instalación de sesión de las aplicaciones objetivo</string>
-    <string name="config_auto_approve_session_disabled_desc">No disponible cuando la política de respeto a la plataforma está habilitada</string>
     <string name="config_auto_approve_session_warning">Al activar esta opción, las aplicaciones dentro del ámbito de este perfil podrán instalar aplicaciones en silencio sin autorización explícita del usuario. Actívalo con precaución.</string>
     <string name="install_confirm_approved_toast">Aprobada la solicitud de instalación de %1$s</string>
     <string name="config_declare_installer_system_default_desc">Se utiliza por defecto el iniciador de la instalación</string>
-    <string name="config_customize_install_reason_disabled_desc">Cuando la opción Respetar la política de la plataforma está activada, el valor predeterminado es Usuario</string>
-    <string name="config_customize_package_source_disabled_desc">Cuando la opción Respetar la política de la plataforma está habilitada, se rellena automáticamente desde la fuente</string>
     <string name="config_authorizer_command_desc">Comando: %1$s</string>
     <string name="dhizuku_unsupported_desc">Dhizuku no es compatible</string>
     <string name="install_comparison_display_behavior">Comportamiento de visualización de la comparación de datos</string>

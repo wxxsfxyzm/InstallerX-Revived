@@ -42,7 +42,6 @@ import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.rosan.installer.R
-import com.rosan.installer.core.env.AppConfig
 import com.rosan.installer.domain.device.model.ShizukuMode
 import com.rosan.installer.domain.device.provider.DeviceCapabilityProvider
 import com.rosan.installer.domain.settings.model.config.Authorizer
@@ -319,27 +318,6 @@ fun MiuixLabPage(useBlur: Boolean, viewModel: LabSettingsViewModel = koinViewMod
                                 checked = uiState.labTryDifferentArchitecture,
                                 onCheckedChange = {
                                     viewModel.dispatch(LabSettingsAction.LabChangeTryDifferentArchitecture(it))
-                                },
-                            )
-                        }
-                    }
-                }
-                if (AppConfig.isRespectPlatformInstallPolicyAvailable) {
-                    item { SmallTitle(stringResource(R.string.lab_unstable_features)) }
-                    item {
-                        Card(
-                            modifier = Modifier
-                                .padding(horizontal = 12.dp)
-                                .padding(bottom = 12.dp),
-                        ) {
-                            MiuixSwitchWidget(
-                                title = stringResource(R.string.lab_respect_platform_install_policy),
-                                description = stringResource(R.string.lab_respect_platform_install_policy_desc),
-                                checked = uiState.labRespectPlatformInstallPolicy,
-                                onCheckedChange = {
-                                    viewModel.dispatch(
-                                        LabSettingsAction.LabChangeRespectPlatformInstallPolicy(it),
-                                    )
                                 },
                             )
                         }

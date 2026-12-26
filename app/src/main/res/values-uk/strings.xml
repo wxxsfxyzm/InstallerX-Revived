@@ -602,7 +602,6 @@
     <string name="lab_update_github_proxy_7ed">7ED проксі</string>
     <string name="lab_update_github_proxy_custom">Користувацький GHProky</string>
     <string name="lab_update_github_proxy_url">Користувацька URL</string>
-    <string name="lab_unstable_features">Нестабільні функції</string>
     <string name="lab_install_without_user_action">Встановлення без втручання користувача</string>
     <string name="lab_install_without_user_action_desc">Спроба оновлення програм без підтвердження користувача. Увімкнення цієї опції може повністю запобігти встановленню на системах, де виробники оригінального обладнання (OEM) зламали API PackageInstaller</string>
     <string name="lab_mi_island_countdown">Тривалість блоку XMSF</string>
@@ -711,8 +710,6 @@
     <string name="authorizer_customization_desc">Точне налаштування параметрів для підтримуваних авторизаторів</string>
     <string name="config_try_multiple_authorizers_on_install">Розумна авторизація</string>
     <string name="config_try_multiple_authorizers_on_install_desc">Якщо авторизатор, вибраний профілем, недоступний, спробуйте ввімкнені авторизатори по порядку</string>
-    <string name="lab_respect_platform_install_policy">Поважайте політику встановлення платформи</string>
-    <string name="lab_respect_platform_install_policy_desc">Перед встановленням перевірте дозволи джерела та обмеження користувачів для Android PackageInstaller. Недоступно для Dhizuku або встановлення без привілеїв</string>
     <string name="config_smart_authorizer_fallback_list">Список резервних авторизаторів</string>
     <string name="config_smart_authorizer_fallback_list_desc">Вибрати та відсортувати резервних авторізаторів.\nВибраний порядок авторизації: %1$s</string>
     <string name="config_smart_authorizer_fallback_list_tip">Виберіть принаймні один елемент. Перетягніть, щоб відсортувати.</string>
@@ -722,15 +719,12 @@
     <string name="config_always_use_root_in_system_desc">Під час роботи в якості інсталятора системних пакетів завжди використовуйте root-права для деяких привілейованих операцій, таких як прошивка модулів та видалення файлів</string>
     <string name="config_auto_approve_session">Автосхвалення сеансів встановлення</string>
     <string name="config_auto_approve_session_desc">Тихо схвалювати запити на встановлення сеансу від цільових додатків</string>
-    <string name="config_auto_approve_session_disabled_desc">Недоступно, коли увімкнено Поважати політику платформи</string>
     <string name="config_auto_approve_session_warning">Увімкнення цього перемикача дозволяє програмам у межах цього профілю непомітно встановлювати програми без явного дозволу користувача. Вмикайте його обережно.</string>
     <string name="config_install_show_toast">Показати спливаюче повідомлення</string>
     <string name="config_install_show_toast_desc">Контролює, чи показувати спливаюче повідомлення після встановлення</string>
     <string name="config_toast_mode_disable">Ніколи не показувати спливаючі повідомлення</string>
     <string name="config_toast_mode_background_only">Тільки коли діалог прихований</string>
     <string name="config_toast_mode_always">Завжди показувати спливаюче повідомлення</string>
-    <string name="config_customize_install_reason_disabled_desc">Коли увімкнено Поважати політику платформи, за замовчуванням використовується Користувач</string>
-    <string name="config_customize_package_source_disabled_desc">Коли увімкнено Поважати політику платформи, заповнюється автоматично з джерела</string>
     <string name="full_app_desc">Вказує на те, що пакет, що встановлюється, є повноцінним додатком, який можна використовувати для оновлення миттєвих додатків до повноцінних додатків</string>
     <string name="full_app">Повний застосунок</string>
     <string name="dont_kill_app_desc">Використовується під час встановлення функції для розділеної програми, щоб запобігти завершенню роботи основної програми під час встановлення</string>

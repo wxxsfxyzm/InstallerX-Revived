@@ -118,7 +118,7 @@ fun InstallerEventCollector(viewModel: InstallerViewModel) {
                 }
 
                 is InstallerViewEvent.RequestUnknownSourcePermission -> {
-                    (context as? InstallerActivity)?.launchUnknownSourceSettingsForCurrentSession()
+                    (context as? InstallerActivity)?.launchUnknownSourceSettings()
                 }
             }
         }

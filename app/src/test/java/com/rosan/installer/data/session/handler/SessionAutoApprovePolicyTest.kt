@@ -31,10 +31,9 @@ class SessionAutoApprovePolicyTest {
     }
 
     @Test
-    fun `disabled profile option or platform policy always needs a user decision`() {
+    fun `disabled profile option always needs a user decision`() {
         for (isCallerVerified in listOf(true, false)) {
             assertFalse(autoApproves(isCallerVerified = isCallerVerified, configAutoApproveSession = false))
-            assertFalse(autoApproves(isCallerVerified = isCallerVerified, respectPlatformInstallPolicy = true))
         }
     }
 
@@ -43,12 +42,10 @@ class SessionAutoApprovePolicyTest {
         requestType: ConfirmationRequestType = ConfirmationRequestType.INSTALL,
         installerPackageName: String? = "com.example.store",
         configAutoApproveSession: Boolean = true,
-        respectPlatformInstallPolicy: Boolean = false,
     ): Boolean = shouldAutoApproveSession(
         requestType = requestType,
         isCallerVerified = isCallerVerified,
         installerPackageName = installerPackageName,
         configAutoApproveSession = configAutoApproveSession,
-        respectPlatformInstallPolicy = respectPlatformInstallPolicy,
     )
 }

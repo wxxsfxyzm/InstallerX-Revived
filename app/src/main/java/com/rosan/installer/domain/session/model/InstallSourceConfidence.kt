@@ -9,9 +9,4 @@ enum class InstallSourceConfidence {
     PROVIDER_OWNER,
     REFERRER_HEURISTIC,
     UNKNOWN,
-    ;
-
-    fun isTrustedForPlatformPolicy(): Boolean = this == EXACT_CALLER ||
-        this == LAUNCHED_FROM_UID ||
-        this == TRUSTED_PROXY_ORIGINATING_UID
 }

@@ -539,7 +539,6 @@
     <string name="installer_splits_only_tip">Apenas os APKs divididos estão selecionados. Eles serão adicionados ao aplicativo existente</string>
     <string name="installer_split_name_label">Nome da Parte:</string>
     <string name="exception_uninstall_failed_aborted">Desinstalação cancelada pelo usuário</string>
-    <string name="lab_unstable_features">Funções instáveis</string>
     <string name="config_error_package_not_found">Pacote não encontrado</string>
     <string name="config_customize_install_reason_desc">Especificar o motivo da instalação dos apps recém-instalados. Ao selecionar “Usuário”, geralmente o iniciador cria um ícone na área de trabalho.</string>
     <string name="config_install_reason_unknown">Motivo Desconhecido</string>
@@ -865,8 +864,6 @@
     <string name="installer_signature_warnings">Avisos de verificação</string>
     <string name="installer_signature_errors">Erros de verificação</string>
     <string name="installer_signature_no_certificates">Não havia nenhum certificado de signatário disponível.</string>
-    <string name="lab_respect_platform_install_policy">Respeitar a Política de Instalação da Plataforma</string>
-    <string name="lab_respect_platform_install_policy_desc">Aplicar checagens de permissões e restrições de usuário originárias do Android PackageInstaller antes de instalar. Não disponível no Dhizuku ou instalações não privilegiadas</string>
     <string name="pre_approve">Pré-aprovar</string>
     <string name="installer_waiting_unknown_source">Permitir Fontes Desconhecidas</string>
     <string name="installer_waiting_unknown_source_desc">Conceda a %1$s a permissão “Instalar aplicativos desconhecidos”</string>
@@ -901,15 +898,12 @@
     <string name="unarchive_action_app_settings">Configurações do app</string>
     <string name="config_auto_approve_session">Aprovar automaticamente as sessões de instalações</string>
     <string name="config_auto_approve_session_desc">Aprovar silenciosamente solicitações de sessão de instalação provenientes de apps alvo</string>
-    <string name="config_auto_approve_session_disabled_desc">Indisponível quando a opção de Respeitar a política da plataforma estiver ativada</string>
     <string name="config_auto_approve_session_warning">Ativar essa opção permite que os apps dentro do escopo deste perfil sejam instalados silenciosamente, sem a autorização explícita do usuário. Ative-a com cautela.</string>
     <string name="config_declare_installer_system_default_desc">Retorna para o iniciador da instalação</string>
     <string name="install_confirm_approved_toast">Aprovado o pedido de instalação de %1$s</string>
     <string name="exception_uninstall_failed_used_shared_library">A desinstalação foi bloqueada porque o app é usado como uma biblioteca compartilhada</string>
     <string name="exception_uninstall_failed_app_pinned">A desinstalação foi bloqueada porque o app está fixado</string>
     <string name="installer_result_pending">Outra instalação já está em andamento. Aguarde até que ela termine e tente novamente.</string>
-    <string name="config_customize_install_reason_disabled_desc">Quando a \"Respeitar a política da plataforma\" estiver ativada, usar o padrão “Usuário”</string>
-    <string name="config_customize_package_source_disabled_desc">Quando a \"Respeitar a política da plataforma\" preencher automaticamente a partir da origem</string>
     <string name="config_authorizer_command_desc">Comando: %1$s</string>
     <string name="dhizuku_unsupported_desc">O Dhizuku não é compatível</string>
     <string name="install_comparison_display_behavior">Comportamento da exibição da comparação de dados</string>

@@ -6,7 +6,6 @@ import android.content.Context
 import android.content.pm.PackageInfo
 import android.os.Build
 import android.os.DeadObjectException
-import com.rosan.installer.core.env.AppConfig
 import com.rosan.installer.core.reflection.ReflectionProvider
 import com.rosan.installer.data.engine.executor.appinstaller.DhizukuAppInstallerRepoImpl
 import com.rosan.installer.data.engine.executor.appinstaller.NoneAppInstallerRepoImpl
@@ -14,7 +13,6 @@ import com.rosan.installer.data.engine.executor.appinstaller.ProcessAppInstaller
 import com.rosan.installer.data.engine.executor.appinstaller.ShizukuAppInstallerRepoImpl
 import com.rosan.installer.data.engine.executor.appinstaller.ShizukuNonAdbAppInstallerRepoImpl
 import com.rosan.installer.data.engine.executor.appinstaller.SystemAppInstallerRepoImpl
-import com.rosan.installer.data.engine.policy.PlatformInstallPolicyChecker
 import com.rosan.installer.domain.device.provider.DeviceCapabilityProvider
 import com.rosan.installer.domain.engine.model.install.InstallEntity
 import com.rosan.installer.domain.engine.model.install.InstallMetadata
@@ -43,7 +41,6 @@ class AppInstallerRepositoryImpl(
     private val appSettingsRepo: AppSettingsRepository,
     private val deviceCapabilityProvider: DeviceCapabilityProvider,
     private val postInstallTaskProvider: PostInstallTaskProvider,
-    private val platformInstallPolicyChecker: PlatformInstallPolicyChecker,
     private val selfUpdateRecoveryRepository: SelfUpdateRecoveryRepository,
 ) : AppInstallerRepository {
     override suspend fun resolveInstallerPackageName(config: ConfigModel): String? = executeWithRepo(config, resolveInstallRepo(config)) { repo ->
@@ -54,7 +51,6 @@ class AppInstallerRepositoryImpl(
         config: ConfigModel,
         entities: List<InstallEntity>,
         metadata: InstallMetadata,
-        respectPlatformInstallPolicy: Boolean,
         blacklist: List<String>,
         sharedUserIdBlacklist: List<String>,
         sharedUserIdExemption: List<String>,
@@ -63,42 +59,10 @@ class AppInstallerRepositoryImpl(
     ) = executeWithRepo(config, resolveInstallRepo(config)) { repo ->
         persistSelfUpdatePostInstallState(config, entities, metadata)
 
-        val requestedRespectPlatformInstallPolicy =
-            AppConfig.isRespectPlatformInstallPolicyAvailable &&
-                (
-                    respectPlatformInstallPolicy ||
-                        appSettingsRepo.getBoolean(BooleanSetting.LabRespectPlatformInstallPolicy).first()
-                    )
-        val canCheckPlatformInstallPolicy = canCheckPlatformInstallPolicy(config)
-        val effectiveRespectPlatformInstallPolicy =
-            requestedRespectPlatformInstallPolicy && canCheckPlatformInstallPolicy
-        Timber.tag(TAG).d(
-            "doInstallWork: respectPlatformPolicy=%s, requestedByCaller=%s, requestedEffective=%s, authorizer=%s, source=%s, sourceUid=%s, confidence=%s",
-            effectiveRespectPlatformInstallPolicy,
-            respectPlatformInstallPolicy,
-            requestedRespectPlatformInstallPolicy,
-            config.authorizer,
-            config.initiatorPackageName,
-            config.installSourceUid,
-            config.installSourceConfidence,
-        )
-        if (requestedRespectPlatformInstallPolicy) {
-            if (canCheckPlatformInstallPolicy) {
-                Timber.tag(TAG).d("Running platform install policy checker.")
-                platformInstallPolicyChecker.check(config)
-            } else {
-                Timber.tag(TAG).d(
-                    "Skipping platform policy checker: authorizer=%s, isSystemApp=%s",
-                    config.authorizer,
-                    deviceCapabilityProvider.isSystemApp,
-                )
-            }
-        }
         repo.doInstallWork(
             config,
             entities,
             metadata,
-            effectiveRespectPlatformInstallPolicy,
             blacklist,
             sharedUserIdBlacklist,
             sharedUserIdExemption,
@@ -146,19 +110,6 @@ class AppInstallerRepositoryImpl(
             // Failure to persist optional recovery tasks must not prevent the package update itself.
             Timber.w(error, "Failed to persist Android 17 self-update post-install state.")
         }
-    }
-
-    private fun canCheckPlatformInstallPolicy(config: ConfigModel): Boolean = when (config.authorizer) {
-        Authorizer.Root,
-        Authorizer.Shizuku,
-        Authorizer.Customize,
-        -> true
-
-        Authorizer.None -> deviceCapabilityProvider.isSystemApp
-
-        Authorizer.Dhizuku,
-        Authorizer.Global,
-        -> false
     }
 
     private companion object {

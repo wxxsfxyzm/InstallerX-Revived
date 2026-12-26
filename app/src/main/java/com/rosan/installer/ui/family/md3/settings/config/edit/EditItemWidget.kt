@@ -239,18 +239,12 @@ fun DataInstallModeWidget(state: EditViewState, dispatch: (EditViewAction) -> Un
 @Composable
 fun DataAutoApproveSessionWidget(state: EditViewState, dispatch: (EditViewAction) -> Unit, onEnableRequest: () -> Unit) {
     val isDhizuku = state.isDhizukuAuthorizerActive
-    val enabled = !isDhizuku && !state.labRespectPlatformInstallPolicy
+    val enabled = !isDhizuku
     SwitchWidget(
         icon = AppIcons.Active,
         title = stringResource(id = R.string.config_auto_approve_session),
         description = stringResource(
-            id = state.dhizukuAwareDescriptionRes(
-                if (state.labRespectPlatformInstallPolicy) {
-                    R.string.config_auto_approve_session_disabled_desc
-                } else {
-                    R.string.config_auto_approve_session_desc
-                },
-            ),
+            id = state.dhizukuAwareDescriptionRes(R.string.config_auto_approve_session_desc),
         ),
         enabled = enabled,
         checked = state.data.autoApproveSession,
@@ -289,29 +283,16 @@ fun DataToastModeWidget(state: EditViewState, dispatch: (EditViewAction) -> Unit
 // Extension to integrate directly with the physics layout engine
 fun SegmentedColumnScope.dataInstallReasonWidget(state: EditViewState, dispatch: (EditViewAction) -> Unit) {
     val enableCustomizeInstallReason = state.data.enableCustomizeInstallReason
-    val enabled = !state.labRespectPlatformInstallPolicy
-    val expanded = enabled && enableCustomizeInstallReason
-    val currentInstallReason = if (state.labRespectPlatformInstallPolicy) {
-        InstallReason.USER
-    } else {
-        state.data.installReason
-    }
+    val currentInstallReason = state.data.installReason
 
     expandableItem(
-        expanded = expanded,
+        expanded = enableCustomizeInstallReason,
         topContent = {
             SwitchWidget(
                 icon = AppIcons.InstallReason,
                 title = stringResource(id = R.string.config_customize_install_reason),
-                description = stringResource(
-                    id = if (enabled) {
-                        R.string.config_customize_install_reason_desc
-                    } else {
-                        R.string.config_customize_install_reason_disabled_desc
-                    },
-                ),
-                enabled = enabled,
-                checked = expanded,
+                description = stringResource(id = R.string.config_customize_install_reason_desc),
+                checked = enableCustomizeInstallReason,
                 onCheckedChange = {
                     dispatch(EditViewAction.ChangeDataEnableCustomizeInstallReason(it))
                 },
@@ -329,7 +310,6 @@ fun SegmentedColumnScope.dataInstallReasonWidget(state: EditViewState, dispatch:
             DropDownMenuWidget(
                 title = stringResource(R.string.config_install_reason),
                 description = data[currentInstallReason],
-                enabled = enabled,
                 choice = data.keys.toList().indexOf(currentInstallReason),
                 data = data.values.toList(),
             ) { index ->
@@ -348,24 +328,17 @@ fun SegmentedColumnScope.dataPackageSourceWidget(
 ) {
     val enableCustomizePackageSource = state.data.enableCustomizePackageSource
     val currentSource = state.data.packageSource
-    val enabled = !state.labRespectPlatformInstallPolicy
 
     expandableItem(
         animatedVisibility = visible,
-        expanded = enabled && enableCustomizePackageSource,
+        expanded = enableCustomizePackageSource,
         topContent = {
-            val description = when {
-                state.labRespectPlatformInstallPolicy ->
-                    stringResource(R.string.config_customize_package_source_disabled_desc)
-
-                else -> stringResource(id = R.string.config_customize_package_source_desc)
-            }
+            val description = stringResource(id = R.string.config_customize_package_source_desc)
             SwitchWidget(
                 icon = AppIcons.InstallPackageSource,
                 title = stringResource(id = R.string.config_customize_package_source),
                 description = description,
                 checked = enableCustomizePackageSource,
-                enabled = enabled,
                 onCheckedChange = {
                     dispatch(EditViewAction.ChangeDataEnableCustomizePackageSource(it))
                 },
@@ -382,7 +355,6 @@ fun SegmentedColumnScope.dataPackageSourceWidget(
             DropDownMenuWidget(
                 title = stringResource(R.string.config_package_source),
                 description = data[currentSource],
-                enabled = enabled,
                 choice = data.keys.toList().indexOf(currentSource),
                 data = data.values.toList(),
             ) { index ->

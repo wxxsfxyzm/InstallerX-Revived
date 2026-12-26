@@ -718,7 +718,6 @@
     <string name="lab_update_github_proxy_7ed">Proxy 7ED</string>
     <string name="lab_update_github_proxy_custom">GHProxy Personalizado</string>
     <string name="lab_update_github_proxy_url">URL Personalizada</string>
-    <string name="lab_unstable_features">Funções instáveis</string>
     <string name="lab_show_apk_path">Mostrar caminho do ficheiro</string>
     <string name="lab_show_apk_path_label">Caminho do ficheiro</string>
     <string name="lab_show_apk_path_desc">Exibir o caminho do ficheiro nos pormenores da app</string>
@@ -825,15 +824,12 @@
     <string name="unlocking_default_installer">A desativar o instalador padrão…</string>
     <string name="config_try_multiple_authorizers_on_install">Autorização inteligente</string>
     <string name="config_try_multiple_authorizers_on_install_desc">Quando o autorizador selecionado pelo perfil não estiver disponível, tente os autorizadores ativados nessa ordem.</string>
-    <string name="lab_respect_platform_install_policy">Respeitar a Política de Instalação da Plataforma</string>
-    <string name="lab_respect_platform_install_policy_desc">Aplicar verificações de permissões e restrições de utilizador originárias do Android PackageInstaller antes de instalar</string>
     <string name="config_smart_authorizer_fallback_list">Lista de autorizadores alternativos</string>
     <string name="config_smart_authorizer_fallback_list_desc">Selecionar e ordenar autorizadores alternativos.\nOrdem atual: %1$s</string>
     <string name="config_smart_authorizer_fallback_list_tip">Selecione pelo menos um elemento. Arraste para ordenar.</string>
     <string name="config_smart_authorizer_must_choose_one">É preciso selecionar uma opção!</string>
     <string name="config_auto_approve_session">Aprovar automaticamente as sessões de instalações</string>
     <string name="config_auto_approve_session_desc">Aprovar silenciosamente solicitações de sessão de instalação provenientes de apps alvo</string>
-    <string name="config_auto_approve_session_disabled_desc">Indisponível quando a opção de Respeitar a política da plataforma estiver ativada</string>
     <string name="config_auto_approve_session_warning">Ativar esta opção permite que as apps dentro do escopo deste perfil sejam instalados silenciosamente, sem a autorização explícita do utilizador. Ative-a com cautela.</string>
     <string name="config_install_requester_mode_disable">Não definido</string>
     <string name="config_declare_installer_system_default_desc">Retorna para o iniciador da instalação</string>

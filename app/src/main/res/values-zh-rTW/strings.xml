@@ -560,7 +560,6 @@
     <string name="lab_update_github_proxy_7ed">7ED 代理</string>
     <string name="lab_update_github_proxy_custom">自定義 GHProxy</string>
     <string name="lab_update_github_proxy_url">自定義 URL</string>
-    <string name="lab_unstable_features">不穩定功能</string>
     <string name="installer_splits_only_tip">僅選取拆分 APK，將會加入至現有應用程式中</string>
     <string name="installer_install_confirm">安裝確認</string>
     <string name="installer_notification_tap_to_disable">前景服務通知，點擊以停用</string>
@@ -749,7 +748,6 @@
     <string name="installer_signature_analysis_issues">APK 套件簽名問題</string>
     <string name="working_status_not_default_installer_click_details">點擊以查看詳細訊息</string>
     <string name="history_clear_confirm_title">確定清空記錄？</string>
-    <string name="lab_respect_platform_install_policy_desc">在安裝前，請先套用 Android 套件安裝程式的來源權限及使用者限制檢查。此功能不適用於 Dhizuku 或無權限安裝</string>
     <string name="locking_default_installer">正被設定為預設安裝程式…</string>
     <string name="backup_settings_restore_success">已還原設定</string>
     <string name="history_operation_session_confirm">工作階段</string>
@@ -806,7 +804,6 @@
     <string name="unlocking_default_installer">正取消設定預設安裝程式中…</string>
     <string name="installer_prepare_signature_new_install">是新安裝。未找到任何安裝過的應用程式具有相同的套件名稱。</string>
     <string name="history_version_code">版本號</string>
-    <string name="config_customize_package_source_disabled_desc">當遵照平台政策已啟用時，自動從來源填入</string>
     <string name="history_authorizer">授權者</string>
     <string name="unarchive_action_app_settings">應用程式設定</string>
     <string name="history_method">措施</string>
@@ -830,7 +827,6 @@
     <string name="working_status_system_installer_desc">此應用正作為系統套件安裝程式運作中</string>
     <string name="history_version_pair">%1$s → %2$s</string>
     <string name="unarchive_action_continue">繼續</string>
-    <string name="lab_respect_platform_install_policy">遵照平臺安裝原則</string>
     <string name="installer_signature_current_marker">當前</string>
     <string name="backup_settings_restore_ignored_settings">被忽略的設定： %1$d</string>
     <string name="backup_settings_validation_duplicate_profile_id">重複的設定檔名稱： %1$s</string>
@@ -838,7 +834,6 @@
     <string name="history_clear_confirm_desc">所有安裝與解除安裝記錄都將被刪除。此操作無法撤銷。</string>
     <string name="unarchive_error_offline_title">無網絡連接</string>
     <string name="installer_signature_split_mismatch_files">分割套件簽章與基礎套件或已安裝應用程式不同</string>
-    <string name="config_customize_install_reason_disabled_desc">當遵照平台政策已啟用時，預設值為「使用者」</string>
     <string name="history_operation_uninstall">解除安裝</string>
     <string name="tag_signature_match">簽名匹配</string>
     <string name="installer_signature_no_certificates">無簽名者證書可用。</string>
@@ -862,7 +857,6 @@
     <string name="priv_page_what_is_this_title">這是什麼？</string>
     <string name="history_status_failed">失敗</string>
     <string name="config_check_app_signature_desc">分析並比對 APK 與分割套件簽名。串流僅擷取最低必要資訊。</string>
-    <string name="config_auto_approve_session_disabled_desc">當遵照平臺原則啟用時不可用</string>
     <string name="backup_settings_validation_unsupported_format">不支援的備份格式版本 %1$s。當前版本最多支援 %2$s。</string>
     <string name="installer_signature_certificate_lineage">簽名證書血統</string>
     <string name="authorizer_customization_desc">針對受支援的授權者進行細調</string>

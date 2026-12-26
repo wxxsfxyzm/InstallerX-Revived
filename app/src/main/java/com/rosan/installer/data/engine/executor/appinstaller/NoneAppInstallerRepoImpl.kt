@@ -45,7 +45,6 @@ class NoneAppInstallerRepoImpl(
         config: ConfigModel,
         entities: List<InstallEntity>,
         metadata: InstallMetadata,
-        respectPlatformInstallPolicy: Boolean,
         blacklist: List<String>,
         sharedUserIdBlacklist: List<String>,
         sharedUserIdExemption: List<String>,

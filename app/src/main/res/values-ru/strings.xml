@@ -577,7 +577,6 @@
     <string name="lab_http_profile_secure">Только безопасные соединения (HTTPS)</string>
     <string name="lab_http_profile_local">Разрешить открытый текст локально</string>
     <string name="lab_http_profile_all">Разрешить всё (небезопасно)</string>
-    <string name="lab_unstable_features">Нестабильные функции</string>
     <string name="uninstaller_settings_desc">Изменить глобальные настройки деинсталлятора</string>
     <string name="open_source_license_settings_description">Просмотр сторонних библиотек с открытым исходным кодом и их лицензии</string>
     <string name="debug">Отладка</string>
@@ -865,8 +864,6 @@
     <string name="config_show_signature_info_on_match_desc">Показывать уведомления при совпадении подписей и новых установках</string>
     <string name="tag_signature_rotation">Ротация подписей</string>
     <string name="tag_signature_rotation_unconfirmed">Заявлена ротация</string>
-    <string name="lab_respect_platform_install_policy_desc">Проверять разрешения источника PackageInstaller и ограничения пользователя перед установкой. Недоступно для Dhizuku или установок без привилегий</string>
-    <string name="lab_respect_platform_install_policy">Соблюдайте политику установки платформы</string>
     <string name="pre_approve">Предварительное одобрение</string>
     <string name="installer_waiting_unknown_source">Разрешить неизвестные источники</string>
     <string name="installer_waiting_unknown_source_desc">Предоставить %1$s разрешение \"Устанавливать неизвестные программы\"</string>
@@ -901,15 +898,12 @@
     <string name="unarchive_action_app_settings">Настройки приложения</string>
     <string name="config_auto_approve_session">Автоодобрение сеансов установки</string>
     <string name="config_auto_approve_session_desc">Тихо одобрять запросы на установление сеанса от целевых приложений</string>
-    <string name="config_auto_approve_session_disabled_desc">Недоступно, когда включено Уважать политику платформы</string>
     <string name="config_auto_approve_session_warning">Включение этой функции разрешает приложениям в области действия профиля фоновую установку без запроса пользователя. Действуйте с осторожностью.</string>
     <string name="install_confirm_approved_toast">Утвержден %1$s\'s запрос на установку</string>
     <string name="exception_uninstall_failed_used_shared_library">Удаление невозможно, приложение является общей библиотекой</string>
     <string name="exception_uninstall_failed_app_pinned">Удаление невозможно, так как приложение закреплено</string>
     <string name="installer_result_pending">Идет другая установка. Повторите попытку позже.</string>
     <string name="config_declare_installer_system_default_desc">По умолчанию используется инициатор установки</string>
-    <string name="config_customize_install_reason_disabled_desc">Когда включено Уважать политику платформы, по умолчанию используется Пользователь</string>
-    <string name="config_customize_package_source_disabled_desc">Когда включено Уважать политику платформы, заполняется автоматически из источника</string>
     <string name="config_authorizer_command_desc">Команда: %1$s</string>
     <string name="dhizuku_unsupported_desc">Dhizuku не поддерживается</string>
     <string name="install_comparison_display_behavior">Поведение отображения сравнения данных</string>

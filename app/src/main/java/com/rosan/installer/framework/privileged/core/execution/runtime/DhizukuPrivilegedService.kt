@@ -114,7 +114,5 @@ class DhizukuPrivilegedService(private val binderWrapper: (IBinder) -> IBinder) 
         unsupported<Unit>()
     }
 
-    override fun prepareUnknownSourceAppOp(uid: Int, packageName: String): Int = unsupported()
-
     private fun <T> unsupported(): T = throw UnsupportedOperationException("Not supported in DhizukuPrivilegedService")
 }

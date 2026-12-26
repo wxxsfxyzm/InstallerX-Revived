@@ -4,11 +4,9 @@ package com.rosan.installer.data.session.resolver
 
 import android.Manifest
 import android.app.Activity
-import android.content.Intent
 import android.content.IntentHidden
 import android.content.pm.ApplicationInfo
 import android.content.pm.PackageManager
-import android.content.pm.PackageManagerHidden
 import android.content.pm.ProviderInfo
 import android.os.Build
 import android.os.Process
@@ -32,21 +30,19 @@ class ConfigResolver(private val getResolvedConfigUseCase: GetResolvedConfigUseC
 
         if (activity::class.java.name == ActivityContracts.UNINSTALLER_ACTIVITY) {
             Timber.tag(TAG).d("Activity is UninstallerActivity. Returning default config immediately.")
-            return getConfigForSource(InstallSource.unknown(), trustedNotUnknownSource = false)
+            return getConfigForSource(InstallSource.unknown())
         }
 
         val source = activity.resolveInstallSource()
-        val trustedNotUnknownSource = activity.isTrustedNotUnknownSource(source)
         Timber.tag(TAG).d(
-            "Resolved install source: package=%s, uid=%s, candidates=%s, confidence=%s, viaProxy=%s, trustedNotUnknownSource=%s",
+            "Resolved install source: package=%s, uid=%s, candidates=%s, confidence=%s, viaProxy=%s",
             source.packageName,
             source.uid,
             source.packageCandidates,
             source.confidence,
             source.viaProxyPackage,
-            trustedNotUnknownSource,
         )
-        return getConfigForSource(source, trustedNotUnknownSource)
+        return getConfigForSource(source)
     }
 
     suspend fun resolveForPackage(packageName: String?): ConfigModel = getConfigForSource(
@@ -59,7 +55,6 @@ class ConfigResolver(private val getResolvedConfigUseCase: GetResolvedConfigUseC
                 InstallSourceConfidence.EXACT_CALLER
             },
         ),
-        trustedNotUnknownSource = false,
     )
 
     private fun Activity.resolveInstallSource(): InstallSource {
@@ -150,7 +145,7 @@ class ConfigResolver(private val getResolvedConfigUseCase: GetResolvedConfigUseC
         if (originatingUid == Process.INVALID_UID) {
             Timber.tag(TAG).d(
                 "Proxy install source $proxyPackageName did not provide a valid originating uid. " +
-                    "Using default config without source AppOps checks.",
+                    "Using default config.",
             )
             return InstallSource.unknown(viaProxyPackage = proxyPackageName)
         }
@@ -175,24 +170,7 @@ class ConfigResolver(private val getResolvedConfigUseCase: GetResolvedConfigUseC
         )
     }
 
-    @Suppress("DEPRECATION")
-    private fun Activity.isTrustedNotUnknownSource(source: InstallSource): Boolean {
-        val rawNotUnknownSource = intent.getBooleanExtra(
-            PackageManagerHidden.EXTRA_NOT_UNKNOWN_SOURCE,
-            false,
-        )
-
-        val trusted = rawNotUnknownSource &&
-            intent.action == Intent.ACTION_INSTALL_PACKAGE &&
-            source.confidence.isTrustedForPlatformPolicy()
-        Timber.tag(TAG).d(
-            "Evaluated not-unknown-source extra: raw=$rawNotUnknownSource, " +
-                "action=${intent.action}, confidence=${source.confidence}, trusted=$trusted",
-        )
-        return trusted
-    }
-
-    private suspend fun getConfigForSource(source: InstallSource, trustedNotUnknownSource: Boolean): ConfigModel {
+    private suspend fun getConfigForSource(source: InstallSource): ConfigModel {
         var config = getResolvedConfigUseCase(source.packageName)
 
         val initialInstallFlags = listOfNotNull(
@@ -206,10 +184,6 @@ class ConfigResolver(private val getResolvedConfigUseCase: GetResolvedConfigUseC
 
         config = config.copy(
             installFlags = config.installFlags.addFlag(initialInstallFlags),
-            installSourceUid = source.uid,
-            installSourcePackageCandidates = source.packageCandidates,
-            installSourceConfidence = source.confidence,
-            notUnknownSource = trustedNotUnknownSource,
         )
 
         Timber.tag(TAG).d("Resolved config for '${source.packageName ?: "unknown"}': $config")

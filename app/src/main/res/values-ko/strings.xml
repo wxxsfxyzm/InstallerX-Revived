@@ -68,7 +68,6 @@
     <string name="lab_module_flashing_show_art_desc">설치가 시작될 때 InstallerX ASCII 아트를 표시합니다</string>
     <string name="lab_http_profile">HTTP 보안 정책</string>
     <string name="lab_http_profile_secure">보안 연결만 허용(HTTPS)</string>
-    <string name="lab_unstable_features">불안정한 기능</string>
     <string name="theme_settings_hide_launcher_icon_desc">설정을 열려면 다이얼러에 *#*#46789#*#*를 입력하세요</string>
     <string name="installer_settings">설치 프로그램 설정</string>
     <string name="uninstaller_settings">제거 프로그램 설정</string>
@@ -865,8 +864,6 @@
     <string name="exception_install_failed_all_authorizers_failed">모든 권한 방식 시도가 실패했습니다</string>
     <string name="exception_install_failed_blocked_by_profile_signature_mismatch">프로필이 서명이 다른 앱 설치를 차단합니다</string>
     <string name="exception_install_failed_blocked_by_profile_signature_unknown">프로필이 서명을 검증할 수 없는 앱 설치를 차단합니다</string>
-    <string name="lab_respect_platform_install_policy">플랫폼 설치 정책 준수</string>
-    <string name="lab_respect_platform_install_policy_desc">설치 전에 Android PackageInstaller의 알 수 없는 앱 설치 권한 및 사용자 제한 검사를 적용합니다</string>
     <string name="pre_approve">사전 승인</string>
     <string name="installer_waiting_unknown_source">알 수 없는 앱 설치 허용</string>
     <string name="installer_waiting_unknown_source_desc">%1$s에 \"알 수 없는 앱 설치\" 권한을 허용하세요</string>

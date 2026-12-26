@@ -539,7 +539,6 @@
     <string name="installer_split_name_label">Split-Name:</string>
     <string name="exception_install_parse_failed_skipped">Das Paket wurde übersprungen und sollte ignoriert werden</string>
     <string name="exception_uninstall_failed_aborted">Deinstallation vom Benutzer abgebrochen</string>
-    <string name="lab_unstable_features">Instabile Funktionen</string>
     <string name="uninstaller_settings">Deinstallationseinstellungen</string>
     <string name="uninstaller_settings_desc">Ändere die globalen Einstellungen des Deinstallations</string>
     <string name="installer_settings_auto_clear_time_never_desc">Keine Benachrichtigung über Installationserfolg</string>

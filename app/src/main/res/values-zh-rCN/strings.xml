@@ -301,8 +301,6 @@
     <string name="authorizer_customization_desc">微调部分授权方式的相关参数和偏好</string>
     <string name="config_try_multiple_authorizers_on_install">智能授权</string>
     <string name="config_try_multiple_authorizers_on_install_desc">在安装或卸载所选的授权方式不可用时，依次尝试已启用的授权方式</string>
-    <string name="lab_respect_platform_install_policy">遵守平台安装策略</string>
-    <string name="lab_respect_platform_install_policy_desc">安装前执行 Android 包安装器的来源权限和用户限制检查。Dhizuku 和无特权安装不可用</string>
     <string name="config_smart_authorizer_fallback_list">回退特权列表</string>
     <string name="config_smart_authorizer_fallback_list_desc">对回退的授权方式进行选择和排序。\n选中的授权顺序：%1$s</string>
     <string name="config_smart_authorizer_fallback_list_tip">至少选择一项，拖动可以排序</string>
@@ -329,7 +327,6 @@
     <string name="config_install_mode_ignore">忽略</string>
     <string name="config_auto_approve_session">自动批准安装会话</string>
     <string name="config_auto_approve_session_desc">静默批准目标应用的会话安装请求</string>
-    <string name="config_auto_approve_session_disabled_desc">遵守平台政策启用时不可用</string>
     <string name="config_auto_approve_session_warning">启用此开关会使该配置的作用域内 app 拥有未经用户明确授权即可静默安装的能力，请谨慎启用。</string>
     <string name="config_install_show_toast">显示 Toast</string>
     <string name="config_install_show_toast_desc">控制安装完成后是否显示 Toast</string>
@@ -338,7 +335,6 @@
     <string name="config_toast_mode_always">始终显示 Toast</string>
     <string name="config_customize_install_reason">自定义安装原因</string>
     <string name="config_customize_install_reason_desc">为新安装的应用指定安装原因。选择“用户”通常会使启动器创建桌面图标</string>
-    <string name="config_customize_install_reason_disabled_desc">遵守平台政策时，默认为“用户”</string>
     <string name="config_install_reason">安装原因</string>
     <string name="config_install_reason_unknown">未知</string>
     <string name="config_install_reason_policy">设备政策</string>
@@ -347,7 +343,6 @@
     <string name="config_install_reason_user">用户</string>
     <string name="config_customize_package_source">自定义软件包来源</string>
     <string name="config_customize_package_source_desc">指定软件包的来源，本地文件或下载文件会面临更多限制</string>
-    <string name="config_customize_package_source_disabled_desc">遵守平台政策时，根据来源自动填写</string>
     <string name="config_package_source">软件包来源</string>
     <string name="config_package_source_unspecified">未指定</string>
     <string name="config_package_source_other">其他</string>
@@ -954,7 +949,6 @@
     <string name="lab_update_github_proxy_7ed">7ED 代理</string>
     <string name="lab_update_github_proxy_custom">自定义 GHProxy</string>
     <string name="lab_update_github_proxy_url">自定义 URL</string>
-    <string name="lab_unstable_features">不稳定功能</string>
     <string name="lab_compatibility">兼容性</string>
     <string name="lab_enable_abi_override">尝试转译</string>
     <string name="lab_enable_abi_override_desc">尝试安装同系列架构的二进制库，需系统支持</string>

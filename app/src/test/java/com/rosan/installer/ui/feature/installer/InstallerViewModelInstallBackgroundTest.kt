@@ -71,10 +71,6 @@ class InstallerViewModelInstallBackgroundTest {
         getAppIcon = GetAppIconUseCase(stub()),
         getAppIconColor = GetAppIconColorUseCase(stub()),
         getAppLabel = GetAppLabelUseCase(stub()),
-        deviceCapabilityProvider = stub { name, _ ->
-            check(name == "isSystemApp")
-            true
-        },
     )
 
     private inline fun <reified T> stub(

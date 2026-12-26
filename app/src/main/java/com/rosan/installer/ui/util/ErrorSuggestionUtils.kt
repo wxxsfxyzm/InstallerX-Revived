@@ -276,10 +276,7 @@ fun rememberErrorSuggestions(
                 )
             }
 
-            val initiatorPackageName = config.initiatorPackageName
-            if (error.hasErrorType(InstallErrorType.MISSING_INSTALL_PERMISSION) &&
-                !initiatorPackageName.isNullOrBlank()
-            ) {
+            if (error.hasErrorType(InstallErrorType.MISSING_INSTALL_PERMISSION)) {
                 add(
                     ErrorSuggestion(
                         labelRes = R.string.suggestion_allow_unknown_source,
@@ -287,7 +284,7 @@ fun rememberErrorSuggestions(
                         icon = AppIcons.Settings,
                         onClick = {
                             val intent = Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES)
-                                .setData(Uri.parse("package:$initiatorPackageName"))
+                                .setData(Uri.parse("package:${context.packageName}"))
                                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                             val _ = runCatching { context.startActivity(intent) }
                         },

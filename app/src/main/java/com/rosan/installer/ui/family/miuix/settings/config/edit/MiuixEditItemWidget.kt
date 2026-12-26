@@ -225,18 +225,12 @@ fun MiuixDataInstallModeWidget(state: EditViewState, dispatch: (EditViewAction) 
 @Composable
 fun MiuixDataAutoApproveSessionWidget(state: EditViewState, dispatch: (EditViewAction) -> Unit, onEnableRequest: () -> Unit) {
     val isDhizuku = state.isDhizukuAuthorizerActive
-    val enabled = !isDhizuku && !state.labRespectPlatformInstallPolicy
+    val enabled = !isDhizuku
     MiuixSwitchWidget(
         icon = AppIcons.InstallMode,
         title = stringResource(id = R.string.config_auto_approve_session),
         description = stringResource(
-            id = state.dhizukuAwareDescriptionRes(
-                if (state.labRespectPlatformInstallPolicy) {
-                    R.string.config_auto_approve_session_disabled_desc
-                } else {
-                    R.string.config_auto_approve_session_desc
-                },
-            ),
+            id = state.dhizukuAwareDescriptionRes(R.string.config_auto_approve_session_desc),
         ),
         enabled = enabled,
         checked = state.data.autoApproveSession,
@@ -286,36 +280,23 @@ fun MiuixToastModeWidget(state: EditViewState, dispatch: (EditViewAction) -> Uni
 @Composable
 fun MiuixInstallReasonWidget(state: EditViewState, dispatch: (EditViewAction) -> Unit) {
     val enableCustomizeInstallReason = state.data.enableCustomizeInstallReason
-    val enabled = !state.labRespectPlatformInstallPolicy
-    val expanded = enabled && enableCustomizeInstallReason
-    val currentInstallReason = if (state.labRespectPlatformInstallPolicy) {
-        InstallReason.USER
-    } else {
-        state.data.installReason
-    }
+    val currentInstallReason = state.data.installReason
 
-    val description = stringResource(
-        id = if (enabled) {
-            R.string.config_customize_install_reason_desc
-        } else {
-            R.string.config_customize_install_reason_disabled_desc
-        },
-    )
+    val description = stringResource(id = R.string.config_customize_install_reason_desc)
 
     Column {
         MiuixSwitchWidget(
             icon = AppIcons.InstallReason,
             title = stringResource(id = R.string.config_customize_install_reason),
             description = description,
-            enabled = enabled,
-            checked = expanded,
+            checked = enableCustomizeInstallReason,
             onCheckedChange = {
                 dispatch(EditViewAction.ChangeDataEnableCustomizeInstallReason(it))
             },
         )
 
         AnimatedVisibility(
-            visible = expanded,
+            visible = enableCustomizeInstallReason,
             enter = expandVertically() + fadeIn(),
             exit = shrinkVertically() + fadeOut(),
         ) {
@@ -338,7 +319,6 @@ fun MiuixInstallReasonWidget(state: EditViewState, dispatch: (EditViewAction) ->
             InstallerMiuixSpinnerPreference(
                 title = stringResource(R.string.config_install_reason),
                 items = spinnerEntries,
-                enabled = enabled,
                 selectedIndex = selectedIndex,
                 onSelectedIndexChange = { newIndex ->
                     data.keys.elementAtOrNull(newIndex)?.let { reason ->
@@ -354,28 +334,21 @@ fun MiuixInstallReasonWidget(state: EditViewState, dispatch: (EditViewAction) ->
 fun MiuixDataPackageSourceWidget(state: EditViewState, dispatch: (EditViewAction) -> Unit) {
     val enableCustomizePackageSource = state.data.enableCustomizePackageSource
     val currentSource = state.data.packageSource
-    val enabled = !state.labRespectPlatformInstallPolicy
 
-    val description = when {
-        state.labRespectPlatformInstallPolicy ->
-            stringResource(R.string.config_customize_package_source_disabled_desc)
-
-        else -> stringResource(id = R.string.config_customize_package_source_desc)
-    }
+    val description = stringResource(id = R.string.config_customize_package_source_desc)
 
     Column {
         MiuixSwitchWidget(
             title = stringResource(id = R.string.config_customize_package_source),
             description = description,
             checked = enableCustomizePackageSource,
-            enabled = enabled,
             onCheckedChange = {
                 dispatch(EditViewAction.ChangeDataEnableCustomizePackageSource(it))
             },
         )
 
         AnimatedVisibility(
-            visible = enabled && enableCustomizePackageSource,
+            visible = enableCustomizePackageSource,
             enter = expandVertically() + fadeIn(),
             exit = shrinkVertically() + fadeOut(),
         ) {
@@ -398,7 +371,6 @@ fun MiuixDataPackageSourceWidget(state: EditViewState, dispatch: (EditViewAction
             InstallerMiuixSpinnerPreference(
                 title = stringResource(R.string.config_package_source),
                 items = spinnerEntries,
-                enabled = enabled,
                 selectedIndex = selectedIndex,
                 onSelectedIndexChange = { newIndex ->
                     data.keys.elementAtOrNull(newIndex)?.let { source ->

@@ -765,9 +765,6 @@ class ActionHandler(override val scope: CoroutineScope, override val session: In
             isCallerVerified = isCallerVerified,
             installerPackageName = details.installerPackageName,
             configAutoApproveSession = session.config.autoApproveSession,
-            respectPlatformInstallPolicy = appSettingsRepo
-                .getBoolean(BooleanSetting.LabRespectPlatformInstallPolicy, false)
-                .first(),
         )
 
         if (canAutoApproveSession) {
@@ -1118,9 +1115,7 @@ internal fun shouldAutoApproveSession(
     isCallerVerified: Boolean,
     installerPackageName: String?,
     configAutoApproveSession: Boolean,
-    respectPlatformInstallPolicy: Boolean,
 ): Boolean = configAutoApproveSession &&
-    !respectPlatformInstallPolicy &&
     (isCallerVerified || requestType != ConfirmationRequestType.PRE_APPROVAL && !installerPackageName.isNullOrBlank())
 
 /**

@@ -490,7 +490,6 @@
     <string name="lab_http_profile_secure">Chỉ các kết nối an toàn (HTTPS)</string>
     <string name="lab_http_profile_local">Cho phép văn bản thuần cục bộ (Localhost)</string>
     <string name="lab_http_profile_all">Cho phép tất cả (Không an toàn)</string>
-    <string name="lab_unstable_features">Các tính năng không ổn định</string>
     <string name="permission_access_coarse_location">Truy cập vị trí gần đúng</string>
     <string name="permission_camera">Máy ảnh</string>
     <string name="permission_record_audio">Ghi âm</string>
@@ -837,14 +836,9 @@
     <string name="tag_signature_match">Chữ ký khớp</string>
     <string name="tag_signature_rotation">Xoay chữ ký</string>
     <string name="tag_signature_rotation_unconfirmed">Xoay đã được yêu cầu</string>
-    <string name="lab_respect_platform_install_policy">Tôn trọng Chính sách Cài đặt Nền tảng</string>
-    <string name="lab_respect_platform_install_policy_desc">Áp dụng kiểm tra quyền truy cập nguồn và hạn chế người dùng của Trình cài đặt Gói Android trước khi cài đặt. Không khả dụng cho Dhizuku hoặc các cài đặt không có quyền hạn</string>
     <string name="config_auto_approve_session">Tự động phê duyệt các phiên cài đặt</string>
     <string name="config_auto_approve_session_desc">Tự động phê duyệt các phiên yêu cầu cài đặt từ các ứng dụng đích</string>
-    <string name="config_auto_approve_session_disabled_desc">Không khả dụng khi Tôn trọng Chính sách Nền tảng được bật</string>
     <string name="config_auto_approve_session_warning">Bật công tắc này cho phép các ứng dụng nằm trong phạm vi của hồ sơ này cài đặt ứng dụng trong im lặng mà không cần sự cho phép rõ ràng của người dùng. Bật nó một cách thận trọng.</string>
-    <string name="config_customize_install_reason_disabled_desc">Khi Tôn trọng Chính sách Nền tảng được bật, mặc định về Người dùng</string>
-    <string name="config_customize_package_source_disabled_desc">Khi Tôn trọng Chính sách Nền tảng được bật, điền tự động từ nguồn</string>
     <string name="config_declare_installer_system_default_desc">Mặc định về trình khởi tạo cài đặt</string>
     <string name="pre_approve">Phê duyệt trước</string>
     <string name="installer_waiting_unknown_source">Cho phép Nguồn Không xác định</string>

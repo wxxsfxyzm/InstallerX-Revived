@@ -607,7 +607,6 @@
     <string name="old_version_uninstalled">Kaldırıldı</string>
     <string name="lab_module_flashing_show_art">ASCII sanatını göster</string>
     <string name="lab_module_flashing_show_art_desc">Yükleme başladığında InstallerX Revived ASCII çizimini göster</string>
-    <string name="lab_unstable_features">Kararsız özellikler</string>
     <string name="app_version_info_format">%1$s %2$s (%3$s)</string>
     <string name="installer_live_channel_short_text_analyse_failed">Başarısız</string>
     <string name="version_with_prefix_format">%1$s %2$s</string>
@@ -829,8 +828,6 @@
     <string name="config_show_signature_details_desc">İmza bildirimlerinde sertifika özetlerini, doğrulanmış şemaları, uyarıları ve hataları göster</string>
     <string name="config_try_multiple_authorizers_on_install">Akıllı yetkilendirme</string>
     <string name="config_try_multiple_authorizers_on_install_desc">Profil tarafından seçilen yetkilendirici mevcut değilse, etkin yetkilendiricileri sırayla deneyin</string>
-    <string name="lab_respect_platform_install_policy">Platform Yükleme Politikasına Uy</string>
-    <string name="lab_respect_platform_install_policy_desc">Android PackageInstaller kaynak yetkisini ve kullanıcı kısıtlamala kontrollerini yüklemeden önce uygulayın. Dhizuku veya ayrıcalıksız yüklemeler için geçerli değildir</string>
     <string name="config_smart_authorizer_fallback_list">Yedek yetkilendirme listesi</string>
     <string name="config_smart_authorizer_fallback_list_desc">Yedek yetkilendirme kaynaklarını seçin ve sıralayın.\nSeçilen yetkilendirme sırası: %1$s</string>
     <string name="config_smart_authorizer_fallback_list_tip">En az bir öğe seçin. Sıralamak için sürükleyin.</string>
@@ -838,10 +835,7 @@
     <string name="config_authorizer_command_desc">Komut: %1$s</string>
     <string name="config_auto_approve_session">Oturum yüklemelerini otomatik olarak onayla</string>
     <string name="config_auto_approve_session_desc">Hedef uygulamalardan gelen oturum yükleme isteklerini sessizce onaylayın</string>
-    <string name="config_auto_approve_session_disabled_desc">Platform politikasına uy etkinleştirilmişse mevcut değildir</string>
     <string name="config_auto_approve_session_warning">Bu seçeneği etkinleştirmek, bu profilin kapsamındaki uygulamaların, kullanıcının açık izni olmadan sessizce uygulama yüklemesine olanak tanır. Etkinleştiriken dikkat edin.</string>
-    <string name="config_customize_install_reason_disabled_desc">Platform politikasına uy etkinleştirildiğinde, varsayılan değer Kullanıcı\'dır</string>
-    <string name="config_customize_package_source_disabled_desc">Platform politikasına uy etkinleştirildiğinde, kaynaktan otomatik olarak doldurulur</string>
     <string name="config_declare_installer_system_default_desc">Varsayılan olarak yükleme başlatıcısına atanır</string>
     <string name="pre_approve">Ön onay</string>
     <string name="installer_waiting_unknown_source">Bilinmeyen Kaynaklara İzin Ver</string>

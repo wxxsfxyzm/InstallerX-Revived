@@ -28,7 +28,6 @@ import com.rosan.installer.core.app.ActivityContracts.KEY_INSTALLER_ID
 import com.rosan.installer.core.bitmask.hasFlag
 import com.rosan.installer.core.device.model.Level
 import com.rosan.installer.core.env.AppConfig
-import com.rosan.installer.data.engine.policy.UnknownSourcePermissionChecker
 import com.rosan.installer.domain.device.model.PermissionType
 import com.rosan.installer.domain.device.provider.DeviceCapabilityProvider
 import com.rosan.installer.domain.device.provider.PermissionChecker
@@ -39,7 +38,6 @@ import com.rosan.installer.domain.session.model.sessionIdOrNull
 import com.rosan.installer.domain.session.repository.InstallerSessionManager
 import com.rosan.installer.domain.session.repository.InstallerSessionRepository
 import com.rosan.installer.domain.settings.model.config.Authorizer
-import com.rosan.installer.domain.settings.model.config.ConfigModel
 import com.rosan.installer.domain.settings.provider.ThemeStateProvider
 import com.rosan.installer.domain.settings.repository.AppSettingsRepository
 import com.rosan.installer.domain.settings.repository.BooleanSetting
@@ -87,24 +85,20 @@ class InstallerActivity :
 
     private val deviceCapabilityProvider: DeviceCapabilityProvider by inject()
     private val permissionChecker: PermissionChecker by inject()
-    private val unknownSourcePermissionChecker: UnknownSourcePermissionChecker by inject()
     private val selfUpdateRecoveryManager: SelfUpdateRecoveryManager by inject()
     private lateinit var permissionRequester: PermissionRequester
 
     // Flag to track if the activity is stopped due to a permission request
     private var isRequestingPermission = false
     private var unknownSourceSettingsLaunchedForFailure = false
-    private var pendingUnknownSourcePackageName: String? = null
 
     private val unknownSourceSettingsLauncher =
         registerForActivityResult(ActivityResultContracts.StartActivityForResult()) {
-            val packageName = pendingUnknownSourcePackageName
-            pendingUnknownSourcePackageName = null
             isRequestingPermission = false
             unknownSourceSettingsLaunchedForFailure = false
 
-            if (packageName != null && isUnknownSourceAllowed(packageName)) {
-                Timber.d("Unknown source permission granted for $packageName. Retrying install.")
+            if (packageManager.canRequestPackageInstalls()) {
+                Timber.d("Unknown source permission granted. Retrying install.")
                 val currentSession = session
                 if (currentSession != null &&
                     latestProgress is ProgressEntity.InstallWaitingUnknownSource &&
@@ -613,34 +607,8 @@ class InstallerActivity :
 
         if (unknownSourceSettingsLaunchedForFailure) return
 
-        val session = session ?: return
-
-        val packageName = if (session.config.authorizer == Authorizer.None &&
-            !deviceCapabilityProvider.isSystemApp &&
-            !packageManager.canRequestPackageInstalls()
-        ) {
-            this.packageName
-        } else {
-            session.config.initiatorPackageName
-        } ?: return
-
         unknownSourceSettingsLaunchedForFailure = true
-        launchUnknownSourceSettings(packageName, session.config)
-    }
-
-    fun launchUnknownSourceSettingsForCurrentSession(): Boolean {
-        val session = session ?: return false
-        val packageName = if (session.config.authorizer == Authorizer.None &&
-            !deviceCapabilityProvider.isSystemApp &&
-            !packageManager.canRequestPackageInstalls()
-        ) {
-            this.packageName
-        } else {
-            session.config.initiatorPackageName
-        } ?: return false
-
-        launchUnknownSourceSettings(packageName, session.config)
-        return true
+        launchUnknownSourceSettings()
     }
 
     private fun launchSelfUnknownSourceSettingsIfNeeded(): Boolean {
@@ -649,43 +617,29 @@ class InstallerActivity :
         if (deviceCapabilityProvider.isSystemApp) return false
         if (packageManager.canRequestPackageInstalls()) return false
 
-        return launchUnknownSourceSettingsForCurrentSession()
+        launchUnknownSourceSettings()
+        return true
     }
 
-    private fun launchUnknownSourceSettings(packageName: String, config: ConfigModel) {
-        val pendingPackageName = pendingUnknownSourcePackageName
-        if (pendingPackageName != null || isRequestingPermission) {
-            Timber.d(
-                "Unknown source settings request already active. " +
-                    "Ignoring duplicate launch for $packageName, pending=$pendingPackageName",
-            )
+    /** Only no-privilege installs need this permission, so it is always requested for this app. */
+    fun launchUnknownSourceSettings() {
+        if (isRequestingPermission) {
+            Timber.d("Unknown source settings request already active. Ignoring duplicate launch.")
             return
         }
 
-        lifecycleScope.launch {
-            runCatching {
-                unknownSourcePermissionChecker.prepareSettingsToggle(packageName, config)
-            }.onFailure { error ->
-                Timber.w(error, "Failed to prepare unknown source settings for $packageName")
-            }
+        val intent = Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES)
+            .setData("package:$packageName".toUri())
 
-            val intent = Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES)
-                .setData("package:$packageName".toUri())
-
-            pendingUnknownSourcePackageName = packageName
-            isRequestingPermission = true
-            runCatching {
-                unknownSourceSettingsLauncher.launch(intent)
-            }.onFailure { error ->
-                pendingUnknownSourcePackageName = null
-                isRequestingPermission = false
-                unknownSourceSettingsLaunchedForFailure = false
-                Timber.e(error, "Failed to launch unknown source settings for $packageName")
-            }
+        isRequestingPermission = true
+        runCatching {
+            unknownSourceSettingsLauncher.launch(intent)
+        }.onFailure { error ->
+            isRequestingPermission = false
+            unknownSourceSettingsLaunchedForFailure = false
+            Timber.e(error, "Failed to launch unknown source settings")
         }
     }
-
-    private fun isUnknownSourceAllowed(packageName: String) = unknownSourcePermissionChecker.isAllowed(packageName)
 
     private fun Intent.isSystemConfirmAction(): Boolean = action == PackageInstallerHidden.ACTION_CONFIRM_INSTALL ||
         action == PackageInstallerHidden.ACTION_CONFIRM_PERMISSIONS ||

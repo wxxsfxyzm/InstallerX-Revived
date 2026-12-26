@@ -2,9 +2,7 @@
 // Copyright (C) 2023-2026 iamr0s, InstallerX Revived contributors
 package com.rosan.installer.framework.privileged.core.execution.runtime
 
-import android.Manifest
 import android.annotation.SuppressLint
-import android.app.AppOpsManager
 import android.app.IActivityManager
 import android.app.IApplicationThread
 import android.app.ProfilerInfo
@@ -90,10 +88,6 @@ class DefaultPrivilegedService private constructor(private val runtime: Privileg
 
     private val iConnectivityManager: IConnectivityManager by lazy {
         runtime.connectivityManager()
-    }
-
-    private val appOpsManager: AppOpsManager by lazy {
-        runtime.appOpsManager(context, reflect)
     }
 
     private fun getApplicationInfo(packageName: String, flags: Long, userId: Int): ApplicationInfo? = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
@@ -792,44 +786,6 @@ class DefaultPrivilegedService private constructor(private val runtime: Privileg
             Timber.tag(TAG).e(e, "Failed to set package networking via AIDL Stub")
             throw RemoteException("AIDL Stub invocation failed: ${e.message}")
         }
-    }
-
-    override fun prepareUnknownSourceAppOp(uid: Int, packageName: String): Int {
-        val op = AppOpsManager.permissionToOp(Manifest.permission.REQUEST_INSTALL_PACKAGES)
-            ?: run {
-                Timber.tag(TAG).w("REQUEST_INSTALL_PACKAGES has no AppOps mapping for $packageName/$uid")
-                return AppOpsManager.MODE_ERRORED
-            }
-
-        Timber.tag(TAG).d("noteOp for request-install AppOps: package=$packageName, uid=$uid, op=$op")
-
-        val mode = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.VANILLA_ICE_CREAM) {
-            appOpsManager.noteOpNoThrow(
-                op,
-                uid,
-                packageName,
-                null,
-                "Started package installation activity",
-            )
-        } else {
-            @Suppress("Deprecation")
-            appOpsManager.noteOpNoThrow(op, uid, packageName)
-        }
-
-        Timber.tag(TAG).d("request-install AppOps noteOp result for $packageName/$uid: mode=$mode")
-        if (mode == AppOpsManager.MODE_DEFAULT) {
-            Timber.tag(TAG).d("Setting request-install AppOps default mode to errored for $packageName/$uid")
-            reflect.getMethod(
-                "setMode",
-                appOpsManager.javaClass,
-                String::class.java,
-                Int::class.javaPrimitiveType!!,
-                String::class.java,
-                Int::class.javaPrimitiveType!!,
-            )?.invoke(appOpsManager, op, uid, packageName, AppOpsManager.MODE_ERRORED)
-        }
-
-        return mode
     }
 
     private fun sendPackageShellCommandOneway(binder: IBinder, args: Array<String>) {

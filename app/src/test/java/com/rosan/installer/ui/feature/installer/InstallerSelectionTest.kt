@@ -530,10 +530,6 @@ class InstallerSelectionTest {
                     null
                 },
             ),
-            deviceCapabilityProvider = stub { name, _ ->
-                check(name == "isSystemApp")
-                true
-            },
         )
 
         fun load(results: List<PackageAnalysisResult>) {
@@ -628,7 +624,6 @@ class InstallerSelectionTest {
             labShowFilePath = false,
             labShowInstallInitiator = false,
             labInstallWithoutUserAction = false,
-            labRespectPlatformInstallPolicy = false,
             labShizukuNonAdbInstall = false,
             labEnableAbiOverride = false,
             labTryDifferentArchitecture = false,

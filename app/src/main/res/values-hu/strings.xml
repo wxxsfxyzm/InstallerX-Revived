@@ -579,5 +579,4 @@
     <string name="lab_http_profile_secure">Csak biztonságos kapcsolatok (HTTPS)</string>
     <string name="lab_http_profile_local">Helyi titkosítatlan szöveg engedélyezése (Localhost)</string>
     <string name="lab_http_profile_all">Összes engedélyezése (Nem biztonságos)</string>
-    <string name="lab_unstable_features">Instabil funkciók</string>
 </resources>
