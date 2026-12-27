@@ -25,6 +25,7 @@ import android.os.IBinder
 import android.os.IUserManager
 import android.os.Parcel
 import android.os.ParcelFileDescriptor
+import android.os.PatternMatcher
 import android.os.Process as AndroidProcess
 import android.os.RemoteException
 import android.os.ResultReceiver
@@ -209,6 +210,9 @@ class DefaultPrivilegedService private constructor(private val runtime: Privileg
             val filter = IntentFilter().apply {
                 addAction(action)
                 addCategory(Intent.CATEGORY_DEFAULT)
+                addDataScheme(ContentResolver.SCHEME_CONTENT)
+                addDataScheme(ContentResolver.SCHEME_FILE)
+                addDataPath(".*", PatternMatcher.PATTERN_SIMPLE_GLOB)
                 addDataType("application/vnd.android.package-archive")
             }
 
