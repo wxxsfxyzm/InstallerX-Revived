@@ -32,7 +32,6 @@ import java.io.File
 import java.io.IOException
 import java.io.InputStream
 import java.util.UUID
-import java.util.zip.ZipInputStream
 import kotlinx.coroutines.CancellationException
 import org.xmlpull.v1.XmlPullParser
 import org.xmlpull.v1.XmlPullParserException
@@ -219,7 +218,8 @@ class ApkParser(
      *
      * Stored nested APKs are opened as a ZIP view so preview reads the central
      * directory. Compressed entries are streamed so preview does not copy the
-     * whole APK to a temp file.
+     * whole APK to a temp file. Inner entry payloads are skipped from local
+     * header sizes instead of being inflated.
      */
     fun analyseArchiveEntryArchitectures(
         zipFile: UnifiedZipFile,
@@ -994,18 +994,7 @@ internal fun DataEntity.FileEntity.asLocalDescriptorParent(): DataEntity.FileDes
 internal fun analyseApkArchitectures(entries: Iterable<UnifiedZipEntry>): Set<Architecture> = analyseApkArchitectureNames(entries.map { it.name to it.isDirectory })
 
 /** Scan a nested APK stream without extracting it to a temp file. */
-internal fun analyseApkArchitectures(input: InputStream): Set<Architecture> {
-    val entries = mutableListOf<Pair<String, Boolean>>()
-    ZipInputStream(input).use { zip ->
-        var entry = zip.nextEntry
-        while (entry != null) {
-            entries += entry.name to (entry.isDirectory || entry.name.endsWith("/"))
-            zip.closeEntry()
-            entry = zip.nextEntry
-        }
-    }
-    return analyseApkArchitectureNames(entries)
-}
+internal fun analyseApkArchitectures(input: InputStream): Set<Architecture> = analyseApkArchitectureNames(scanStreamingZipEntryNames(input))
 
 internal fun analyseApkArchitectureNames(entries: Iterable<Pair<String, Boolean>>): Set<Architecture> {
     val apkArchs = mutableSetOf<Architecture>()
