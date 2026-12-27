@@ -830,7 +830,7 @@
     <string name="locking_default_installer">Estableciendo como instalador predeterminado…</string>
     <string name="unlocking_default_installer">Quitando el instalador predeterminado…</string>
     <string name="config_try_multiple_authorizers_on_install">Autorización inteligente</string>
-    <string name="config_try_multiple_authorizers_on_install_desc">Cuando el autorizador seleccionado por el perfil no esté disponible, probar los autorizadores habilitados por orden</string>
+    <string name="config_try_multiple_authorizers_on_install_desc">Cuando el autorizador seleccionado para la instalación o desinstalación no esté disponible, se probarán los autorizadores habilitados en orden</string>
     <string name="config_smart_authorizer_fallback_list">Lista de autorizadores alternativos</string>
     <string name="config_smart_authorizer_fallback_list_desc">Selecciona y ordena los autorizadores alternativos.\nOrden de autorización seleccionado: %1$s«</string>
     <string name="config_smart_authorizer_fallback_list_tip">Selecciona al menos un elemento. Arrastra para ordenar.</string>
@@ -1008,4 +1008,16 @@
     <string name="theme_settings_miuix_os_version">Versión de la interfaz de usuario de Miuix</string>
     <string name="theme_settings_miuix_os3">OS3</string>
     <string name="theme_settings_miuix_os4">OS4</string>
+    <string name="uninstall_authorizer">Autorizador de desinstalación</string>
+    <string name="uninstall_authorizer_default">Seguir el perfil predeterminado</string>
+    <string name="exception_uninstall_failed_user_restricted">El sistema bloqueó la desinstalación de esta aplicación</string>
+    <string name="default_installer_changed_with">Se ha cambiado el instalador predeterminado; se usará %1$s en su lugar</string>
+    <string name="default_installer_change_failed">No se pudo cambiar el instalador predeterminado: %1$s</string>
+    <string name="default_installer_lsposed_managed">El módulo Xposed gestiona el instalador predeterminado, por lo que no hay nada que cambiar</string>
+    <string name="default_installer_unchanged">No se pudo confirmar si se cambió el instalador predeterminado</string>
+    <string name="default_installer_no_authorizer">No había ningún autorizador disponible para cambiar el instalador predeterminado</string>
+    <string name="default_installer_missing_lock_extra">Especifica si se debe bloquear o desbloquear mediante el extra booleano \"lock\"</string>
+    <string name="default_installer_timed_out">Ningún autorizador respondió a tiempo</string>
+    <string name="exception_install_failed_result_timeout">El sistema no informó del resultado de la instalación a tiempo. Comprueba si la aplicación se instaló antes de volver a intentarlo</string>
+    <string name="exception_uninstall_failed_result_timeout">El sistema no informó del resultado de la desinstalación a tiempo. Comprueba si la aplicación se desinstaló antes de volver a intentarlo</string>
 </resources>
