@@ -20,7 +20,4 @@ data class InstalledAppInfo(
     val packageSize: Long = 0L,
     val sourceDir: String? = null,
     val permissions: List<String> = emptyList(),
-    // Subset of permissions the platform added implicitly (split rules),
-    // from PackageInfo.REQUESTED_PERMISSION_IMPLICIT where available
-    val implicitPermissions: List<String> = emptyList(),
 )

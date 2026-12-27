@@ -12,11 +12,14 @@ import com.rosan.installer.domain.engine.model.packageinfo.PackageIdentityStatus
 import com.rosan.installer.domain.engine.model.packageinfo.SignatureMatchStatus
 import com.rosan.installer.domain.engine.model.packageinfo.SignatureVerificationStatus
 import com.rosan.installer.domain.engine.model.packageinfo.SigningBlockCertificateStatus
+import com.rosan.installer.domain.engine.model.permission.SplitPermissionRule
 import com.rosan.installer.domain.engine.model.source.DataEntity
 import com.rosan.installer.domain.engine.model.source.DataType
 import com.rosan.installer.domain.engine.model.state.DomainInstallState
 import com.rosan.installer.domain.engine.model.state.InstallActionType
 import com.rosan.installer.domain.engine.model.state.InstallNotice
+import com.rosan.installer.domain.engine.permission.FallbackSplitPermissionRules
+import com.rosan.installer.domain.engine.provider.SplitPermissionRulesProvider
 import com.rosan.installer.domain.session.model.SelectInstallEntity
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -381,10 +384,6 @@ class AnalyzeInstallStateUseCaseTest {
                         "android.permission.ACCESS_COARSE_LOCATION",
                         "android.permission.ACCESS_BACKGROUND_LOCATION",
                     ),
-                    implicitPermissions = listOf(
-                        "android.permission.ACCESS_COARSE_LOCATION",
-                        "android.permission.ACCESS_BACKGROUND_LOCATION",
-                    ),
                 ),
                 signatureCheckPerformed = false,
                 signatureMatchStatus = SignatureMatchStatus.MATCH,
@@ -677,10 +676,10 @@ class AnalyzeInstallStateUseCaseTest {
 
     @Test
     fun `implicit split permission is reported removed when its source is dropped`() {
-        // Codex P2: Android 14+ records ACCESS_BACKGROUND_LOCATION in
-        // oldInfo.implicitPermissions. Dropping both location requests means
-        // the pending manifest no longer implies it, so it must appear in
-        // removed. Implicit permissions that remain implied stay suppressed.
+        // Codex P2: dropping both location requests means the pending
+        // manifest no longer implies the split location permissions, so they
+        // must appear in removed. Implicit permissions that remain implied
+        // stay suppressed.
         val pendingDropped = AppEntity.BaseEntity(
             packageName = "example.app", sharedUserId = null,
             data = DataEntity.FileEntity("base.apk"), versionCode = 2, versionName = "2",
@@ -697,10 +696,6 @@ class AnalyzeInstallStateUseCaseTest {
                     permissions = listOf(
                         "android.permission.INTERNET",
                         "android.permission.ACCESS_FINE_LOCATION",
-                        "android.permission.ACCESS_COARSE_LOCATION",
-                        "android.permission.ACCESS_BACKGROUND_LOCATION",
-                    ),
-                    implicitPermissions = listOf(
                         "android.permission.ACCESS_COARSE_LOCATION",
                         "android.permission.ACCESS_BACKGROUND_LOCATION",
                     ),
@@ -743,10 +738,6 @@ class AnalyzeInstallStateUseCaseTest {
                     permissions = listOf(
                         "android.permission.INTERNET",
                         "android.permission.ACCESS_FINE_LOCATION",
-                        "android.permission.ACCESS_COARSE_LOCATION",
-                        "android.permission.ACCESS_BACKGROUND_LOCATION",
-                    ),
-                    implicitPermissions = listOf(
                         "android.permission.ACCESS_COARSE_LOCATION",
                         "android.permission.ACCESS_BACKGROUND_LOCATION",
                     ),
@@ -884,6 +875,109 @@ class AnalyzeInstallStateUseCaseTest {
                 pending.copy(permissions = listOf("android.permission.INTERNET")),
                 installed,
             ),
+        )
+    }
+
+    @Test
+    fun `platform body sensors heart rate split is not reported removed while still implied`() {
+        // BODY_SENSORS -> health.READ_HEART_RATE is absent from the fallback
+        // table. A device that enables the split must not treat the generated
+        // permission as removed while the pending manifest still requests
+        // BODY_SENSORS and the target SDK is below the split target.
+        val healthSplit = SplitPermissionRule(
+            source = "android.permission.BODY_SENSORS",
+            splitTargetSdk = 36,
+            generated = listOf("android.permission.health.READ_HEART_RATE"),
+        )
+        val rules = SplitPermissionRulesProvider {
+            FallbackSplitPermissionRules.fallbackRules + healthSplit
+        }
+
+        fun notices(pending: List<String>, targetSdk: String = "35") = AnalyzeInstallStateUseCase(rules)(
+            currentPackage = PackageAnalysisResult(
+                packageName = "example.app",
+                sessionMode = SessionMode.Single,
+                appEntities = listOf(
+                    SelectInstallEntity(
+                        AppEntity.BaseEntity(
+                            packageName = "example.app", sharedUserId = null,
+                            data = DataEntity.FileEntity("base.apk"), versionCode = 2,
+                            versionName = "2", label = "Example", icon = null,
+                            targetSdk = targetSdk, minSdk = "28", permissions = pending,
+                        ),
+                        true,
+                    ),
+                ),
+                installedAppInfo = InstalledAppInfo(
+                    "example.app", null, "Example", 1, "1", null, 28, targetSdk.toInt(),
+                    permissions = listOf(
+                        "android.permission.BODY_SENSORS",
+                        "android.permission.health.READ_HEART_RATE",
+                    ),
+                ),
+                signatureCheckPerformed = false,
+                signatureMatchStatus = SignatureMatchStatus.MATCH,
+                identityStatus = PackageIdentityStatus.NOT_APPLICABLE,
+            ),
+            entityToInstall = AppEntity.BaseEntity(
+                packageName = "example.app", sharedUserId = null,
+                data = DataEntity.FileEntity("base.apk"), versionCode = 2,
+                versionName = "2", label = "Example", icon = null,
+                targetSdk = targetSdk, minSdk = "28", permissions = pending,
+            ),
+            primaryEntity = null,
+            isSplitUpdateMode = false,
+            containerType = DataType.APK,
+            systemArch = Architecture.ARM64,
+            systemSdkInt = 36,
+            checkAppSignature = false,
+        ).notices.filterIsInstance<InstallNotice.PermissionChanges>()
+
+        assertTrue(
+            notices(pending = listOf("android.permission.BODY_SENSORS")).isEmpty(),
+        )
+        assertEquals(
+            listOf(
+                "android.permission.BODY_SENSORS",
+                "android.permission.health.READ_HEART_RATE",
+            ),
+            notices(pending = listOf("android.permission.INTERNET")).single().removed,
+        )
+        // Fallback rules alone would report the health split as removed even
+        // when BODY_SENSORS is still requested.
+        val fallbackOnly = AnalyzeInstallStateUseCase()(
+            currentPackage = PackageAnalysisResult(
+                packageName = "example.app",
+                sessionMode = SessionMode.Single,
+                appEntities = emptyList(),
+                installedAppInfo = InstalledAppInfo(
+                    "example.app", null, "Example", 1, "1", null, 28, 35,
+                    permissions = listOf(
+                        "android.permission.BODY_SENSORS",
+                        "android.permission.health.READ_HEART_RATE",
+                    ),
+                ),
+                signatureCheckPerformed = false,
+                signatureMatchStatus = SignatureMatchStatus.MATCH,
+                identityStatus = PackageIdentityStatus.NOT_APPLICABLE,
+            ),
+            entityToInstall = AppEntity.BaseEntity(
+                packageName = "example.app", sharedUserId = null,
+                data = DataEntity.FileEntity("base.apk"), versionCode = 2,
+                versionName = "2", label = "Example", icon = null,
+                targetSdk = "35", minSdk = "28",
+                permissions = listOf("android.permission.BODY_SENSORS"),
+            ),
+            primaryEntity = null,
+            isSplitUpdateMode = false,
+            containerType = DataType.APK,
+            systemArch = Architecture.ARM64,
+            systemSdkInt = 36,
+            checkAppSignature = false,
+        ).notices.filterIsInstance<InstallNotice.PermissionChanges>().single()
+        assertEquals(
+            listOf("android.permission.health.READ_HEART_RATE"),
+            fallbackOnly.removed,
         )
     }
 

@@ -13,13 +13,18 @@ import com.rosan.installer.domain.engine.model.packageinfo.SignatureVerification
 import com.rosan.installer.domain.engine.model.packageinfo.SigningBlockCertificateStatus
 import com.rosan.installer.domain.engine.model.packageinfo.aospSigningKeys
 import com.rosan.installer.domain.engine.model.packageinfo.selectedSigningBlockCertificateStatus
+import com.rosan.installer.domain.engine.model.permission.SplitPermissionRule
 import com.rosan.installer.domain.engine.model.source.DataType
 import com.rosan.installer.domain.engine.model.state.DomainInstallState
 import com.rosan.installer.domain.engine.model.state.InstallActionType
 import com.rosan.installer.domain.engine.model.state.InstallNotice
 import com.rosan.installer.domain.engine.model.state.SignatureNoticeDetails
+import com.rosan.installer.domain.engine.permission.FallbackSplitPermissionRules
+import com.rosan.installer.domain.engine.provider.SplitPermissionRulesProvider
 
-class AnalyzeInstallStateUseCase {
+class AnalyzeInstallStateUseCase(
+    private val splitPermissionRulesProvider: SplitPermissionRulesProvider = FallbackSplitPermissionRules,
+) {
 
     /**
      * Analyzes the installation state purely based on business rules.
@@ -234,12 +239,7 @@ class AnalyzeInstallStateUseCase {
                 pending = pending,
                 systemSdkInt = systemSdkInt,
             )
-            // Suppress installed implicit permissions only while the pending
-            // manifest still implies them. If the source permission is gone,
-            // the split permission is a real removal and must be reported.
-            val stillImpliedInstalledImplicit = oldInfo.implicitPermissions
-                .filterTo(mutableSetOf()) { it in implicit }
-            val removed = (installed - pending - implicit - stillImpliedInstalledImplicit).sorted()
+            val removed = (installed - pending - implicit).sorted()
             if (added.isNotEmpty() || removed.isNotEmpty()) {
                 notices.add(
                     InstallNotice.PermissionChanges(
@@ -278,16 +278,9 @@ class AnalyzeInstallStateUseCase {
     // Split permissions are only implicit while the pending manifest still
     // requests the source permission they were split from. If the source is
     // gone too, the split permission really is being removed and must be
-    // reported. Rules mirror AOSP platform.xml split-permission entries as
-    // validated by CTS SplitPermissionsSystemTest, including the Bluetooth
-    // legacy-translation rules in both directions below target 31 and
-    // READ_PRIVILEGED_PHONE_STATE -> READ_PHONE_STATE: source -> implicit
-    // permissions, applicable below the split target SDK (null = no target
-    // limit). Applied transitively, so for example WRITE_EXTERNAL_STORAGE
-    // also implies the READ_MEDIA_* splits. Feature-flag-dependent health
-    // splits (BODY_SENSORS -> health.READ_HEART_RATE and similar) are
-    // deliberately excluded: they are not unconditional platform behavior,
-    // so claiming them could hide a real removal.
+    // reported. Rules come from the device on Android 10+ and from the
+    // fallback table otherwise. Applied transitively, so for example
+    // WRITE_EXTERNAL_STORAGE also implies the READ_MEDIA_* splits.
     private fun implicitPermissions(
         targetSdk: Int?,
         minSdk: Int?,
@@ -301,15 +294,14 @@ class AnalyzeInstallStateUseCase {
         if (systemSdkInt >= 33 && effectiveTargetSdk <= 32) {
             implicit += "android.permission.POST_NOTIFICATIONS"
         }
+        val splitPermissions = splitPermissionRulesProvider.getRules()
         var changed = true
         while (changed) {
             changed = false
             val sources = pending + implicit
-            for ((source, splitTargetSdk, introducedInSdk, generated) in SPLIT_PERMISSIONS) {
-                if (source in sources &&
-                    systemSdkInt >= introducedInSdk &&
-                    (splitTargetSdk == null || effectiveTargetSdk < splitTargetSdk) &&
-                    implicit.addAll(generated)
+            for (rule in splitPermissions) {
+                if (rule.appliesTo(sources, effectiveTargetSdk, systemSdkInt) &&
+                    implicit.addAll(rule.generated)
                 ) {
                     changed = true
                 }
@@ -318,153 +310,13 @@ class AnalyzeInstallStateUseCase {
         return implicit
     }
 
-    private data class SplitPermissionRule(
-        val source: String,
-        val splitTargetSdk: Int?,
-        val introducedInSdk: Int,
-        val generated: List<String>,
-    )
-
-    private companion object {
-        val SPLIT_PERMISSIONS = listOf(
-            SplitPermissionRule(
-                "android.permission.ACCESS_FINE_LOCATION",
-                null,
-                1,
-                listOf("android.permission.ACCESS_COARSE_LOCATION"),
-            ),
-            SplitPermissionRule(
-                "android.permission.WRITE_EXTERNAL_STORAGE",
-                null,
-                1,
-                listOf("android.permission.READ_EXTERNAL_STORAGE"),
-            ),
-            SplitPermissionRule(
-                "android.permission.READ_PRIVILEGED_PHONE_STATE",
-                null,
-                1,
-                listOf("android.permission.READ_PHONE_STATE"),
-            ),
-            SplitPermissionRule(
-                "android.permission.READ_CONTACTS",
-                16,
-                16,
-                listOf("android.permission.READ_CALL_LOG"),
-            ),
-            SplitPermissionRule(
-                "android.permission.WRITE_CONTACTS",
-                16,
-                16,
-                listOf("android.permission.WRITE_CALL_LOG"),
-            ),
-            SplitPermissionRule(
-                "android.permission.ACCESS_FINE_LOCATION",
-                29,
-                29,
-                listOf("android.permission.ACCESS_BACKGROUND_LOCATION"),
-            ),
-            SplitPermissionRule(
-                "android.permission.ACCESS_COARSE_LOCATION",
-                29,
-                29,
-                listOf("android.permission.ACCESS_BACKGROUND_LOCATION"),
-            ),
-            SplitPermissionRule(
-                "android.permission.READ_EXTERNAL_STORAGE",
-                29,
-                29,
-                listOf("android.permission.ACCESS_MEDIA_LOCATION"),
-            ),
-            SplitPermissionRule(
-                "android.permission.WRITE_EXTERNAL_STORAGE",
-                29,
-                29,
-                listOf("android.permission.ACCESS_MEDIA_LOCATION"),
-            ),
-            SplitPermissionRule(
-                "android.permission.BLUETOOTH",
-                31,
-                31,
-                listOf(
-                    "android.permission.BLUETOOTH_SCAN",
-                    "android.permission.BLUETOOTH_CONNECT",
-                    "android.permission.BLUETOOTH_ADVERTISE",
-                ),
-            ),
-            SplitPermissionRule(
-                "android.permission.BLUETOOTH_ADMIN",
-                31,
-                31,
-                listOf(
-                    "android.permission.BLUETOOTH_SCAN",
-                    "android.permission.BLUETOOTH_CONNECT",
-                    "android.permission.BLUETOOTH_ADVERTISE",
-                ),
-            ),
-            SplitPermissionRule(
-                "android.permission.BLUETOOTH_CONNECT",
-                31,
-                31,
-                listOf(
-                    "android.permission.BLUETOOTH",
-                    "android.permission.BLUETOOTH_ADMIN",
-                ),
-            ),
-            SplitPermissionRule(
-                "android.permission.BLUETOOTH_SCAN",
-                31,
-                31,
-                listOf(
-                    "android.permission.BLUETOOTH",
-                    "android.permission.BLUETOOTH_ADMIN",
-                ),
-            ),
-            SplitPermissionRule(
-                "android.permission.BODY_SENSORS",
-                33,
-                33,
-                listOf("android.permission.BODY_SENSORS_BACKGROUND"),
-            ),
-            SplitPermissionRule(
-                "android.permission.READ_EXTERNAL_STORAGE",
-                33,
-                33,
-                listOf(
-                    "android.permission.READ_MEDIA_IMAGES",
-                    "android.permission.READ_MEDIA_VIDEO",
-                    "android.permission.READ_MEDIA_AUDIO",
-                ),
-            ),
-            SplitPermissionRule(
-                "android.permission.WRITE_EXTERNAL_STORAGE",
-                33,
-                33,
-                listOf(
-                    "android.permission.READ_MEDIA_IMAGES",
-                    "android.permission.READ_MEDIA_VIDEO",
-                    "android.permission.READ_MEDIA_AUDIO",
-                ),
-            ),
-            SplitPermissionRule(
-                "android.permission.ACCESS_MEDIA_LOCATION",
-                null,
-                34,
-                listOf("android.permission.READ_MEDIA_VISUAL_USER_SELECTED"),
-            ),
-            SplitPermissionRule(
-                "android.permission.READ_MEDIA_IMAGES",
-                null,
-                34,
-                listOf("android.permission.READ_MEDIA_VISUAL_USER_SELECTED"),
-            ),
-            SplitPermissionRule(
-                "android.permission.READ_MEDIA_VIDEO",
-                null,
-                34,
-                listOf("android.permission.READ_MEDIA_VISUAL_USER_SELECTED"),
-            ),
-        )
-    }
+    private fun SplitPermissionRule.appliesTo(
+        sources: Set<String>,
+        effectiveTargetSdk: Int,
+        systemSdkInt: Int,
+    ): Boolean = source in sources &&
+        systemSdkInt >= introducedInSdk &&
+        (splitTargetSdk == null || effectiveTargetSdk < splitTargetSdk)
 
     private fun DataType?.supportsApkSignatureAnalysis() = when (this) {
         DataType.APK,
