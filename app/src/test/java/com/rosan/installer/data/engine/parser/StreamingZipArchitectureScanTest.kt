@@ -13,15 +13,19 @@ import com.rosan.installer.domain.engine.model.source.DataEntity
 import com.rosan.installer.domain.engine.model.source.DataType
 import java.io.ByteArrayOutputStream
 import java.io.File
+import java.io.IOException
 import java.nio.charset.StandardCharsets
 import java.nio.file.Files
 import java.util.zip.CRC32
+import java.util.zip.Deflater
+import java.util.zip.DeflaterOutputStream
 import java.util.zip.ZipEntry
 import java.util.zip.ZipOutputStream
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.test.assertTrue
 
 class StreamingZipArchitectureScanTest {
@@ -219,29 +223,146 @@ class StreamingZipArchitectureScanTest {
         assertTrue(cache.listFiles().isNullOrEmpty())
     }
 
+    @Test
+    fun `zero padding between entries does not end the scan`() {
+        val apk = ByteArrayOutputStream().apply {
+            write(localEntry(DEX_ENTRY))
+            write(ByteArray(4096))
+            write(localEntry(ARM64_ENTRY))
+            writeIntLittleEndian(CENTRAL_DIRECTORY_SIGNATURE)
+        }.toByteArray()
+
+        assertEquals(setOf(Architecture.ARM64), analyseApkArchitectures(apk.inputStream()))
+    }
+
+    @Test
+    fun `unnamed padding entries are skipped`() {
+        val apk = zipWithKnownSizes(
+            DEX_ENTRY,
+            TestZipEntry(
+                name = "",
+                payload = ByteArray(0),
+                compressionMethod = ZipEntry.STORED,
+                extra = ByteArray(300),
+            ),
+            ARM64_ENTRY,
+        )
+
+        assertEquals(
+            listOf("classes.dex" to false, "lib/arm64-v8a/libfoo.so" to false),
+            scanStreamingZipEntryNames(apk.inputStream()),
+        )
+    }
+
+    @Test
+    fun `data descriptor layouts are detected regardless of the needed version`() {
+        for (versionNeeded in listOf(20, 45)) {
+            for (signed in listOf(true, false)) {
+                for (zip64 in listOf(true, false)) {
+                    val apk = ByteArrayOutputStream().apply {
+                        write(deflatedEntryWithDescriptor(versionNeeded, signed, zip64))
+                        write(localEntry(ARM64_ENTRY))
+                        writeIntLittleEndian(CENTRAL_DIRECTORY_SIGNATURE)
+                    }.toByteArray()
+
+                    assertEquals(
+                        setOf(Architecture.ARM64),
+                        analyseApkArchitectures(apk.inputStream()),
+                        "version=$versionNeeded signed=$signed zip64=$zip64",
+                    )
+                }
+            }
+        }
+    }
+
+    @Test
+    fun `aligned APK Signing Block is skipped`() {
+        val apk = ByteArrayOutputStream().apply {
+            write(localEntry(ARM64_ENTRY))
+            write(ByteArray(4096 - size()))
+            write(signingBlock("APK Sig Block 42"))
+            writeIntLittleEndian(CENTRAL_DIRECTORY_SIGNATURE)
+        }.toByteArray()
+
+        assertEquals(setOf(Architecture.ARM64), analyseApkArchitectures(apk.inputStream()))
+    }
+
+    @Test
+    fun `incomplete scans throw instead of returning a partial list`() {
+        val entry = localEntry(DEX_ENTRY)
+        val truncated = entry
+        val unknownData = entry + "not a signing block, just some unknown data".toByteArray()
+        val wrongMagic = entry + signingBlock("APK Sig Block 00")
+
+        for (apk in listOf(truncated, unknownData, wrongMagic)) {
+            assertFailsWith<IOException> { scanStreamingZipEntryNames(apk.inputStream()) }
+        }
+    }
+
+    private fun signingBlock(magic: String): ByteArray = ByteArrayOutputStream().apply {
+        // Signers pad the whole block to 4096 bytes.
+        val content = ByteArray(4096 - 2 * Long.SIZE_BYTES - magic.length) { 0x33 }
+        val blockSize = content.size + Long.SIZE_BYTES + magic.length.toLong()
+        writeLongLittleEndian(blockSize)
+        write(content)
+        writeLongLittleEndian(blockSize)
+        write(magic.toByteArray())
+    }.toByteArray()
+
+    private fun deflatedEntryWithDescriptor(versionNeeded: Int, signed: Boolean, zip64: Boolean): ByteArray {
+        val content = ByteArray(4 * 1024) { 7 }
+        val payload = ByteArrayOutputStream().also { bytes ->
+            DeflaterOutputStream(bytes, Deflater(Deflater.DEFAULT_COMPRESSION, true)).use { it.write(content) }
+        }.toByteArray()
+        return ByteArrayOutputStream().apply {
+            write(
+                localEntry(
+                    TestZipEntry(
+                        name = "classes.dex",
+                        payload = payload,
+                        compressionMethod = ZipEntry.DEFLATED,
+                        uncompressedSize = 0,
+                        compressedSize = 0,
+                        versionNeeded = versionNeeded,
+                        flags = UTF8_FLAG or DATA_DESCRIPTOR_FLAG,
+                    ),
+                ),
+            )
+            if (signed) writeIntLittleEndian(DATA_DESCRIPTOR_SIGNATURE)
+            writeIntLittleEndian(CRC32().apply { update(content) }.value)
+            listOf(payload.size.toLong(), content.size.toLong()).forEach {
+                if (zip64) writeLongLittleEndian(it) else writeIntLittleEndian(it)
+            }
+        }.toByteArray()
+    }
+
     private fun zipWithKnownSizes(vararg entries: TestZipEntry): ByteArray {
         val output = ByteArrayOutputStream()
-        entries.forEach { entry ->
-            val nameBytes = entry.name.toByteArray(StandardCharsets.UTF_8)
-            val compressedSize = entry.compressedSize ?: entry.payload.size.toLong()
-            val uncompressedSize = entry.uncompressedSize ?: entry.payload.size.toLong()
-            val crc = CRC32().apply { update(entry.payload) }.value
-            output.writeIntLittleEndian(LOCAL_FILE_HEADER_SIGNATURE)
-            output.writeShortLittleEndian(entry.versionNeeded)
-            output.writeShortLittleEndian(UTF8_FLAG)
-            output.writeShortLittleEndian(entry.compressionMethod)
-            output.writeShortLittleEndian(0)
-            output.writeShortLittleEndian(0)
-            output.writeIntLittleEndian(crc)
-            output.writeIntLittleEndian(compressedSize)
-            output.writeIntLittleEndian(uncompressedSize)
-            output.writeShortLittleEndian(nameBytes.size)
-            output.writeShortLittleEndian(entry.extra.size)
-            output.write(nameBytes)
-            output.write(entry.extra)
-            output.write(entry.payload)
-        }
+        entries.forEach { output.write(localEntry(it)) }
         output.writeIntLittleEndian(CENTRAL_DIRECTORY_SIGNATURE)
+        return output.toByteArray()
+    }
+
+    private fun localEntry(entry: TestZipEntry): ByteArray {
+        val output = ByteArrayOutputStream()
+        val nameBytes = entry.name.toByteArray(StandardCharsets.UTF_8)
+        val compressedSize = entry.compressedSize ?: entry.payload.size.toLong()
+        val uncompressedSize = entry.uncompressedSize ?: entry.payload.size.toLong()
+        val crc = CRC32().apply { update(entry.payload) }.value
+        output.writeIntLittleEndian(LOCAL_FILE_HEADER_SIGNATURE)
+        output.writeShortLittleEndian(entry.versionNeeded)
+        output.writeShortLittleEndian(entry.flags)
+        output.writeShortLittleEndian(entry.compressionMethod)
+        output.writeShortLittleEndian(0)
+        output.writeShortLittleEndian(0)
+        output.writeIntLittleEndian(crc)
+        output.writeIntLittleEndian(compressedSize)
+        output.writeIntLittleEndian(uncompressedSize)
+        output.writeShortLittleEndian(nameBytes.size)
+        output.writeShortLittleEndian(entry.extra.size)
+        output.write(nameBytes)
+        output.write(entry.extra)
+        output.write(entry.payload)
         return output.toByteArray()
     }
 
@@ -277,12 +398,16 @@ class StreamingZipArchitectureScanTest {
         val compressedSize: Long? = null,
         val extra: ByteArray = ByteArray(0),
         val versionNeeded: Int = 20,
+        val flags: Int = UTF8_FLAG,
     )
 
     private companion object {
         val ELF_MAGIC = byteArrayOf(0x7f, 0x45, 0x4c, 0x46)
+        val DEX_ENTRY = TestZipEntry("classes.dex", ByteArray(64) { 0x5A }, ZipEntry.STORED)
+        val ARM64_ENTRY = TestZipEntry("lib/arm64-v8a/libfoo.so", ELF_MAGIC, ZipEntry.STORED)
         const val LOCAL_FILE_HEADER_SIGNATURE = 0x04034B50L
         const val CENTRAL_DIRECTORY_SIGNATURE = 0x02014B50L
+        const val DATA_DESCRIPTOR_SIGNATURE = 0x08074B50L
         const val UTF8_FLAG = 1 shl 11
         const val DATA_DESCRIPTOR_FLAG = 1 shl 3
         const val ZIP64_EXTRA_FIELD_ID = 0x0001
