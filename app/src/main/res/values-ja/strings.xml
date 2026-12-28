@@ -840,7 +840,7 @@
     <string name="backup_settings_restore_success">設定が復元されました</string>
     <string name="backup_settings_restore_failed">設定のバックアップを復元できませんでした</string>
     <string name="config_try_multiple_authorizers_on_install">スマート認証</string>
-    <string name="config_try_multiple_authorizers_on_install_desc">プロファイルで選択された承認者が利用できない場合は、有効な承認者を順番に試します</string>
+    <string name="config_try_multiple_authorizers_on_install_desc">インストールまたはアンインストール用に選択された認可方式が利用できない場合、有効になっている認可方式を順番に試します</string>
     <string name="config_smart_authorizer_fallback_list_tip">少なくとも 1 つの項目を選択してください。ドラッグして並べ替えます。</string>
     <string name="config_smart_authorizer_must_choose_one">必ず 1 つ選んでください！</string>
     <string name="config_authorizer_command_desc">コマンド: %1$s</string>
@@ -998,4 +998,28 @@
     <string name="network_app_name_resources">APK リソース</string>
     <string name="network_app_name_server_desc">サーバー上のファイル名を使用して、分析を高速化します。</string>
     <string name="network_app_name_resources_desc">APK リソースからアプリ名を読み込みます。解析に時間がかかる場合があります。</string>
+    <string name="default_installer_changed_with">代わりに%1$sを使用して、デフォルトのインストーラーを変更しました</string>
+    <string name="default_installer_change_failed">デフォルトのインストーラーを変更できませんでした: %1$s</string>
+    <string name="default_installer_lsposed_managed">デフォルトのインストーラーはXposedモジュールによって管理されているため、変更する必要はありません</string>
+    <string name="default_installer_unchanged">デフォルトのインストーラーが変更されたことを確認できませんでした</string>
+    <string name="default_installer_no_authorizer">デフォルトのインストーラーの変更に利用できる認可方式がありませんでした</string>
+    <string name="default_installer_missing_lock_extra">ブール型の追加データ \"lock\" で、ロックするか解除するかを指定してください</string>
+    <string name="default_installer_timed_out">制限時間内にどの認可方式からも応答がありませんでした</string>
+    <string name="uninstall_authorizer">アンインストール時の認可方式</string>
+    <string name="uninstall_authorizer_default">デフォルトのプロファイルに従う</string>
+    <string name="exception_install_failed_result_timeout">制限時間内にシステムからインストール結果が通知されませんでした。再試行する前に、アプリがインストールされているか確認してください</string>
+    <string name="exception_uninstall_failed_user_restricted">システムによってこのアプリのアンインストールがブロックされました</string>
+    <string name="exception_uninstall_failed_result_timeout">制限時間内にシステムからアンインストール結果が通知されませんでした。再試行する前に、アプリがアンインストールされているか確認してください</string>
+    <string name="installer_settings_architecture_detection">アーキテクチャの検出</string>
+    <string name="config_show_architecture_info">アプリのアーキテクチャを表示</string>
+    <string name="config_show_architecture_info_desc">パッケージ内のネイティブアーキテクチャを表示し、アップデートによって現在使用中のアーキテクチャがサポート対象外になる場合に警告します。</string>
+    <string name="config_scan_bundle_architectures">分割パッケージのアーキテクチャを分析</string>
+    <string name="config_scan_bundle_architectures_desc">APKM、XAPK、APKSファイル内のAPKをスキャンします。圧縮されたAPKを含む大容量ファイルは、分析に時間がかかる場合があります。無効にすると、アーキテクチャ情報が欠落したり、不完全になったりする場合があります。</string>
+    <string name="tag_arch_universal">複数ABI</string>
+    <string name="tag_arch_none">ネイティブコードなし</string>
+    <string name="installer_prepare_arch_info">ネイティブライブラリ: %1$s</string>
+    <string name="installer_prepare_arch_none_notice">このパッケージにはネイティブライブラリが含まれていないため、特定のCPUアーキテクチャに依存しません。</string>
+    <string name="installer_prepare_arch_changed_notice">インストール済みのアプリは%1$sで動作していますが、このパッケージには含まれていません。今回のアップデート後にアーキテクチャが変更されます。</string>
+    <string name="analyzer_settings">分析設定</string>
+    <string name="analyzer_settings_desc">パッケージの分析時にチェックする項目と表示する項目を選択します</string>
 </resources>

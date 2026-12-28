@@ -820,7 +820,7 @@
     <string name="locking_default_installer">Установка как инсталлятором по умолчанию…</string>
     <string name="unlocking_default_installer">Отмена установщиком по умолчанию…</string>
     <string name="config_try_multiple_authorizers_on_install">Умная авторизация</string>
-    <string name="config_try_multiple_authorizers_on_install_desc">Если выбранный авторизатор недоступен, пробовать другие включенные методы по порядку</string>
+    <string name="config_try_multiple_authorizers_on_install_desc">Если авторизатор, выбранный для установки или удаления, недоступен, попробуйте по очереди включенные авторизаторы</string>
     <string name="config_smart_authorizer_fallback_list">Список резервных авторизаторов</string>
     <string name="config_smart_authorizer_fallback_list_desc">Выбрать и отсортировать резервных авторизаторов.\nВыбранный порядок авторизации: %1$s</string>
     <string name="config_smart_authorizer_fallback_list_tip">Выберите хотя бы один элемент. Перетаскивайте для сортировки.</string>
@@ -998,4 +998,16 @@
     <string name="theme_settings_miuix_os_version">Miuix UI версия</string>
     <string name="theme_settings_miuix_os3">OS3</string>
     <string name="theme_settings_miuix_os4">OS4</string>
+    <string name="default_installer_changed_with">По умолчанию установщик изменён, вместо него используется %1$s</string>
+    <string name="default_installer_change_failed">Не удалось изменить установщик по умолчанию: %1$s</string>
+    <string name="default_installer_lsposed_managed">Модуль Xposed управляет установщиком по умолчанию, поэтому ничего менять не нужно</string>
+    <string name="default_installer_unchanged">Не удалось подтвердить изменение установщика по умолчанию</string>
+    <string name="default_installer_no_authorizer">Авторизатор не был доступен для изменения установщика по умолчанию</string>
+    <string name="default_installer_missing_lock_extra">Укажите, следует ли заблокировать или разблокировать, с помощью логического параметра \"lock\"</string>
+    <string name="default_installer_timed_out">Авторизатор не ответил вовремя</string>
+    <string name="uninstall_authorizer">Деинсталлировать авторизатор</string>
+    <string name="uninstall_authorizer_default">Следуйте профилю по умолчанию</string>
+    <string name="exception_install_failed_result_timeout">Система не вовремя сообщила о результатах установки. Проверьте, было ли установлено приложение, прежде чем повторить попытку</string>
+    <string name="exception_uninstall_failed_user_restricted">Система заблокировала удаление этого приложения</string>
+    <string name="exception_uninstall_failed_result_timeout">Система не вовремя сообщила о результате удаления. Проверьте, была ли удалена программа, прежде чем повторить попытку</string>
 </resources>

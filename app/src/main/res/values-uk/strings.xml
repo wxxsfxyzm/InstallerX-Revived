@@ -709,7 +709,7 @@
     <string name="authorizer_customization">Налаштування авторизатора</string>
     <string name="authorizer_customization_desc">Точне налаштування параметрів для підтримуваних авторизаторів</string>
     <string name="config_try_multiple_authorizers_on_install">Розумна авторизація</string>
-    <string name="config_try_multiple_authorizers_on_install_desc">Якщо авторизатор, вибраний профілем, недоступний, спробуйте ввімкнені авторизатори по порядку</string>
+    <string name="config_try_multiple_authorizers_on_install_desc">Коли авторизатор, вибраний для встановлення або видалення, недоступний, спробуйте увімкнені авторизатори по черзі</string>
     <string name="config_smart_authorizer_fallback_list">Список резервних авторизаторів</string>
     <string name="config_smart_authorizer_fallback_list_desc">Вибрати та відсортувати резервних авторізаторів.\nВибраний порядок авторизації: %1$s</string>
     <string name="config_smart_authorizer_fallback_list_tip">Виберіть принаймні один елемент. Перетягніть, щоб відсортувати.</string>
@@ -998,4 +998,16 @@
     <string name="theme_settings_miuix_os_version">Miuix UI версія</string>
     <string name="theme_settings_miuix_os3">OS3</string>
     <string name="theme_settings_miuix_os4">OS4</string>
+    <string name="default_installer_changed_with">За замовчуванням інсталятор змінено, замість нього використовується %1$s</string>
+    <string name="default_installer_change_failed">Не вдалося змінити інсталятор за замовчуванням: %1$s</string>
+    <string name="default_installer_lsposed_managed">Модуль Xposed керує інсталятором за замовчуванням, тому нічого не потрібно змінювати</string>
+    <string name="uninstall_authorizer">Деінсталювати авторизатор</string>
+    <string name="uninstall_authorizer_default">Дотримуйтесь профілю за замовчуванням</string>
+    <string name="exception_install_failed_result_timeout">Система не вчасно повідомила про результат встановлення. Перевірте, чи було встановлено додаток, перш ніж повторити спробу</string>
+    <string name="exception_uninstall_failed_user_restricted">Система заблокувала видалення цього застосунка</string>
+    <string name="default_installer_unchanged">Не вдалося підтвердити зміну інсталятора за замовчуванням</string>
+    <string name="default_installer_no_authorizer">Авторизатор не був доступний для зміни інсталятора за замовчуванням</string>
+    <string name="default_installer_missing_lock_extra">Вкажіть, чи потрібно блокувати, чи розблоковувати, за допомогою додаткового логічного параметра \"lock\"</string>
+    <string name="default_installer_timed_out">Авторизатор не відповів вчасно</string>
+    <string name="exception_uninstall_failed_result_timeout">Система не вчасно повідомила про результат видалення. Перевірте, чи було видалено програму, перш ніж повторити спробу</string>
 </resources>
