@@ -40,6 +40,7 @@ class InstallerSettingsViewModel(
             showSignatureInfoOnMatch = prefs.showSignatureInfoOnMatch,
             showSignatureDetails = prefs.showSignatureDetails,
             showArchitectureInfo = prefs.showArchitectureInfo,
+            scanBundleArchitectures = prefs.scanBundleArchitectures,
             detectXposedModule = prefs.detectXposedModule,
             quickOpenLSPosed = prefs.quickOpenLSPosed,
             managedInstallerPackages = prefs.managedInstallerPackages,
@@ -100,6 +101,13 @@ class InstallerSettingsViewModel(
                 updateSetting(
                     BooleanSetting.ShowArchitectureInfo,
                     action.show,
+                )
+            }
+
+            is InstallerSettingsAction.ChangeScanBundleArchitectures -> viewModelScope.launch {
+                updateSetting(
+                    BooleanSetting.ScanBundleArchitectures,
+                    action.scan,
                 )
             }
 

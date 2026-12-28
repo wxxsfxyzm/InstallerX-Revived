@@ -194,7 +194,9 @@
     <string name="config_show_signature_details_desc">在签名提示中显示证书摘要、已验证签名方案、警告和错误</string>
     <string name="installer_settings_architecture_detection">架构检测</string>
     <string name="config_show_architecture_info">显示应用架构</string>
-    <string name="config_show_architecture_info_desc">显示安装包包含的原生架构，并在更新会去掉当前架构时提醒。如果 APKM、XAPK 或 APKS 内的 APK 经过压缩，解析大文件可能会变慢。</string>
+    <string name="config_show_architecture_info_desc">显示安装包包含的原生架构，并在更新会去掉当前架构时提醒。</string>
+    <string name="config_scan_bundle_architectures">分析拆分包架构</string>
+    <string name="config_scan_bundle_architectures_desc">扫描 APKM、XAPK 和 APKS 内的 APK。如果其中的 APK 经过压缩，解析大文件可能会变慢。关闭后，架构信息可能缺失或不完整。</string>
     <string name="config_detect_xposed_module">Xposed 模块检测</string>
     <string name="config_detect_xposed_module_desc">开启后可以检测 Xposed 模块并显示相关信息</string>
     <string name="config_quick_open_lsposed">快捷打开 LSPosed</string>

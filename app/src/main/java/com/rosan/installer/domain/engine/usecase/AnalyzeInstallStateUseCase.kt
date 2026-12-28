@@ -224,13 +224,15 @@ class AnalyzeInstallStateUseCase {
             .filter { it !is AppEntity.DexMetadataEntity && it !is AppEntity.ModuleEntity }
         if (showArchitectureInfo && selectedApps.isNotEmpty()) {
             val architectures = selectedApps.flatMap { it.architectures }.toSet()
-            // Unparsed feature splits can still ship native libraries. Treating an
+            // Unparsed base APKs and feature splits can still ship native libraries. Treating an
             // empty ABI set as "no native code" would warn that an update dropped
             // the installed architecture when the libraries simply were not read.
             val nativeLibrariesUnknown = selectedApps.any { app ->
-                app is AppEntity.SplitEntity &&
-                    !app.architecturesParsed &&
-                    app.architectures.isEmpty()
+                app.architectures.isEmpty() && when (app) {
+                    is AppEntity.BaseEntity -> app.arch != Architecture.NONE
+                    is AppEntity.SplitEntity -> !app.architecturesParsed
+                    else -> false
+                }
             }
             val hasNoNativeLibraries = architectures.isEmpty() &&
                 !nativeLibrariesUnknown &&

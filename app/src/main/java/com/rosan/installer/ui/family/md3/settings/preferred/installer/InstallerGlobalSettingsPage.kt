@@ -265,6 +265,18 @@ fun InstallerGlobalSettingsPage(useBlur: Boolean, viewModel: InstallerSettingsVi
                             },
                         )
                     }
+
+                    item(animatedVisibility = uiState.showArchitectureInfo) {
+                        SwitchWidget(
+                            icon = AppIcons.Info,
+                            title = stringResource(R.string.config_scan_bundle_architectures),
+                            description = stringResource(R.string.config_scan_bundle_architectures_desc),
+                            checked = uiState.scanBundleArchitectures,
+                            onCheckedChange = {
+                                viewModel.dispatch(InstallerSettingsAction.ChangeScanBundleArchitectures(it))
+                            },
+                        )
+                    }
                 }
             }
 

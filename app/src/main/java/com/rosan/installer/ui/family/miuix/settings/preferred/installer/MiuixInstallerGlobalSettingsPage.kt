@@ -290,6 +290,19 @@ fun MiuixInstallerGlobalSettingsPage(useBlur: Boolean, viewModel: InstallerSetti
                             checked = uiState.showArchitectureInfo,
                             onCheckedChange = { viewModel.dispatch(InstallerSettingsAction.ChangeShowArchitectureInfo(it)) },
                         )
+
+                        AnimatedVisibility(
+                            visible = uiState.showArchitectureInfo,
+                            enter = fadeIn() + expandVertically(),
+                            exit = fadeOut() + shrinkVertically(),
+                        ) {
+                            MiuixSwitchWidget(
+                                title = stringResource(R.string.config_scan_bundle_architectures),
+                                description = stringResource(R.string.config_scan_bundle_architectures_desc),
+                                checked = uiState.scanBundleArchitectures,
+                                onCheckedChange = { viewModel.dispatch(InstallerSettingsAction.ChangeScanBundleArchitectures(it)) },
+                            )
+                        }
                     }
                 }
 

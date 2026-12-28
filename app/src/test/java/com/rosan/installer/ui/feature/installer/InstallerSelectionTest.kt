@@ -599,6 +599,7 @@ class InstallerSelectionTest {
             showLauncherIcon = false,
             userSetLSPosedActive = false,
             showArchitectureInfo = false,
+            scanBundleArchitectures = false,
             detectXposedModule = false,
             quickOpenLSPosed = false,
             managedInstallerPackages = emptyList(),

@@ -393,6 +393,12 @@ class AnalyzeInstallStateUseCaseTest {
         val disabled = analyze(listOf(SelectInstallEntity(base, true)), showArchitectureInfo = false)
         assertTrue(disabled.notices.none { it is InstallNotice.ArchitectureInfo })
 
+        val unscannedBase = base.copy(arch = null, architectures = emptySet())
+        val partial = analyze(listOf(SelectInstallEntity(unscannedBase, true), SelectInstallEntity(split, true)))
+            .notices.filterIsInstance<InstallNotice.ArchitectureInfo>().single()
+        assertEquals(setOf(Architecture.X86_64), partial.architectures)
+        assertTrue(partial.nativeLibrariesUnknown)
+
         val withSplit = analyze(listOf(SelectInstallEntity(base, true), SelectInstallEntity(split, true)))
         assertEquals(
             setOf(Architecture.ARM64, Architecture.ARM, Architecture.X86_64),

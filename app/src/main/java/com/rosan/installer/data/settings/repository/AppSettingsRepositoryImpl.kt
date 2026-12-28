@@ -103,6 +103,7 @@ class AppSettingsRepositoryImpl(
             showLauncherIcon = prefs[AppDataStore.SHOW_LAUNCHER_ICON] ?: true,
             userSetLSPosedActive = prefs[AppDataStore.USER_SET_LSPOSED_ACTIVE] ?: false,
             showArchitectureInfo = prefs[AppDataStore.SHOW_ARCHITECTURE_INFO] ?: true,
+            scanBundleArchitectures = prefs[AppDataStore.SCAN_BUNDLE_ARCHITECTURES] ?: true,
             detectXposedModule = prefs[AppDataStore.DETECT_XPOSED_MODULE] ?: true,
             quickOpenLSPosed = prefs[AppDataStore.QUICK_OPEN_LSPOSED] ?: true,
 
@@ -364,6 +365,8 @@ class AppSettingsRepositoryImpl(
         BooleanSetting.LabTryDifferentArchitecture -> AppDataStore.LAB_TRY_DIFFERENT_ARCHITECTURE
 
         BooleanSetting.ShowArchitectureInfo -> AppDataStore.SHOW_ARCHITECTURE_INFO
+
+        BooleanSetting.ScanBundleArchitectures -> AppDataStore.SCAN_BUNDLE_ARCHITECTURES
 
         BooleanSetting.DetectXposedModule -> AppDataStore.DETECT_XPOSED_MODULE
 

@@ -19,6 +19,7 @@ data class InstallerSettingsState(
     val showSignatureInfoOnMatch: Boolean = false,
     val showSignatureDetails: Boolean = false,
     val showArchitectureInfo: Boolean = true,
+    val scanBundleArchitectures: Boolean = true,
     val detectXposedModule: Boolean = true,
     val quickOpenLSPosed: Boolean = true,
     val managedInstallerPackages: List<NamedPackage> = emptyList(),

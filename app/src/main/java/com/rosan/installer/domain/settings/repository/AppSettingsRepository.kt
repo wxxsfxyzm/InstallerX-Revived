@@ -94,6 +94,7 @@ enum class BooleanSetting {
     LabEnableAbiOverride,
     LabTryDifferentArchitecture,
     ShowArchitectureInfo,
+    ScanBundleArchitectures,
     DetectXposedModule,
     QuickOpenLSPosed,
     EnableFileLogging,
