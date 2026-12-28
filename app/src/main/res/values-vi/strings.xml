@@ -984,9 +984,6 @@
     <string name="lab_enable_abi_override_desc">Thử cài đặt các thư viện gốc thuộc cùng một họ kiến trúc. Yêu cầu hệ thống hỗ trợ</string>
     <string name="lab_try_different_architecture">Các kiến trúc khác</string>
     <string name="lab_try_different_architecture_desc">Cũng thử cài đặt các thư viện gốc từ các họ kiến trúc khác</string>
-    <string name="theme_settings_miuix_os_version">Phiên bản Miuix UI</string>
-    <string name="theme_settings_miuix_os3">OS3</string>
-    <string name="theme_settings_miuix_os4">OS4</string>
     <string name="network_app_name_resources">Tài nguyên APK</string>
     <string name="network_app_name_server_desc">Sử dụng tên tệp trên máy chủ để phân tích nhanh hơn.</string>
     <string name="network_app_name_resources_desc">Đọc tên ứng dụng từ tài nguyên APK. Phân tích có thể chậm hơn.</string>

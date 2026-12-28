@@ -69,7 +69,6 @@ import com.rosan.installer.ui.feature.installer.InstallerViewModel
 import com.rosan.installer.ui.feature.installer.rememberUnknownSourcePermissionActionVisible
 import com.rosan.installer.ui.miuix.icons.AppMiuixIcons
 import com.rosan.installer.ui.miuix.theme.rememberMiuixThemeController
-import com.rosan.installer.ui.miuix.widgets.DropdownItem
 import com.rosan.installer.ui.theme.InstallerTheme
 import com.rosan.installer.ui.theme.LocalInstallerColorScheme
 import com.rosan.installer.ui.theme.dynamicColorScheme
@@ -79,11 +78,7 @@ import com.rosan.installer.ui.util.isWindowBlurActive
 import org.koin.androidx.compose.koinViewModel
 import org.koin.core.parameter.parametersOf
 import top.yukonga.miuix.kmp.basic.DropdownItem as GlassMenuItem
-import top.yukonga.miuix.kmp.basic.ListPopupColumn
-import top.yukonga.miuix.kmp.basic.ListPopupDefaults
-import top.yukonga.miuix.kmp.basic.PopupPositionProvider
 import top.yukonga.miuix.kmp.theme.MiuixTheme
-import top.yukonga.miuix.kmp.window.WindowListPopup
 
 @SuppressLint("UnusedContentLambdaTargetStateParameter")
 @Composable
@@ -252,9 +247,7 @@ fun MiuixInstallerPage(
                 useMonet = useMiuixMonet,
             ),
         ) {
-            val translucentSheet = InstallerTheme.useMiuixOs4 &&
-                settings.labTranslucentInstallSheet &&
-                isWindowBlurActive(settings.useBlur)
+            val translucentSheet = settings.labTranslucentInstallSheet && isWindowBlurActive(settings.useBlur)
             InstallerSheet(
                 show = showBottomSheet.value, // Always true as long as this page is composed.
                 startAction = {
@@ -777,42 +770,11 @@ private fun RebootListPopup(rootMode: RootMode, onReboot: (String) -> Unit) {
         }
     }
 
-    if (InstallerTheme.useMiuixOs4) {
-        InstallerSheetGlassMenuButton(
-            icon = AppMiuixIcons.Refresh,
-            contentDescription = stringResource(R.string.reboot),
-            items = options.map { (id, reason) ->
-                GlassMenuItem(text = stringResource(id), onClick = { onReboot(reason) })
-            },
-        )
-        return
-    }
-
-    var showPopup by remember { mutableStateOf(false) }
-    InstallerSheetIconButton(
+    InstallerSheetGlassMenuButton(
         icon = AppMiuixIcons.Refresh,
         contentDescription = stringResource(R.string.reboot),
-        onClick = { showPopup = true },
-        holdDownState = showPopup,
+        items = options.map { (id, reason) ->
+            GlassMenuItem(text = stringResource(id), onClick = { onReboot(reason) })
+        },
     )
-    WindowListPopup(
-        show = showPopup,
-        popupPositionProvider = ListPopupDefaults.ContextMenuPositionProvider,
-        alignment = PopupPositionProvider.Align.TopEnd,
-        onDismissRequest = { showPopup = false },
-    ) {
-        ListPopupColumn {
-            options.forEachIndexed { index, (id, reason) ->
-                DropdownItem(
-                    text = stringResource(id),
-                    optionSize = options.size,
-                    index = index,
-                    onSelectedIndexChange = {
-                        onReboot(reason)
-                        showPopup = false
-                    },
-                )
-            }
-        }
-    }
 }

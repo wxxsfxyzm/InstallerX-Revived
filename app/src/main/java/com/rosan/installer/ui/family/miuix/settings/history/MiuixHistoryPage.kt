@@ -91,7 +91,6 @@ import top.yukonga.miuix.kmp.icon.MiuixIcons
 import top.yukonga.miuix.kmp.icon.symbol.Delete
 import top.yukonga.miuix.kmp.icon.symbol.Tune
 import top.yukonga.miuix.kmp.material.GlassDefaults
-import top.yukonga.miuix.kmp.menu.OverlayIconDropdownMenu
 import top.yukonga.miuix.kmp.symbol.toImageVector
 import top.yukonga.miuix.kmp.theme.LocalDismissState
 import top.yukonga.miuix.kmp.theme.MiuixTheme
@@ -103,7 +102,6 @@ import top.yukonga.miuix.kmp.window.WindowDialog
 @Composable
 fun MiuixHistoryPage(
     enableBlur: Boolean,
-    useOs4: Boolean = false,
     viewModel: HistoryViewModel = koinViewModel(),
     title: String,
     outerPadding: PaddingValues,
@@ -116,7 +114,7 @@ fun MiuixHistoryPage(
     }
     val layoutDirection = LocalLayoutDirection.current
     val topBarBackdrop = rememberMiuixBlurBackdrop(enableBlur)
-    val menuBackdrop = rememberMiuixBlurBackdrop(useOs4 && enableBlur)
+    val menuBackdrop = rememberMiuixBlurBackdrop(enableBlur)
     val historyMenuAnchor = rememberGlassPopupAnchor()
     var showHistoryMenu by remember { mutableStateOf(false) }
     val historyMenuActive = rememberMiuixPopupBackdropActive(showHistoryMenu)
@@ -174,75 +172,51 @@ fun MiuixHistoryPage(
             contentWindowInsets = rememberMiuixPageContentInsets(),
             topBar = {
                 InstallerMiuixTopAppBar(
-                    useOs4 = useOs4,
                     backdrop = topBarBackdrop,
                     isContentScrolled = isContentScrolled,
                     title = title,
                     actions = {
-                        if (useOs4) {
-                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                val canClearHistory = state.isHistoryEnabled && state.records.isNotEmpty()
-                                if (canClearHistory) {
-                                    InstallerMiuixTopBarIconButton(onClick = { showClearConfirmDialog = true }) {
-                                        Icon(
-                                            imageVector = MiuixIcons.Symbol.Delete.toImageVector(),
-                                            contentDescription = stringResource(R.string.history_clear),
-                                            modifier = Modifier.size(24.dp),
-                                            tint = MiuixTheme.colorScheme.onSurface,
-                                        )
-                                    }
-                                } else {
-                                    IconButton(
-                                        enabled = false,
-                                        onClick = {},
-                                        minWidth = GlassTopAppBarDefaults.ButtonSize,
-                                        minHeight = GlassTopAppBarDefaults.ButtonSize,
-                                    ) {
-                                        Icon(
-                                            imageVector = MiuixIcons.Symbol.Delete.toImageVector(),
-                                            contentDescription = stringResource(R.string.history_clear),
-                                            modifier = Modifier.size(24.dp),
-                                            tint = MiuixTheme.colorScheme.disabledOnSecondaryVariant,
-                                        )
-                                    }
-                                }
-                                InstallerMiuixTopBarIconButton(
-                                    onClick = { showHistoryMenu = !showHistoryMenu },
-                                    modifier = Modifier.glassPopupAnchor(
-                                        anchor = historyMenuAnchor,
-                                        cornerRadius = GlassTopAppBarDefaults.ButtonSize / 2,
-                                        floating = isContentScrolled,
-                                    ),
-                                ) {
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            val canClearHistory = state.isHistoryEnabled && state.records.isNotEmpty()
+                            if (canClearHistory) {
+                                InstallerMiuixTopBarIconButton(onClick = { showClearConfirmDialog = true }) {
                                     Icon(
-                                        imageVector = MiuixIcons.Symbol.Tune.toImageVector(),
-                                        contentDescription = stringResource(R.string.history_recording),
-                                        modifier = Modifier
-                                            .size(24.dp)
-                                            .glassPopupAnchorContent(historyMenuAnchor),
+                                        imageVector = MiuixIcons.Symbol.Delete.toImageVector(),
+                                        contentDescription = stringResource(R.string.history_clear),
+                                        modifier = Modifier.size(24.dp),
                                         tint = MiuixTheme.colorScheme.onSurface,
                                     )
                                 }
+                            } else {
+                                IconButton(
+                                    enabled = false,
+                                    onClick = {},
+                                    minWidth = GlassTopAppBarDefaults.ButtonSize,
+                                    minHeight = GlassTopAppBarDefaults.ButtonSize,
+                                ) {
+                                    Icon(
+                                        imageVector = MiuixIcons.Symbol.Delete.toImageVector(),
+                                        contentDescription = stringResource(R.string.history_clear),
+                                        modifier = Modifier.size(24.dp),
+                                        tint = MiuixTheme.colorScheme.disabledOnSecondaryVariant,
+                                    )
+                                }
                             }
-                        } else {
-                            IconButton(
-                                enabled = state.isHistoryEnabled && state.records.isNotEmpty(),
-                                onClick = { showClearConfirmDialog = true },
+                            InstallerMiuixTopBarIconButton(
+                                onClick = { showHistoryMenu = !showHistoryMenu },
+                                modifier = Modifier.glassPopupAnchor(
+                                    anchor = historyMenuAnchor,
+                                    cornerRadius = GlassTopAppBarDefaults.ButtonSize / 2,
+                                    floating = isContentScrolled,
+                                ),
                             ) {
                                 Icon(
-                                    imageVector = AppMiuixIcons.Delete,
-                                    contentDescription = stringResource(R.string.history_clear),
-                                )
-                            }
-                            OverlayIconDropdownMenu(
-                                entries = historyMenuEntries,
-                                // Keep the grouped toggle menu open, as in the Miuix example's
-                                // grouped and multi-select menus, so both states can be adjusted together.
-                                collapseOnSelection = false,
-                            ) {
-                                Icon(
-                                    imageVector = AppMiuixIcons.Tune,
+                                    imageVector = MiuixIcons.Symbol.Tune.toImageVector(),
                                     contentDescription = stringResource(R.string.history_recording),
+                                    modifier = Modifier
+                                        .size(24.dp)
+                                        .glassPopupAnchorContent(historyMenuAnchor),
+                                    tint = MiuixTheme.colorScheme.onSurface,
                                 )
                             }
                         }
@@ -281,7 +255,7 @@ fun MiuixHistoryPage(
                         state = listState,
                         modifier = Modifier
                             .fillMaxSize()
-                            .then(if (useOs4) Modifier.scrollEndHaptic() else Modifier)
+                            .scrollEndHaptic()
                             .installerMiuixTopBarScroll(scrollBehavior),
                         contentPadding = PaddingValues(
                             start = innerPadding.calculateStartPadding(layoutDirection) + 16.dp,
@@ -317,25 +291,23 @@ fun MiuixHistoryPage(
                 }
             }
         }
-        if (useOs4) {
-            GlassIconDropdownMenu(
-                show = showHistoryMenu,
-                onDismissRequest = { showHistoryMenu = false },
-                anchor = historyMenuAnchor,
-                anchorContent = {
-                    Icon(
-                        imageVector = MiuixIcons.Symbol.Tune.toImageVector(),
-                        contentDescription = stringResource(R.string.history_recording),
-                        modifier = Modifier.size(24.dp),
-                        tint = MiuixTheme.colorScheme.onSurface,
-                    )
-                },
-                entries = historyMenuEntries,
-                backdrop = menuBackdrop,
-                visuals = GlassPopupDefaults.visuals(style = GlassDefaults.style(InstallerTheme.isDark)),
-                collapseOnSelection = false,
-            )
-        }
+        GlassIconDropdownMenu(
+            show = showHistoryMenu,
+            onDismissRequest = { showHistoryMenu = false },
+            anchor = historyMenuAnchor,
+            anchorContent = {
+                Icon(
+                    imageVector = MiuixIcons.Symbol.Tune.toImageVector(),
+                    contentDescription = stringResource(R.string.history_recording),
+                    modifier = Modifier.size(24.dp),
+                    tint = MiuixTheme.colorScheme.onSurface,
+                )
+            },
+            entries = historyMenuEntries,
+            backdrop = menuBackdrop,
+            visuals = GlassPopupDefaults.visuals(style = GlassDefaults.style(InstallerTheme.isDark)),
+            collapseOnSelection = false,
+        )
     }
 
     HistoryClearConfirmDialog(

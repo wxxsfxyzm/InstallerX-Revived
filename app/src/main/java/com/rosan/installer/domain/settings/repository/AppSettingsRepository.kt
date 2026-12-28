@@ -45,7 +45,6 @@ enum class BooleanSetting {
     UiUseBlur,
     ThemeUseAmoled,
     ThemeUseDynamicColor,
-    UiUseMiuixOs4,
     UiUseMiuixMonet,
     UiUseAppleFloatingBar,
     UiDynColorFollowPkgIcon,

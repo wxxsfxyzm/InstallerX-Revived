@@ -936,9 +936,6 @@
     <string name="config_scope_apps">アプリ</string>
     <string name="config_scope_unknown_group">不明なスコープ</string>
     <string name="sort_by_show_unknown_scope">不明なスコープを表示</string>
-    <string name="theme_settings_miuix_os_version">Miuix UI バージョン</string>
-    <string name="theme_settings_miuix_os3">OS3</string>
-    <string name="theme_settings_miuix_os4">OS4</string>
     <string name="theme_settings_use_amoled">AMOLED Black 背景</string>
     <string name="theme_settings_use_amoled_desc">ダークモード使用時に設定画面の背景を完全な黒色にします</string>
     <string name="theme_settings_color_spec_only_2026">現在のパレット スタイルは Spec 2026 のみをサポートしています</string>

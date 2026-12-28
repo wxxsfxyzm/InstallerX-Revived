@@ -29,10 +29,8 @@ import com.rosan.installer.domain.settings.model.preferences.theme.UiFamily
 import com.rosan.installer.ui.core.color.ColorThemeConfig
 import com.rosan.installer.ui.core.color.rememberColorScheme
 import com.rosan.installer.ui.family.host
-import top.yukonga.miuix.kmp.material.isRenderEffectSupported
 
 private val LocalUiFamily = staticCompositionLocalOf { UiFamily.MATERIAL3 }
-private val LocalUseMiuixOs4 = staticCompositionLocalOf { false }
 private val LocalIsDark = staticCompositionLocalOf { false }
 private val LocalPaletteStyle = staticCompositionLocalOf { PaletteStyle.Expressive }
 private val LocalThemeColorSpec = staticCompositionLocalOf { ThemeColorSpec.SPEC_2025 }
@@ -48,11 +46,6 @@ object InstallerTheme {
     val uiFamily: UiFamily
         @Composable @ReadOnlyComposable
         get() = LocalUiFamily.current
-
-    /** Whether the Miuix OS4 style is active after checking the UI family, the option, and device support. */
-    val useMiuixOs4: Boolean
-        @Composable @ReadOnlyComposable
-        get() = LocalUseMiuixOs4.current
 
     val colorScheme: ColorScheme
         @Composable @ReadOnlyComposable
@@ -181,9 +174,6 @@ private fun ProvideInstallerTheme(
     val colorScheme = rememberColorScheme(colorConfig)
 
     CompositionLocalProvider(
-        LocalUseMiuixOs4 provides (
-            uiFamily == UiFamily.MIUIX && miuixOptions.useOs4 && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && isRenderEffectSupported()
-            ),
         LocalIsDark provides isDark,
         LocalPaletteStyle provides paletteStyle,
         LocalSeedColor provides seedColor,

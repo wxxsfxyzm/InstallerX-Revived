@@ -23,6 +23,7 @@ import androidx.navigationevent.compose.NavigationBackHandler
 import androidx.navigationevent.compose.rememberNavigationEventState
 import com.rosan.installer.domain.settings.model.preferences.PredictiveBackAnimation
 import com.rosan.installer.domain.settings.model.preferences.ThemeState
+import com.rosan.installer.domain.settings.model.preferences.theme.UiFamily
 import com.rosan.installer.ui.animation.predictiveback.installerNavTransition
 import com.rosan.installer.ui.family.host
 import com.rosan.installer.ui.family.miuix.widgets.InstallerMiuixComponentHost
@@ -184,13 +185,12 @@ private fun InstallerNavEntry(
         isBackEnabled = interceptPredictiveBack,
         onBackCompleted = onBack,
     )
-    // Move the page between the glass host and the plain container so OS4 changes keep its state.
+    // Move the page between the glass host and the plain container so UI family changes keep its state.
     val currentContent by rememberUpdatedState(content)
     val movableContent = remember { movableContentOf { currentContent() } }
     pageTheme {
-        if (hostGlassDropdowns && InstallerTheme.useMiuixOs4) {
+        if (hostGlassDropdowns && InstallerTheme.uiFamily == UiFamily.MIUIX) {
             InstallerMiuixComponentHost(
-                useOs4 = true,
                 useBlur = useBlur,
                 modifier = Modifier.fillMaxSize(),
                 containerColor = Color.Transparent,

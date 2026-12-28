@@ -86,7 +86,6 @@ import top.yukonga.miuix.kmp.window.WindowDialog
 @Composable
 fun MiuixPreferredPage(
     enableBlur: Boolean,
-    useOs4: Boolean = false,
     viewModel: PreferredViewModel = koinViewModel(),
     title: String,
     outerPadding: PaddingValues,
@@ -215,7 +214,6 @@ fun MiuixPreferredPage(
         contentWindowInsets = rememberMiuixPageContentInsets(),
         topBar = {
             InstallerMiuixTopAppBar(
-                useOs4 = useOs4,
                 backdrop = topBarBackdrop,
                 isContentScrolled = isContentScrolled,
                 title = title,

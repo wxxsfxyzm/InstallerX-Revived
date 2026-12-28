@@ -68,7 +68,6 @@ import top.yukonga.miuix.kmp.theme.MiuixTheme
 @Composable
 fun MiuixAllPage(
     enableBlur: Boolean,
-    useOs4: Boolean = false,
     viewModel: AllViewModel = koinViewModel(),
     title: String,
     outerPadding: PaddingValues,
@@ -102,7 +101,6 @@ fun MiuixAllPage(
         contentWindowInsets = rememberMiuixPageContentInsets(),
         topBar = {
             InstallerMiuixTopAppBar(
-                useOs4 = useOs4,
                 backdrop = topBarBackdrop,
                 isContentScrolled = isContentScrolled,
                 title = title,

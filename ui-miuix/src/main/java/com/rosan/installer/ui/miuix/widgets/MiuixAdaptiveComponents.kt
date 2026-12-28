@@ -28,12 +28,9 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.offset
-import com.rosan.installer.ui.miuix.theme.getMiuixAppBarColor
-import com.rosan.installer.ui.miuix.theme.installerMiuixBlurEffect
 import kotlinx.coroutines.delay
 import top.yukonga.miuix.kmp.basic.DropdownItem
 import top.yukonga.miuix.kmp.basic.ScrollBehavior
-import top.yukonga.miuix.kmp.basic.TopAppBar
 import top.yukonga.miuix.kmp.blur.LayerBackdrop
 import top.yukonga.miuix.kmp.blur.layerBackdrop
 import top.yukonga.miuix.kmp.glass.GlassDropdownPreference
@@ -89,7 +86,6 @@ private class PageStartOverlayInsets(private val overlayStart: () -> Dp) : Windo
 @Composable
 fun MiuixAdaptiveTopAppBar(
     title: String,
-    useGlass: Boolean,
     isDark: Boolean,
     isContentScrolled: Boolean? = null,
     modifier: Modifier = Modifier,
@@ -99,58 +95,42 @@ fun MiuixAdaptiveTopAppBar(
     actions: @Composable RowScope.() -> Unit = {},
     bottomContent: @Composable () -> Unit = {},
 ) {
-    if (useGlass) {
-        val hasContentScroll by remember(scrollBehavior) {
-            computedStateOf { (scrollBehavior?.state?.contentOffset ?: 0f) < -1f }
-        }
-        val windowInfo = LocalWindowInfo.current
-        val density = LocalDensity.current
-        val isWide by remember(windowInfo, density) {
-            computedStateOf {
-                val windowSize = windowInfo.containerSize
-                with(density) {
-                    val width = windowSize.width.toDp()
-                    val height = windowSize.height.toDp()
-                    width >= 840.dp || (width >= 600.dp && height < width * 1.2f)
-                }
+    val hasContentScroll by remember(scrollBehavior) {
+        computedStateOf { (scrollBehavior?.state?.contentOffset ?: 0f) < -1f }
+    }
+    val windowInfo = LocalWindowInfo.current
+    val density = LocalDensity.current
+    val isWide by remember(windowInfo, density) {
+        computedStateOf {
+            val windowSize = windowInfo.containerSize
+            with(density) {
+                val width = windowSize.width.toDp()
+                val height = windowSize.height.toDp()
+                width >= 840.dp || (width >= 600.dp && height < width * 1.2f)
             }
         }
-        GlassTopAppBar(
-            title = title,
-            isContentScrolled = isContentScrolled ?: hasContentScroll,
-            modifier = modifier,
-            contentModifier = Modifier.miuixPageStartOverlayPadding(),
-            expandable = !isWide,
-            progressiveBlur = backdrop != null,
-            backdrop = backdrop,
-            style = GlassDefaults.style(isDark),
-            scrollBehavior = scrollBehavior,
-            titleAlpha = LocalMiuixTopAppBarTitleAlpha.current,
-            navigationIcon = navigationIcon,
-            actions = actions,
-            bottomContent = bottomContent,
-        )
-    } else {
-        TopAppBar(
-            title = title,
-            modifier = modifier.installerMiuixBlurEffect(backdrop),
-            color = backdrop.getMiuixAppBarColor(),
-            scrollBehavior = scrollBehavior,
-            navigationIcon = navigationIcon,
-            actions = actions,
-            bottomContent = bottomContent,
-        )
     }
+    GlassTopAppBar(
+        title = title,
+        isContentScrolled = isContentScrolled ?: hasContentScroll,
+        modifier = modifier,
+        contentModifier = Modifier.miuixPageStartOverlayPadding(),
+        expandable = !isWide,
+        progressiveBlur = backdrop != null,
+        backdrop = backdrop,
+        style = GlassDefaults.style(isDark),
+        scrollBehavior = scrollBehavior,
+        titleAlpha = LocalMiuixTopAppBarTitleAlpha.current,
+        navigationIcon = navigationIcon,
+        actions = actions,
+        bottomContent = bottomContent,
+    )
 }
 
 @Composable
-fun Modifier.miuixTopBarScroll(scrollBehavior: ScrollBehavior, reportOverscroll: Boolean): Modifier {
+fun Modifier.miuixTopBarScroll(scrollBehavior: ScrollBehavior): Modifier {
     val state = scrollBehavior.state
-    val onOffsetChanged: ((Float) -> Unit)? = if (reportOverscroll) {
-        remember(state) { { offset: Float -> state.overscrollOffset = offset } }
-    } else {
-        null
-    }
+    val onOffsetChanged = remember(state) { { offset: Float -> state.overscrollOffset = offset } }
     return this
         .overScrollVertical(onOffsetChanged = onOffsetChanged)
         .nestedScroll(scrollBehavior.nestedScrollConnection)
@@ -183,18 +163,16 @@ fun InstallerMiuixBackdropSurface(
     }
 }
 
-/** Retains the existing spinner for OS3 and for options Glass cannot represent. */
+/** Falls back to the window spinner for options Glass cannot represent. */
 @Composable
 fun MiuixAdaptiveSpinnerPreference(
     items: List<DropdownItem>,
     selectedIndex: Int,
     title: String,
-    useGlass: Boolean,
     isDark: Boolean,
     onSelectedIndexChange: (Int) -> Unit,
     modifier: Modifier = Modifier,
     backdrop: LayerBackdrop? = null,
-    renderInRootScaffold: Boolean = true,
     summary: String? = null,
     enabled: Boolean = true,
     showValue: Boolean = true,
@@ -203,7 +181,7 @@ fun MiuixAdaptiveSpinnerPreference(
     val plainOptions = items.all {
         it.enabled && it.icon == null && it.summary == null && it.children.isNullOrEmpty()
     }
-    if (useGlass && plainOptions) {
+    if (plainOptions) {
         GlassDropdownPreference(
             onSelectedIndexChange = { index ->
                 onSelectedIndexChange(index)
@@ -218,7 +196,6 @@ fun MiuixAdaptiveSpinnerPreference(
             enabled = enabled,
             showValue = showValue,
             insideMargin = insideMargin,
-            renderInRootScaffold = renderInRootScaffold,
             summary = summary,
         )
     } else {

@@ -24,7 +24,6 @@ dependencies {
     implementation(libs.androidx.lifecycle.runtime.compose)
     implementation(libs.kotlinx.coroutines.core)
     implementation(libs.materialKolor)
-    implementation(libs.miuix.material)
 
     testImplementation(libs.kotlin.test.junit)
 }

@@ -38,7 +38,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.rosan.installer.R
-import com.rosan.installer.core.env.AppConfig
 import com.rosan.installer.domain.settings.model.config.BiometricAuthMode
 import com.rosan.installer.ui.family.miuix.widgets.InstallerMiuixBackButton
 import com.rosan.installer.ui.family.miuix.widgets.InstallerMiuixTopAppBar
@@ -52,7 +51,6 @@ import com.rosan.installer.ui.miuix.theme.rememberMiuixBlurBackdrop
 import com.rosan.installer.ui.miuix.widgets.InstallerMiuixBackdropSurface
 import com.rosan.installer.ui.miuix.widgets.MiuixSettingsTipCard
 import com.rosan.installer.ui.navigation.LocalNavigator
-import com.rosan.installer.ui.theme.InstallerTheme
 import com.rosan.installer.ui.util.isNoneActive
 import kotlinx.coroutines.flow.collectLatest
 import org.koin.androidx.compose.koinViewModel
@@ -60,7 +58,6 @@ import org.koin.core.parameter.parametersOf
 import top.yukonga.miuix.kmp.basic.ButtonDefaults
 import top.yukonga.miuix.kmp.basic.Card
 import top.yukonga.miuix.kmp.basic.Icon
-import top.yukonga.miuix.kmp.basic.IconButton
 import top.yukonga.miuix.kmp.basic.MiuixScrollBehavior
 import top.yukonga.miuix.kmp.basic.Scaffold
 import top.yukonga.miuix.kmp.basic.SmallTitle
@@ -199,26 +196,15 @@ fun MiuixEditPage(id: Long? = null, viewModel: EditViewModel = koinViewModel { p
                     )
                 },
                 actions = {
-                    if (InstallerTheme.useMiuixOs4) {
-                        InstallerMiuixTopBarIconButton(
-                            onClick = { dispatch(EditViewAction.SaveData) },
-                        ) {
-                            Icon(
-                                imageVector = MiuixIcons.Symbol.Ok.toImageVector(),
-                                contentDescription = stringResource(R.string.save),
-                                modifier = Modifier.size(24.dp),
-                                tint = MiuixTheme.colorScheme.onSurface,
-                            )
-                        }
-                    } else {
-                        IconButton(
-                            onClick = { dispatch(EditViewAction.SaveData) },
-                        ) {
-                            Icon(
-                                imageVector = MiuixIcons.Symbol.Ok.toImageVector(),
-                                contentDescription = stringResource(R.string.save),
-                            )
-                        }
+                    InstallerMiuixTopBarIconButton(
+                        onClick = { dispatch(EditViewAction.SaveData) },
+                    ) {
+                        Icon(
+                            imageVector = MiuixIcons.Symbol.Ok.toImageVector(),
+                            contentDescription = stringResource(R.string.save),
+                            modifier = Modifier.size(24.dp),
+                            tint = MiuixTheme.colorScheme.onSurface,
+                        )
                     }
                 },
             )

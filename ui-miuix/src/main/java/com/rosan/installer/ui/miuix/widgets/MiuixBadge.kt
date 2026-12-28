@@ -35,11 +35,9 @@ import com.rosan.installer.ui.core.widgets.chip.NoticeModel
 import com.rosan.installer.ui.core.widgets.chip.resolveLiveNotice
 import top.yukonga.miuix.kmp.basic.Surface
 import top.yukonga.miuix.kmp.basic.Text
-import top.yukonga.miuix.kmp.basic.TextButton
 import top.yukonga.miuix.kmp.glass.GlassDialog
 import top.yukonga.miuix.kmp.glass.GlassDialogButton
 import top.yukonga.miuix.kmp.theme.MiuixTheme
-import top.yukonga.miuix.kmp.window.WindowDialog
 
 @Composable
 fun MiuixBadge(
@@ -77,14 +75,13 @@ fun MiuixBadge(
 /**
  * Chips that open a dialog with the full notice when clicked.
  *
- * @param useGlass Shows the OS4 glass dialog. It needs a Miuix Scaffold in the same window as its host.
+ * The notice dialog is a glass dialog and needs a Miuix Scaffold in the same window as its host.
  */
 @Composable
 fun MiuixInfoChipGroup(
     modifier: Modifier = Modifier,
     notices: List<NoticeModel>,
     confirmLabel: String,
-    useGlass: Boolean = false,
 ) {
     var selectedNotice by remember { mutableStateOf<NoticeModel?>(null) }
     val showDialog = remember { mutableStateOf(false) }
@@ -126,35 +123,17 @@ fun MiuixInfoChipGroup(
         val onDismissRequest = { showDialog.value = false }
         val onDismissFinished = { selectedNotice = null }
 
-        if (useGlass) {
-            GlassDialog(
-                show = showDialog.value,
-                backdrop = null,
-                title = liveNotice.shortLabel,
-                titleColor = liveNotice.color,
-                onDismissRequest = onDismissRequest,
-                onDismissFinished = onDismissFinished,
-            ) {
-                NoticeDialogContent(liveNotice.fullDescription) {
-                    GlassDialogButton(onClick = onDismissRequest, modifier = Modifier.fillMaxWidth()) {
-                        Text(text = confirmLabel, style = MiuixTheme.textStyles.button)
-                    }
-                }
-            }
-        } else {
-            WindowDialog(
-                show = showDialog.value,
-                title = liveNotice.shortLabel,
-                titleColor = liveNotice.color,
-                onDismissRequest = onDismissRequest,
-                onDismissFinished = onDismissFinished,
-            ) {
-                NoticeDialogContent(liveNotice.fullDescription) {
-                    TextButton(
-                        modifier = Modifier.fillMaxWidth(),
-                        text = confirmLabel,
-                        onClick = onDismissRequest,
-                    )
+        GlassDialog(
+            show = showDialog.value,
+            backdrop = null,
+            title = liveNotice.shortLabel,
+            titleColor = liveNotice.color,
+            onDismissRequest = onDismissRequest,
+            onDismissFinished = onDismissFinished,
+        ) {
+            NoticeDialogContent(liveNotice.fullDescription) {
+                GlassDialogButton(onClick = onDismissRequest, modifier = Modifier.fillMaxWidth()) {
+                    Text(text = confirmLabel, style = MiuixTheme.textStyles.button)
                 }
             }
         }

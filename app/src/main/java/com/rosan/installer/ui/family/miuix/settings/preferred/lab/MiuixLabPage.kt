@@ -61,7 +61,6 @@ import com.rosan.installer.ui.miuix.widgets.MiuixInstallerTipCard
 import com.rosan.installer.ui.miuix.widgets.MiuixSettingsTipCard
 import com.rosan.installer.ui.miuix.widgets.MiuixSwitchWidget
 import com.rosan.installer.ui.navigation.LocalNavigator
-import com.rosan.installer.ui.theme.InstallerTheme
 import com.rosan.installer.ui.util.isWindowBlurActive
 import org.koin.androidx.compose.koinViewModel
 import org.koin.compose.koinInject
@@ -151,7 +150,6 @@ fun MiuixLabPage(useBlur: Boolean, viewModel: LabSettingsViewModel = koinViewMod
         }
 
     val topBarBackdrop = rememberMiuixBlurBackdrop(useBlur)
-    val useOs4 = InstallerTheme.useMiuixOs4
 
     Scaffold(
         topBar = {
@@ -283,24 +281,22 @@ fun MiuixLabPage(useBlur: Boolean, viewModel: LabSettingsViewModel = koinViewMod
                         }
                     }
                 }
-                if (useOs4) {
-                    item { SmallTitle(stringResource(R.string.lab_interface)) }
-                    item {
-                        Card(
-                            modifier = Modifier
-                                .padding(horizontal = 12.dp)
-                                .padding(bottom = 12.dp),
-                        ) {
-                            MiuixSwitchWidget(
-                                title = stringResource(R.string.lab_translucent_install_sheet),
-                                description = stringResource(R.string.lab_translucent_install_sheet_desc),
-                                enabled = isWindowBlurActive(useBlur),
-                                checked = uiState.labTranslucentInstallSheet,
-                                onCheckedChange = {
-                                    viewModel.dispatch(LabSettingsAction.LabChangeTranslucentInstallSheet(it))
-                                },
-                            )
-                        }
+                item { SmallTitle(stringResource(R.string.lab_interface)) }
+                item {
+                    Card(
+                        modifier = Modifier
+                            .padding(horizontal = 12.dp)
+                            .padding(bottom = 12.dp),
+                    ) {
+                        MiuixSwitchWidget(
+                            title = stringResource(R.string.lab_translucent_install_sheet),
+                            description = stringResource(R.string.lab_translucent_install_sheet_desc),
+                            enabled = isWindowBlurActive(useBlur),
+                            checked = uiState.labTranslucentInstallSheet,
+                            onCheckedChange = {
+                                viewModel.dispatch(LabSettingsAction.LabChangeTranslucentInstallSheet(it))
+                            },
+                        )
                     }
                 }
                 item { SmallTitle(stringResource(R.string.lab_compatibility)) }

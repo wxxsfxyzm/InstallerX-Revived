@@ -35,7 +35,6 @@ import com.rosan.installer.R
 import com.rosan.installer.domain.settings.model.preferences.GithubUpdateChannel
 import com.rosan.installer.domain.settings.model.preferences.RootMode
 import com.rosan.installer.ui.miuix.widgets.MiuixErrorMessageSheet
-import com.rosan.installer.ui.theme.InstallerTheme
 import top.yukonga.miuix.kmp.basic.BasicComponent
 import top.yukonga.miuix.kmp.basic.ButtonDefaults
 import top.yukonga.miuix.kmp.basic.Card
@@ -209,71 +208,29 @@ fun MiuixUninstallConfirmationDialog(
         stringResource(R.string.suggestion_uninstall_alert_dialog_confirm_uninstall_no_data_message)
     }
 
-    if (InstallerTheme.useMiuixOs4) {
-        GlassDialog(
-            show = showState.value,
-            onDismissRequest = onDismiss,
-            backdrop = null,
-            title = title,
-            summary = message,
-        ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
-            ) {
-                GlassDialogButton(onClick = onDismiss, modifier = Modifier.weight(1f)) {
-                    Text(text = stringResource(R.string.cancel), style = MiuixTheme.textStyles.button)
-                }
-                GlassDialogButton(
-                    onClick = onConfirm,
-                    modifier = Modifier.weight(1f),
-                    role = GlassDialogButtonRole.Destructive,
-                ) {
-                    Text(text = stringResource(R.string.confirm), style = MiuixTheme.textStyles.button)
-                }
-            }
-        }
-        return
-    }
-
-    WindowDialog(
+    GlassDialog(
         show = showState.value,
         onDismissRequest = onDismiss,
+        backdrop = null,
         title = title,
-        content = {
-            Column {
-                Text(
-                    text = message,
-                    color = MiuixTheme.colorScheme.onSurface,
-                )
-
-                Spacer(modifier = Modifier.height(24.dp))
-
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    TextButton(
-                        modifier = Modifier.weight(1f),
-                        onClick = onDismiss,
-                        text = stringResource(R.string.cancel),
-                    )
-
-                    Spacer(modifier = Modifier.width(8.dp))
-
-                    TextButton(
-                        modifier = Modifier.weight(1f),
-                        onClick = onConfirm,
-                        text = stringResource(R.string.confirm),
-                        colors = ButtonDefaults.textButtonColors(
-                            color = MiuixTheme.colorScheme.errorContainer,
-                            textColor = MiuixTheme.colorScheme.error,
-                        ),
-                    )
-                }
+        summary = message,
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            GlassDialogButton(onClick = onDismiss, modifier = Modifier.weight(1f)) {
+                Text(text = stringResource(R.string.cancel), style = MiuixTheme.textStyles.button)
             }
-        },
-    )
+            GlassDialogButton(
+                onClick = onConfirm,
+                modifier = Modifier.weight(1f),
+                role = GlassDialogButtonRole.Destructive,
+            ) {
+                Text(text = stringResource(R.string.confirm), style = MiuixTheme.textStyles.button)
+            }
+        }
+    }
 }
 
 /**

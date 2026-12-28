@@ -2,7 +2,6 @@
 // Copyright (C) 2026 InstallerX Revived contributors
 package com.rosan.installer.ui.family.miuix
 
-import android.os.Build
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.RoomPreferences
@@ -18,12 +17,10 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.rosan.installer.R
 import com.rosan.installer.domain.settings.model.preferences.ThemeState
 import com.rosan.installer.domain.settings.repository.ConfigRepository
-import com.rosan.installer.ui.core.effects.FloatingBottomBarMode
 import com.rosan.installer.ui.core.icons.AppIcons
 import com.rosan.installer.ui.family.miuix.settings.SettingsCompactLayout
 import com.rosan.installer.ui.family.miuix.settings.SettingsWideScreenLayout
 import com.rosan.installer.ui.feature.settings.SettingsSharedViewModel
-import com.rosan.installer.ui.miuix.theme.rememberMiuixBlurBackdrop
 import com.rosan.installer.ui.navigation.LocalNavigator
 import com.rosan.installer.ui.navigation.MainScreenBackHandler
 import com.rosan.installer.ui.navigation.rememberMainPagerState
@@ -41,15 +38,6 @@ import top.yukonga.miuix.kmp.material.isRenderEffectSupported
 fun MiuixMainPageWrapper(uiState: ThemeState, sharedViewModel: SettingsSharedViewModel) {
     val layoutInfo = LocalWindowLayoutInfo.current
     val sharedState by sharedViewModel.state.collectAsStateWithLifecycle()
-    val useBlur = uiState.useBlur
-    val useOs4 = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && uiState.miuixOptions.useOs4 && isRenderEffectSupported()
-    val useFloatingBottomBar = useOs4 || uiState.useAppleFloatingBar
-    val floatingBottomBarMode = when {
-        useBlur && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU -> FloatingBottomBarMode.LiquidGlass
-        useBlur -> FloatingBottomBarMode.Blur
-        else -> FloatingBottomBarMode.None
-    }
-
     val configRepo = koinInject<ConfigRepository>()
     val configCountFlow = remember { configRepo.flowAll().map { it.size } }
     val configCount by configCountFlow.collectAsStateWithLifecycle(initialValue = 0)
@@ -102,9 +90,9 @@ fun MiuixMainPageWrapper(uiState: ThemeState, sharedViewModel: SettingsSharedVie
 
     val snackbarHostState = remember { SnackbarHostState() }
 
-    // Create separated backdrops for different blurred components
-    val floatingBackdrop = rememberLayerBackdrop()
-    val miuixBackdrop = rememberMiuixBlurBackdrop(useBlur)
+    // Without blur, the glass bar and rail receive no backdrop and draw their solid fallback.
+    val layerBackdrop = rememberLayerBackdrop()
+    val glassBackdrop = layerBackdrop.takeIf { uiState.useBlur && isRenderEffectSupported() }
 
     // Branch statically without layout delay traps
     if (layoutInfo.type == WindowLayoutType.EXPANDED || layoutInfo.showNavigationRail) {
@@ -113,11 +101,7 @@ fun MiuixMainPageWrapper(uiState: ThemeState, sharedViewModel: SettingsSharedVie
             mainPagerState = mainPagerState,
             navigationItems = navigationItems,
             snackbarHostState = snackbarHostState,
-            useFloatingBottomBar = useFloatingBottomBar,
-            useOs4 = useOs4,
-            floatingBottomBarMode = floatingBottomBarMode,
-            floatingBackdrop = floatingBackdrop,
-            miuixBackdrop = miuixBackdrop,
+            glassBackdrop = glassBackdrop,
         )
     } else {
         SettingsCompactLayout(
@@ -125,11 +109,7 @@ fun MiuixMainPageWrapper(uiState: ThemeState, sharedViewModel: SettingsSharedVie
             mainPagerState = mainPagerState,
             navigationItems = navigationItems,
             snackbarHostState = snackbarHostState,
-            useFloatingBottomBar = useFloatingBottomBar,
-            useOs4 = useOs4,
-            floatingBottomBarMode = floatingBottomBarMode,
-            floatingBackdrop = floatingBackdrop,
-            miuixBackdrop = miuixBackdrop,
+            glassBackdrop = glassBackdrop,
         )
     }
 }

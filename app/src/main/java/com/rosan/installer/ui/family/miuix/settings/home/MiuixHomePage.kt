@@ -80,7 +80,6 @@ import top.yukonga.miuix.kmp.utils.scrollEndHaptic
 @Composable
 fun MiuixHomePage(
     enableBlur: Boolean,
-    useOs4: Boolean = false,
     viewModel: HomePageViewModel = koinViewModel(),
     title: String,
     configCount: Int = 0,
@@ -123,7 +122,6 @@ fun MiuixHomePage(
         contentWindowInsets = rememberMiuixPageContentInsets(),
         topBar = {
             InstallerMiuixTopAppBar(
-                useOs4 = useOs4,
                 backdrop = backdrop,
                 isContentScrolled = isContentScrolled,
                 title = title,
