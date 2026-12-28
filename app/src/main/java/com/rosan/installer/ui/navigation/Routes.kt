@@ -36,6 +36,9 @@ sealed interface Route : NavKey {
     data object NotificationSettings : Route
 
     @Serializable
+    data object AnalyzerSettings : Route
+
+    @Serializable
     data object UninstallerGlobal : Route
 
     @Serializable

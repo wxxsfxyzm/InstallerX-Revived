@@ -140,6 +140,11 @@ internal fun InstallerNavContainer(uiState: ThemeState, backdropColor: Color, pa
                     host.RouteContent(key, uiState, sharedViewModel)
                 }
             }
+            entry<Route.AnalyzerSettings>(swipeDismiss = swipeBackDirection) { key ->
+                InstallerNavEntry(pageTheme, interceptPredictiveBack, uiState.useBlur, onBack) {
+                    host.RouteContent(key, uiState, sharedViewModel)
+                }
+            }
             entry<Route.UninstallerGlobal>(swipeDismiss = swipeBackDirection) { key ->
                 InstallerNavEntry(pageTheme, interceptPredictiveBack, uiState.useBlur, onBack) {
                     host.RouteContent(key, uiState, sharedViewModel)

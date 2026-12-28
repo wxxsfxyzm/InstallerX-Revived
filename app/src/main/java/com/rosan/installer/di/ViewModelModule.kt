@@ -13,6 +13,7 @@ import com.rosan.installer.ui.feature.settings.home.HomePageViewModel
 import com.rosan.installer.ui.feature.settings.preferred.PreferredViewModel
 import com.rosan.installer.ui.feature.settings.preferred.about.AboutViewModel
 import com.rosan.installer.ui.feature.settings.preferred.installer.InstallerSettingsViewModel
+import com.rosan.installer.ui.feature.settings.preferred.installer.analyzer.AnalyzerSettingsViewModel
 import com.rosan.installer.ui.feature.settings.preferred.installer.authorizer.AuthorizerCustViewModel
 import com.rosan.installer.ui.feature.settings.preferred.installer.dialog.DialogSettingsViewModel
 import com.rosan.installer.ui.feature.settings.preferred.installer.notification.NotificationSettingsViewModel
@@ -35,6 +36,7 @@ val viewModelModule = module {
     viewModelOf(::AuthorizerCustViewModel)
     viewModelOf(::DialogSettingsViewModel)
     viewModelOf(::NotificationSettingsViewModel)
+    viewModelOf(::AnalyzerSettingsViewModel)
     viewModelOf(::UninstallerSettingsViewModel)
     viewModelOf(::LabSettingsViewModel)
     viewModelOf(::NetworkSettingsViewModel)

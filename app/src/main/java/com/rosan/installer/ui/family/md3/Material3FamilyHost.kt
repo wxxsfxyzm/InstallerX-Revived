@@ -15,6 +15,7 @@ import com.rosan.installer.ui.family.md3.settings.home.priv.PrivPage
 import com.rosan.installer.ui.family.md3.settings.preferred.about.AboutPage
 import com.rosan.installer.ui.family.md3.settings.preferred.about.OpenSourceLicensePage
 import com.rosan.installer.ui.family.md3.settings.preferred.installer.InstallerGlobalSettingsPage
+import com.rosan.installer.ui.family.md3.settings.preferred.installer.analyzer.AnalyzerSettingsPage
 import com.rosan.installer.ui.family.md3.settings.preferred.installer.authorizer.AuthorizerCustPage
 import com.rosan.installer.ui.family.md3.settings.preferred.installer.dialog.DialogSettingsPage
 import com.rosan.installer.ui.family.md3.settings.preferred.installer.notification.NotificationSettingsPage
@@ -59,6 +60,7 @@ internal object Material3FamilyHost : UiFamilyHost {
             Route.AuthorizerCust -> AuthorizerCustPage(useBlur)
             Route.DialogSettings -> DialogSettingsPage(useBlur)
             Route.NotificationSettings -> NotificationSettingsPage(useBlur)
+            Route.AnalyzerSettings -> AnalyzerSettingsPage(useBlur)
             Route.UninstallerGlobal -> UninstallerGlobalSettingsPage(useBlur)
             Route.Lab -> LabPage(useBlur)
             Route.DefaultInstaller -> DefaultInstallerPage(useBlur)

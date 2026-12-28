@@ -35,14 +35,6 @@ class InstallerSettingsViewModel(
             closeSessionCountDown = prefs.closeSessionCountDown,
             installerRequireBiometricAuth = prefs.installerRequireBiometricAuth,
             showOPPOSpecial = prefs.showOPPOSpecial,
-            checkAppSignature = prefs.checkAppSignature,
-            checkSourceStamp = prefs.checkSourceStamp,
-            showSignatureInfoOnMatch = prefs.showSignatureInfoOnMatch,
-            showSignatureDetails = prefs.showSignatureDetails,
-            showArchitectureInfo = prefs.showArchitectureInfo,
-            scanBundleArchitectures = prefs.scanBundleArchitectures,
-            detectXposedModule = prefs.detectXposedModule,
-            quickOpenLSPosed = prefs.quickOpenLSPosed,
             managedInstallerPackages = prefs.managedInstallerPackages,
             managedBlacklistPackages = prefs.managedBlacklistPackages,
             managedSharedUserIdBlacklist = prefs.managedSharedUserIdBlacklist,
@@ -69,59 +61,6 @@ class InstallerSettingsViewModel(
                 updateSetting(
                     BooleanSetting.DialogShowOppoSpecial,
                     action.show,
-                )
-            }
-
-            is InstallerSettingsAction.ChangeCheckAppSignature -> viewModelScope.launch {
-                updateSetting(
-                    BooleanSetting.CheckAppSignature,
-                    action.check,
-                )
-            }
-
-            is InstallerSettingsAction.ChangeCheckSourceStamp -> viewModelScope.launch {
-                updateSetting(BooleanSetting.CheckSourceStamp, action.check)
-            }
-
-            is InstallerSettingsAction.ChangeShowSignatureInfoOnMatch -> viewModelScope.launch {
-                updateSetting(
-                    BooleanSetting.ShowSignatureInfoOnMatch,
-                    action.show,
-                )
-            }
-
-            is InstallerSettingsAction.ChangeShowSignatureDetails -> viewModelScope.launch {
-                updateSetting(
-                    BooleanSetting.ShowSignatureDetails,
-                    action.show,
-                )
-            }
-
-            is InstallerSettingsAction.ChangeShowArchitectureInfo -> viewModelScope.launch {
-                updateSetting(
-                    BooleanSetting.ShowArchitectureInfo,
-                    action.show,
-                )
-            }
-
-            is InstallerSettingsAction.ChangeScanBundleArchitectures -> viewModelScope.launch {
-                updateSetting(
-                    BooleanSetting.ScanBundleArchitectures,
-                    action.scan,
-                )
-            }
-
-            is InstallerSettingsAction.ChangeDetectXposedModule -> viewModelScope.launch {
-                updateSetting(
-                    BooleanSetting.DetectXposedModule,
-                    action.detect,
-                )
-            }
-
-            is InstallerSettingsAction.ChangeQuickOpenLSPosed -> viewModelScope.launch {
-                updateSetting(
-                    BooleanSetting.QuickOpenLSPosed,
-                    action.open,
                 )
             }
 
