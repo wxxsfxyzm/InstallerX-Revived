@@ -1,0 +1,12 @@
+# Plumber starts from its built-in checks and applies only the changes below.
+extends: plumber:default
+
+github:
+  controls:
+    githubActionMustComeFromAuthorizedSources:
+      includePlumberDefaults: true
+      trustedGithubActions:
+        # The third-party actions the build and release workflows use.
+        - fkirc/skip-duplicate-actions
+        - gradle/actions
+        - softprops/action-gh-release
