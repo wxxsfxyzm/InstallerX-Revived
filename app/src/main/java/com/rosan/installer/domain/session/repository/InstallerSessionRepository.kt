@@ -48,6 +48,7 @@ interface InstallerSessionRepository : Closeable {
      * @param activity The activity to use for resolving.
      */
     fun resolveInstall(activity: Activity)
+
     fun analyse()
 
     /**
@@ -56,6 +57,7 @@ interface InstallerSessionRepository : Closeable {
      * @param background request backgrounding the session after auth succeeds
      */
     fun install(triggerAuth: Boolean, background: Boolean = false)
+
     fun installMultiple(entities: List<SelectInstallEntity>, triggerAuth: Boolean = true)
 
     /**
@@ -63,6 +65,7 @@ interface InstallerSessionRepository : Closeable {
      * @param packageName The package name to uninstall.
      */
     fun resolveUninstall(activity: Activity, packageName: String)
+
     fun uninstall(packageName: String)
 
     fun resolveConfirmInstall(
@@ -75,14 +78,20 @@ interface InstallerSessionRepository : Closeable {
     fun approveConfirmation(sessionId: Int, granted: Boolean)
 
     fun resolveUnarchive(activity: Activity, packageName: String, intentSender: IntentSender)
+
     fun startUnarchive()
+
     fun resolveUnarchiveError(activity: Activity, info: UnarchiveErrorInfo)
+
     fun openUnarchiveErrorAction()
 
     fun reboot(reason: String)
 
     fun background(value: Boolean)
+
     fun prepareClose()
+
     fun cancel()
+
     override fun close()
 }

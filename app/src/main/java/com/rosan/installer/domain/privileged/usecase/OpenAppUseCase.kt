@@ -21,6 +21,7 @@ class OpenAppUseCase(
 
     sealed interface Result {
         data object SuccessPrivileged : Result
+
         data class FallbackRequired(val reason: String) : Result
     }
 

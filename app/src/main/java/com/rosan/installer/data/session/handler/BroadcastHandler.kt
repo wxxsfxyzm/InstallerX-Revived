@@ -76,6 +76,7 @@ class BroadcastHandler(override val scope: CoroutineScope, override val session:
 
     private inner class Receiver : BroadcastReceiver() {
         private val receiverScope = CoroutineScope(Dispatchers.IO + SupervisorJob())
+
         override fun onReceive(context: Context?, intent: Intent?) {
             intent ?: return
             if (intent.action != ACTION) return

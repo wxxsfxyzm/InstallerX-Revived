@@ -7,9 +7,13 @@ import com.rosan.installer.domain.settings.model.config.NetworkSourceMode
 
 internal sealed interface RemotePackageProbeResult {
     data object SingleApk : RemotePackageProbeResult
+
     data object SplitArchive : RemotePackageProbeResult
+
     data object PackageArchive : RemotePackageProbeResult
+
     data class StreamingUnsupported(val reason: StreamingUnsupportedReason) : RemotePackageProbeResult
+
     data class ProbeFailed(val cause: Throwable) : RemotePackageProbeResult
 }
 

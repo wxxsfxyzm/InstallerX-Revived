@@ -300,6 +300,7 @@ class AnalyzeInstallStateUseCaseTest {
             assertEquals(null, notice.details)
         }
     }
+
     private fun aospSignature() = AppSignatureInfo(
         verified = true,
         signerSha256Set = setOf("a40da80a59d170caa950cf15c18c454d47a39b26989d8b640ecd745ba71bf5dc"),
@@ -364,6 +365,7 @@ class AnalyzeInstallStateUseCaseTest {
             "example.app", null, "Example", 1, "1", null, 28, 36,
             architecture = Architecture.ARM64,
         )
+
         fun analyze(entities: List<SelectInstallEntity>, showArchitectureInfo: Boolean = true) = AnalyzeInstallStateUseCase()(
             currentPackage = PackageAnalysisResult(
                 packageName = base.packageName,
@@ -525,6 +527,7 @@ class AnalyzeInstallStateUseCaseTest {
             arch = Architecture.ARM,
             architectures = setOf(Architecture.ARM),
         )
+
         fun analyze(uninstalled: Boolean, archived: Boolean) = AnalyzeInstallStateUseCase()(
             currentPackage = PackageAnalysisResult(
                 packageName = "example.app",
@@ -574,6 +577,7 @@ class AnalyzeInstallStateUseCaseTest {
             "example.app", null, "Example", 1, "1", null, 28, 36,
             architecture = Architecture.ARM64,
         )
+
         fun analyze(split: AppEntity.SplitEntity) = AnalyzeInstallStateUseCase()(
             currentPackage = PackageAnalysisResult(
                 packageName = base.packageName,

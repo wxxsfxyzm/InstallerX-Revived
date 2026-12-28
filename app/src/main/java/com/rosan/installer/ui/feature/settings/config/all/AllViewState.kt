@@ -14,6 +14,7 @@ data class AllViewState(val data: Data = Data(), val userReadScopeTips: Boolean 
     ) {
         sealed interface Progress {
             data object Loading : Progress
+
             data object Loaded : Progress
         }
     }

@@ -6,11 +6,15 @@ import com.rosan.installer.domain.engine.model.install.InstallPhase
 
 sealed interface ProgressEntity {
     data object Ready : ProgressEntity
+
     data object Error : ProgressEntity
+
     data object Finish : ProgressEntity
 
     data object InstallResolving : ProgressEntity
+
     data object InstallResolvedFailed : ProgressEntity
+
     data object InstallResolveSuccess : ProgressEntity
 
     /**
@@ -20,8 +24,11 @@ sealed interface ProgressEntity {
     data class InstallPreparing(val progress: Float) : ProgressEntity
 
     data object InstallAnalysing : ProgressEntity
+
     data object InstallAnalysedFailed : ProgressEntity
+
     data class InstallAnalysedUnsupported(val reason: String) : ProgressEntity
+
     data object InstallAnalysedSuccess : ProgressEntity
 
     /**
@@ -50,24 +57,38 @@ sealed interface ProgressEntity {
             return ((completedItems + itemProgress) / safeTotal).coerceIn(0f, 1f)
         }
     }
+
     data class InstallCompleted(val results: List<InstallResult>) : ProgressEntity
+
     data object InstallConfirming : ProgressEntity
+
     data object InstallWaitingUnknownSource : ProgressEntity
+
     data class InstallingModule(val output: List<String>) : ProgressEntity
+
     data object InstallFailed : ProgressEntity
+
     data object InstallSuccess : ProgressEntity
 
     data object UninstallResolving : ProgressEntity
+
     data object UninstallResolveFailed : ProgressEntity
+
     data object UninstallReady : ProgressEntity
 
     data object Uninstalling : ProgressEntity
+
     data object UninstallSuccess : ProgressEntity
+
     data object UninstallFailed : ProgressEntity
 
     data object UnarchiveResolving : ProgressEntity
+
     data object UnarchiveReady : ProgressEntity
+
     data object Unarchiving : ProgressEntity
+
     data object UnarchiveErrorReady : ProgressEntity
+
     data object UnarchiveFailed : ProgressEntity
 }

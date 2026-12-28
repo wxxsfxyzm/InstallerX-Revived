@@ -86,6 +86,7 @@ fun MiuixGlassNavigationBar(
         val glassItems = remember(items, labelWidth, labelStyle, textMeasurer) {
             items.map { item ->
                 val label = item.label.replace(LabelLineBreaks, " ")
+
                 fun measure(text: String, overflow: TextOverflow) = textMeasurer.measure(
                     text = text,
                     style = labelStyle,

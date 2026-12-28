@@ -11,5 +11,6 @@ import com.rosan.installer.domain.settings.model.config.ConfigModel
  */
 interface ComponentOpsProvider {
     suspend fun startActivityPrivileged(config: ConfigModel, intent: Intent): Boolean
+
     suspend fun sendBroadcastPrivileged(config: ConfigModel, intent: Intent): Boolean
 }
