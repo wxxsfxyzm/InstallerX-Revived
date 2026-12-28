@@ -598,6 +598,7 @@ class InstallerSelectionTest {
             preferSystemIcon = false,
             showLauncherIcon = false,
             userSetLSPosedActive = false,
+            showArchitectureInfo = false,
             detectXposedModule = false,
             quickOpenLSPosed = false,
             managedInstallerPackages = emptyList(),

@@ -105,7 +105,13 @@ class ContainerBaseArchitectureScanTest {
         verifyContainer(DataType.XAPK)
     }
 
-    private suspend fun verifyContainer(type: DataType) {
+    @Test
+    fun `disabled architecture scan leaves container base architectures unknown`() = runBlocking {
+        verifyContainer(DataType.APKM, scanArchitectures = false)
+        verifyContainer(DataType.XAPK, scanArchitectures = false)
+    }
+
+    private suspend fun verifyContainer(type: DataType, scanArchitectures: Boolean = true) {
         val nested = nestedApk("lib/armeabi-v7a/libfoo.so", payloadBytes = 64 * 1024)
         val file = File(tempDirectory, if (type == DataType.XAPK) "app.xapk" else "app.apkm")
         val metadata = if (type == DataType.XAPK) {
@@ -124,7 +130,12 @@ class ContainerBaseArchitectureScanTest {
         }
 
         val cache = File(tempDirectory, "cache-${type.name}").apply { mkdirs() }
-        val extra = AnalyseExtraEntity(cache.path, dataType = type, checkAppSignature = false)
+        val extra = AnalyseExtraEntity(
+            cache.path,
+            dataType = type,
+            checkAppSignature = false,
+            scanNestedArchitectures = scanArchitectures,
+        )
         val source = DataEntity.FileEntity(file.absolutePath, networkLoadAppIcon = false)
         val strategy = if (type == DataType.XAPK) {
             XApkStrategy(Json.Default, parser, signatures)
@@ -134,7 +145,8 @@ class ContainerBaseArchitectureScanTest {
         provider.open(source).use { archive ->
             val base = assertIs<AppEntity.BaseEntity>(strategy.analyze(ConfigModel.default, source, archive, extra).single())
             assertEquals("JSON label", base.label)
-            assertEquals(setOf(Architecture.ARM), base.architectures)
+            assertEquals(if (scanArchitectures) setOf(Architecture.ARM) else emptySet(), base.architectures)
+            assertEquals(if (scanArchitectures) Architecture.ARM else null, base.arch)
         }
         assertTrue(cache.listFiles().isNullOrEmpty())
     }

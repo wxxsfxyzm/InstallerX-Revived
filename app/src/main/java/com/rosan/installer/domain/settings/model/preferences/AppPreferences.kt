@@ -50,6 +50,7 @@ data class AppPreferences(
     val preferSystemIcon: Boolean,
     val showLauncherIcon: Boolean,
     val userSetLSPosedActive: Boolean,
+    val showArchitectureInfo: Boolean,
     val detectXposedModule: Boolean,
     val quickOpenLSPosed: Boolean,
     val managedInstallerPackages: List<NamedPackage>,

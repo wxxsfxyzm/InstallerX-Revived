@@ -36,6 +36,7 @@ class AnalyzeInstallStateUseCase {
         checkAppSignature: Boolean = true,
         showSignatureInfoOnMatch: Boolean = false,
         showSignatureDetails: Boolean = false,
+        showArchitectureInfo: Boolean = true,
         detectXposedModule: Boolean = true,
     ): DomainInstallState {
         val oldInfo = currentPackage.installedAppInfo
@@ -221,7 +222,7 @@ class AnalyzeInstallStateUseCase {
             .filter { it.selected }
             .map { it.app }
             .filter { it !is AppEntity.DexMetadataEntity && it !is AppEntity.ModuleEntity }
-        if (selectedApps.isNotEmpty()) {
+        if (showArchitectureInfo && selectedApps.isNotEmpty()) {
             val architectures = selectedApps.flatMap { it.architectures }.toSet()
             // Unparsed feature splits can still ship native libraries. Treating an
             // empty ABI set as "no native code" would warn that an update dropped

@@ -39,6 +39,7 @@ class InstallerSettingsViewModel(
             checkSourceStamp = prefs.checkSourceStamp,
             showSignatureInfoOnMatch = prefs.showSignatureInfoOnMatch,
             showSignatureDetails = prefs.showSignatureDetails,
+            showArchitectureInfo = prefs.showArchitectureInfo,
             detectXposedModule = prefs.detectXposedModule,
             quickOpenLSPosed = prefs.quickOpenLSPosed,
             managedInstallerPackages = prefs.managedInstallerPackages,
@@ -91,6 +92,13 @@ class InstallerSettingsViewModel(
             is InstallerSettingsAction.ChangeShowSignatureDetails -> viewModelScope.launch {
                 updateSetting(
                     BooleanSetting.ShowSignatureDetails,
+                    action.show,
+                )
+            }
+
+            is InstallerSettingsAction.ChangeShowArchitectureInfo -> viewModelScope.launch {
+                updateSetting(
+                    BooleanSetting.ShowArchitectureInfo,
                     action.show,
                 )
             }

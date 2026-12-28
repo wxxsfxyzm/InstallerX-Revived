@@ -328,6 +328,7 @@ fun InstallPrepareContent(
         checkAppSignature,
         settings.showSignatureInfoOnMatch,
         settings.showSignatureDetails,
+        settings.showArchitectureInfo,
         settings.detectXposedModule,
         checkOplusOsdk,
         deviceOplusOsdkVersion,
@@ -347,6 +348,7 @@ fun InstallPrepareContent(
             checkAppSignature = checkAppSignature,
             showSignatureInfoOnMatch = settings.showSignatureInfoOnMatch,
             showSignatureDetails = settings.showSignatureDetails,
+            showArchitectureInfo = settings.showArchitectureInfo,
             detectXposedModule = settings.detectXposedModule,
         )
 

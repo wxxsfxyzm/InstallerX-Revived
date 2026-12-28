@@ -154,6 +154,8 @@ class AppDataStore(private val dataStore: DataStore<Preferences>, private val js
             register(booleanPreferencesKey("try_multiple_authorizers_on_install"), PreferenceValueType.BOOLEAN)
         val SMART_AUTHORIZER_CANDIDATES =
             register(stringPreferencesKey("smart_authorizer_candidates"), PreferenceValueType.STRING)
+        val SHOW_ARCHITECTURE_INFO =
+            register(booleanPreferencesKey("show_architecture_info"), PreferenceValueType.BOOLEAN)
         val DETECT_XPOSED_MODULE =
             register(booleanPreferencesKey("detect_xposed_module"), PreferenceValueType.BOOLEAN)
         val QUICK_OPEN_LSPOSED =

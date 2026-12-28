@@ -249,6 +249,25 @@ fun InstallerGlobalSettingsPage(useBlur: Boolean, viewModel: InstallerSettingsVi
                 }
             }
 
+            // --- Architecture Detection ---
+            item {
+                SegmentedColumn(
+                    title = stringResource(R.string.installer_settings_architecture_detection),
+                ) {
+                    item {
+                        SwitchWidget(
+                            icon = AppIcons.Info,
+                            title = stringResource(R.string.config_show_architecture_info),
+                            description = stringResource(R.string.config_show_architecture_info_desc),
+                            checked = uiState.showArchitectureInfo,
+                            onCheckedChange = {
+                                viewModel.dispatch(InstallerSettingsAction.ChangeShowArchitectureInfo(it))
+                            },
+                        )
+                    }
+                }
+            }
+
             // --- Group 3: Xposed Detection ---
             item {
                 SegmentedColumn(

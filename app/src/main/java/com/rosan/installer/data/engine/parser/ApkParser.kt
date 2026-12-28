@@ -213,7 +213,7 @@ class ApkParser(
 
     /**
      * Lists native ABIs inside a nested APK without loading its manifest,
-     * resources, or signatures. Returns null when the ZIP cannot be inspected,
+     * resources, or signatures. Returns null when the scan is disabled or the ZIP cannot be inspected,
      * so callers can treat the ABI set as unknown instead of native-free.
      *
      * Stored nested APKs are opened as a ZIP view so preview reads the central
@@ -227,7 +227,7 @@ class ApkParser(
         parentData: DataEntity.FileEntity,
         extra: AnalyseExtraEntity,
     ): Set<Architecture>? {
-        if (isRemoteMetadataSource(parentData)) return null
+        if (!extra.scanNestedArchitectures || isRemoteMetadataSource(parentData)) return null
         // Stored nested APKs can be opened as a bounded ZIP view, so preview only
         // reads the central directory instead of copying or streaming the payload.
         openStoredNestedApk(zipFile, entry, parentData)?.use { apk ->

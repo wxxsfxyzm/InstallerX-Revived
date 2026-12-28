@@ -364,7 +364,7 @@ class AnalyzeInstallStateUseCaseTest {
             "example.app", null, "Example", 1, "1", null, 28, 36,
             architecture = Architecture.ARM64,
         )
-        fun analyze(entities: List<SelectInstallEntity>) = AnalyzeInstallStateUseCase()(
+        fun analyze(entities: List<SelectInstallEntity>, showArchitectureInfo: Boolean = true) = AnalyzeInstallStateUseCase()(
             currentPackage = PackageAnalysisResult(
                 packageName = base.packageName,
                 sessionMode = SessionMode.Single,
@@ -381,6 +381,7 @@ class AnalyzeInstallStateUseCaseTest {
             systemArch = Architecture.ARM64,
             systemSdkInt = 36,
             checkAppSignature = false,
+            showArchitectureInfo = showArchitectureInfo,
         )
 
         val universal = analyze(listOf(SelectInstallEntity(base, true), SelectInstallEntity(split, false)))
@@ -388,6 +389,9 @@ class AnalyzeInstallStateUseCaseTest {
             InstallNotice.ArchitectureInfo(setOf(Architecture.ARM64, Architecture.ARM), Architecture.ARM64),
             universal.notices.filterIsInstance<InstallNotice.ArchitectureInfo>().single(),
         )
+
+        val disabled = analyze(listOf(SelectInstallEntity(base, true)), showArchitectureInfo = false)
+        assertTrue(disabled.notices.none { it is InstallNotice.ArchitectureInfo })
 
         val withSplit = analyze(listOf(SelectInstallEntity(base, true), SelectInstallEntity(split, true)))
         assertEquals(

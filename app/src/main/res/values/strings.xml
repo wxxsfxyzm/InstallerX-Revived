@@ -199,6 +199,9 @@
     <string name="config_show_signature_info_on_match_desc">Show signature notices for matching signatures and new installs</string>
     <string name="config_show_signature_details">Show signature details</string>
     <string name="config_show_signature_details_desc">Show certificate summaries, verified schemes, warnings, and errors in signature notices</string>
+    <string name="installer_settings_architecture_detection">Architecture Detection</string>
+    <string name="config_show_architecture_info">Show app architecture</string>
+    <string name="config_show_architecture_info_desc">Show the native architectures in the package and warn when an update drops the one in use. Large APKM, XAPK, or APKS files with compressed APKs may take longer to analyze.</string>
     <string name="config_detect_xposed_module">Detect Xposed modules</string>
     <string name="config_detect_xposed_module_desc">Detect and show Xposed module info during installation</string>
     <string name="config_quick_open_lsposed">Quickly open LSPosed</string>
