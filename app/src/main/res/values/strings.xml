@@ -777,7 +777,7 @@
     <string name="exception_install_failed_bad_permission_group">Invalid permission group or incompatible certificate</string>
     <string name="exception_install_failed_pre_approval_not_available">Requesting user pre-approval is currently unavailable</string>
     <string name="exception_install_failed_multi_arch_not_match_all_native_abis">Packaged native code did not match all of the natively ABIs supported by the system</string>
-    <string name="exception_install_failed_user_restricted">System restricted install through USB, please enable it</string>
+    <string name="exception_install_failed_user_restricted">Install blocked by the system</string>
     <string name="exception_uninstall_failed_hyperos_system_app">HyperOS does not allow uninstalling this app!</string>
     <string name="exception_uninstall_failed_internal_error">Package Manager internal error</string>
     <string name="exception_uninstall_failed_aborted">Uninstallation cancelled by user</string>
