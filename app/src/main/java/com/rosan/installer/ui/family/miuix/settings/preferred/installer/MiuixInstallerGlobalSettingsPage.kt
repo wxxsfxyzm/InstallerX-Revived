@@ -277,6 +277,35 @@ fun MiuixInstallerGlobalSettingsPage(useBlur: Boolean, viewModel: InstallerSetti
                     }
                 }
 
+                item { SmallTitle(stringResource(R.string.installer_settings_architecture_detection)) }
+                item {
+                    Card(
+                        modifier = Modifier
+                            .padding(horizontal = 12.dp)
+                            .padding(bottom = 12.dp),
+                    ) {
+                        MiuixSwitchWidget(
+                            title = stringResource(R.string.config_show_architecture_info),
+                            description = stringResource(R.string.config_show_architecture_info_desc),
+                            checked = uiState.showArchitectureInfo,
+                            onCheckedChange = { viewModel.dispatch(InstallerSettingsAction.ChangeShowArchitectureInfo(it)) },
+                        )
+
+                        AnimatedVisibility(
+                            visible = uiState.showArchitectureInfo,
+                            enter = fadeIn() + expandVertically(),
+                            exit = fadeOut() + shrinkVertically(),
+                        ) {
+                            MiuixSwitchWidget(
+                                title = stringResource(R.string.config_scan_bundle_architectures),
+                                description = stringResource(R.string.config_scan_bundle_architectures_desc),
+                                checked = uiState.scanBundleArchitectures,
+                                onCheckedChange = { viewModel.dispatch(InstallerSettingsAction.ChangeScanBundleArchitectures(it)) },
+                            )
+                        }
+                    }
+                }
+
                 item { SmallTitle(stringResource(R.string.installer_settings_xposed_detection)) }
                 item {
                     Card(

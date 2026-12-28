@@ -15,6 +15,8 @@ sealed interface InstallerSettingsAction {
     data class ChangeCheckSourceStamp(val check: Boolean) : InstallerSettingsAction
     data class ChangeShowSignatureInfoOnMatch(val show: Boolean) : InstallerSettingsAction
     data class ChangeShowSignatureDetails(val show: Boolean) : InstallerSettingsAction
+    data class ChangeShowArchitectureInfo(val show: Boolean) : InstallerSettingsAction
+    data class ChangeScanBundleArchitectures(val scan: Boolean) : InstallerSettingsAction
     data class ChangeDetectXposedModule(val detect: Boolean) : InstallerSettingsAction
     data class ChangeQuickOpenLSPosed(val open: Boolean) : InstallerSettingsAction
 

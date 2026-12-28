@@ -101,6 +101,7 @@ class InstallerViewModel(
                 checkAppSignature = prefs.checkAppSignature,
                 showSignatureInfoOnMatch = prefs.showSignatureInfoOnMatch,
                 showSignatureDetails = prefs.showSignatureDetails,
+                showArchitectureInfo = prefs.showArchitectureInfo,
                 detectXposedModule = prefs.detectXposedModule,
                 quickOpenLSPosed = prefs.quickOpenLSPosed,
                 autoSilentInstall = prefs.autoSilentInstall,
