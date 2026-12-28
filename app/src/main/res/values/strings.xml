@@ -986,6 +986,9 @@
     <string name="lab_update_github_proxy_7ed">7ED Proxy</string>
     <string name="lab_update_github_proxy_custom">Custom GHProxy</string>
     <string name="lab_update_github_proxy_url">Custom URL</string>
+    <string name="lab_interface">Interface</string>
+    <string name="lab_translucent_install_sheet">Translucent install sheet</string>
+    <string name="lab_translucent_install_sheet_desc">Blur the screen behind the sheet. Requires blur to be enabled and supported by the system.</string>
     <string name="lab_compatibility">Compatibility</string>
     <string name="lab_enable_abi_override">Try translation</string>
     <string name="lab_enable_abi_override_desc">Try installing native libraries within the same architecture family. Requires system support</string>

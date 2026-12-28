@@ -25,6 +25,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -74,6 +75,7 @@ import com.rosan.installer.ui.theme.LocalInstallerColorScheme
 import com.rosan.installer.ui.theme.dynamicColorScheme
 import com.rosan.installer.ui.util.WindowBlurEffect
 import com.rosan.installer.ui.util.getSupportTitle
+import com.rosan.installer.ui.util.isWindowBlurActive
 import org.koin.androidx.compose.koinViewModel
 import org.koin.core.parameter.parametersOf
 import top.yukonga.miuix.kmp.basic.DropdownItem as GlassMenuItem
@@ -250,6 +252,9 @@ fun MiuixInstallerPage(
                 useMonet = useMiuixMonet,
             ),
         ) {
+            val translucentSheet = InstallerTheme.useMiuixOs4 &&
+                settings.labTranslucentInstallSheet &&
+                isWindowBlurActive(settings.useBlur)
             InstallerSheet(
                 show = showBottomSheet.value, // Always true as long as this page is composed.
                 startAction = {
@@ -412,6 +417,7 @@ fun MiuixInstallerPage(
                 },
                 title = sheetTitle, // DYNAMIC TITLE
                 allowDismiss = uiState.isDismissible,
+                translucent = translucentSheet,
                 onDismissFinished = {
                     val action = pendingDismissAction.value
                     pendingDismissAction.value = null
@@ -451,7 +457,15 @@ fun MiuixInstallerPage(
                 },
 
             ) {
-                val radius = if (showBottomSheet.value) 30 else 0
+                val radius = when {
+                    // Keep the blur until the sheet is gone, or sharp content shows through while it slides out.
+                    // Same radius as the Miuix popup material; the system caps it at 150 px.
+                    translucentSheet -> with(LocalDensity.current) { 60.dp.roundToPx() }
+
+                    showBottomSheet.value -> 30
+
+                    else -> 0
+                }
                 AnimatedContent(
                     targetState = radius,
                     label = "BlurTransition",

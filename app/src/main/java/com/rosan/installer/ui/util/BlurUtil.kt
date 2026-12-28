@@ -45,6 +45,10 @@ fun WindowBlurEffect(useBlur: Boolean, blurRadius: Int = 30) {
     }
 }
 
+/** Whether window blur will really be drawn: enabled in the app, and supported and enabled by the system. */
+@Composable
+fun isWindowBlurActive(useBlur: Boolean): Boolean = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && isCrossWindowBlurEnabled() && useBlur
+
 /**
  * Finds the [Window] instance for the current composition.
  */

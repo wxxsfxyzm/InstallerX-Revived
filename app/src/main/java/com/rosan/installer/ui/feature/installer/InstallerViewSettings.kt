@@ -26,6 +26,7 @@ data class InstallerViewSettings(
     val quickOpenLSPosed: Boolean = true,
     // Lab
     val labTapIconToShare: Boolean = false,
+    val labTranslucentInstallSheet: Boolean = false,
     val labShowFilePath: Boolean = false,
     val labShowInstallInitiator: Boolean = false,
 )

@@ -107,6 +107,7 @@ class InstallerViewModel(
                 autoSilentInstall = prefs.autoSilentInstall,
                 longClickBackgroundInstall = prefs.longClickBackgroundInstall,
                 labTapIconToShare = prefs.labTapIconToShare,
+                labTranslucentInstallSheet = prefs.labTranslucentInstallSheet,
                 labShowFilePath = local.tempLabShowFilePath ?: prefs.labShowFilePath,
                 labShowInstallInitiator = local.tempLabShowInstallInitiator ?: prefs.labShowInstallInitiator,
             ),

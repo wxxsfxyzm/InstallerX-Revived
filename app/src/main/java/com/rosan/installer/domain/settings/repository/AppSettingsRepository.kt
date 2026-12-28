@@ -91,6 +91,7 @@ enum class BooleanSetting {
     LabShowInstallInitiator,
     LabInstallWithoutUserAction,
     LabShizukuNonAdbInstall,
+    LabTranslucentInstallSheet,
     LabEnableAbiOverride,
     LabTryDifferentArchitecture,
     ShowArchitectureInfo,
