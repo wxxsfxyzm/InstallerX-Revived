@@ -836,6 +836,12 @@
     <string name="show_intelligent_suggestion_desc">Show smart suggestions on install failure</string>
     <string name="permission_list">Permission List</string>
     <string name="permission_list_desc">List of permissions requested by the package being installed</string>
+    <string name="permission_list_added">%1$d added</string>
+    <string name="permission_list_removed">%1$d removed</string>
+    <string name="permission_list_changed">%1$d added, %2$d removed</string>
+    <string name="permission_added">Added</string>
+    <string name="permission_added_dangerous">Added, dangerous</string>
+    <string name="permission_removed">Removed</string>
     <string name="installer_oppo_related">OPPO related</string>
     <string name="installer_show_oem_special">Show OEM extra info</string>
     <string name="installer_show_oem_special_desc">Show OEM APK information in the install dialog. If an APK requires a newer Oplus OS SDK than this device has, show an error and disable installation.</string>

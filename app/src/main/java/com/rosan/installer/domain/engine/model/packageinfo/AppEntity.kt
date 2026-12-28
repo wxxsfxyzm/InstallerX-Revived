@@ -44,8 +44,11 @@ sealed interface AppEntity {
             ?.let { setOf(it) } ?: emptySet(),
         override val size: Long = data.getSize(),
         override val sourceType: DataType? = null,
-        // Get from AndroidManifest.xml
+        // Get from AndroidManifest.xml; null when the manifest was not parsed completely
         val permissions: List<String>? = null,
+        // Dangerous permissions declared by this package itself, which the platform
+        // cannot classify before the package is installed
+        val declaredDangerousPermissions: Set<String> = emptySet(),
         val signatureHash: String? = null,
         val signatureInfo: AppSignatureInfo? = null,
         val fileHash: String? = null,

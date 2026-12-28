@@ -116,6 +116,9 @@ class XApkStrategy(
                         var resolvedIcon = icon
                         var signatureInfo: AppSignatureInfo? = null
                         var parsedBase: AppEntity.BaseEntity? = null
+                        var parsedPermissions: List<String>? = null
+                        var parsedDeclaredDangerous: Set<String> = emptySet()
+                        var parsedTargetSdk: String? = null
 
                         // The JSON label does not replace resources needed for a missing container icon.
                         if (resolvedLabel.isNullOrBlank() || data.networkAppNameSource == NetworkAppNameSource.ApkResources ||
@@ -131,6 +134,9 @@ class XApkStrategy(
                                     resolvedIcon = parsedBase.icon
                                 }
                                 signatureInfo = parsedBase.signatureInfo
+                                parsedPermissions = parsedBase.permissions
+                                parsedDeclaredDangerous = parsedBase.declaredDangerousPermissions
+                                parsedTargetSdk = parsedBase.targetSdk
                                 // XAPK keeps the original entry entity for installation. A temporary
                                 // APK created solely for label/icon analysis is no longer needed.
                                 val parsedData = parsedBase.data
@@ -154,6 +160,16 @@ class XApkStrategy(
                             extra,
                         )
 
+                        if (parsedPermissions == null) {
+                            // Container metadata supplied label/icon, but permission
+                            // notices still need the base manifest
+                            apkParser.parseArchiveEntryMetadata(archive, entry, data, extra)?.let { metadata ->
+                                parsedPermissions = metadata.permissions
+                                parsedDeclaredDangerous = metadata.declaredDangerousPermissions
+                                parsedTargetSdk = metadata.targetSdk
+                            }
+                        }
+
                         if (signatureInfo == null && checkSignatures) {
                             signatureInfo = pendingApkSignatureAnalyzer.analyze(entryData, extra.cacheDirectory, checkSourceStamp = extra.checkSourceStamp)
                         }
@@ -166,10 +182,12 @@ class XApkStrategy(
                             versionName = manifest.versionName,
                             label = resolvedLabel,
                             icon = resolvedIcon,
-                            targetSdk = manifest.targetSdk,
+                            targetSdk = resolveXapkTargetSdk(manifest.targetSdk, parsedTargetSdk),
                             minSdk = manifest.minSdk,
                             arch = parsedArch,
                             architectures = parsedArchitectures,
+                            permissions = parsedPermissions,
+                            declaredDangerousPermissions = parsedDeclaredDangerous,
                             sourceType = extra.dataType,
                             signatureHash = signatureInfo?.primarySha256,
                             signatureInfo = signatureInfo,
@@ -236,3 +254,6 @@ private object FlexibleXapkVersionCodeSerializer : KSerializer<Long> {
         }
     }
 }
+
+/** Container JSON target SDK wins; the parsed base manifest is the fallback. */
+internal fun resolveXapkTargetSdk(manifestTargetSdk: String?, parsedTargetSdk: String?): String? = manifestTargetSdk?.takeIf { it.isNotBlank() } ?: parsedTargetSdk

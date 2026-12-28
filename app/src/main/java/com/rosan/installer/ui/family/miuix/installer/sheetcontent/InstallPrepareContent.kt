@@ -62,6 +62,8 @@ import com.rosan.installer.ui.feature.installer.InstallerViewAction
 import com.rosan.installer.ui.feature.installer.InstallerViewModel
 import com.rosan.installer.ui.feature.installer.mapper.InstallNoticeResources
 import com.rosan.installer.ui.feature.installer.mapper.InstallStateUiMapper
+import com.rosan.installer.ui.feature.installer.permissionListDescription
+import com.rosan.installer.ui.feature.installer.rememberPermissionChanges
 import com.rosan.installer.ui.miuix.widgets.MiuixInfoChipGroup
 import com.rosan.installer.ui.miuix.widgets.MiuixInstallerTipCard
 import com.rosan.installer.ui.miuix.widgets.MiuixNavigationItemWidget
@@ -356,6 +358,7 @@ fun InstallPrepareContent(
         installStateUiMapper.mapToUiState(domainState)
     }
     val notices = installStateResult.notices
+    val permissionChanges = rememberPermissionChanges(currentPackage)
     val buttonTextId = installStateResult.buttonTextId
 
     LazyColumn(
@@ -527,10 +530,10 @@ fun InstallPrepareContent(
                     colors = miuixSheetCardColors(),
                 ) {
                     // Permissions List
-                    if (rawBaseEntity?.permissions?.isNotEmpty() == true) {
+                    if (rawBaseEntity?.permissions?.isNotEmpty() == true || permissionChanges != null) {
                         MiuixNavigationItemWidget(
                             title = stringResource(R.string.permission_list),
-                            description = stringResource(R.string.permission_list_desc),
+                            description = permissionListDescription(permissionChanges),
                             // insideMargin = PaddingValues(12.dp),
                             onClick = { viewModel.dispatch(InstallerViewAction.ShowMiuixPermissionList) },
                         )

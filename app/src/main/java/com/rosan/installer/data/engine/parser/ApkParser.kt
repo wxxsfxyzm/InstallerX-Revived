@@ -212,6 +212,47 @@ class ApkParser(
     }
 
     /**
+     * Reads only the base APK manifest, without loading resources, icons, or
+     * signatures. Bundle strategies use this when container metadata already
+     * supplied the label and icon, so permission notices still have data.
+     * Nested APKs are streamed for AndroidManifest.xml instead of being copied
+     * to a temp file. Returns null when the metadata cannot be read, in which
+     * case no permission claim is made.
+     */
+    fun parseArchiveEntryMetadata(
+        zipFile: UnifiedZipFile,
+        entry: UnifiedZipEntry,
+        parentData: DataEntity.FileEntity,
+        extra: AnalyseExtraEntity,
+    ): AppEntity.BaseEntity? {
+        // Streaming a remote base APK just for notices would download it;
+        // keep the previous no-claim behavior for that source. This check
+        // must come first: a stored remote entry also resolves to a
+        // descriptor-backed entity, which would bypass a later guard.
+        if (isRemoteMetadataSource(parentData)) return null
+        val entryData = zipFile.toDataEntity(entry, parentData)
+        val metadataExtra = extra.copy(checkAppSignature = false)
+        return try {
+            val bytes = when (entryData) {
+                is DataEntity.FileDescriptorEntity ->
+                    unifiedZipFileProvider.open(entryData, allowLocalHeaderFallback = false).use { apk ->
+                        val manifest = apk.getEntry("AndroidManifest.xml")
+                            ?: throw IOException("Base APK has no AndroidManifest.xml")
+                        apk.openEntry(manifest).use { readBoundedManifest(it) }
+                    }
+
+                else -> zipFile.openEntry(entry).use { readStreamingApkManifest(it) }
+            }
+            parseManifestBytes(bytes, entryData, metadataExtra, archive = null) as? AppEntity.BaseEntity
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Timber.w(e, "ApkParser: Base metadata analysis failed for ${entry.name}")
+            null
+        }
+    }
+
+    /**
      * Lists native ABIs inside a nested APK without loading its manifest,
      * resources, or signatures. Returns null when the scan is disabled or the ZIP cannot be inspected,
      * so callers can treat the ABI set as unknown instead of native-free.
@@ -609,6 +650,8 @@ class ApkParser(
         var minSdk: String? = null
         var targetSdk: String? = null
         val permissions = mutableListOf<String>()
+        val declaredDangerousPermissions = mutableSetOf<String>()
+        var manifestComplete = true
         val signatureInfo = if (extra.checkAppSignature) {
             pendingApkSignatureAnalyzer.analyze(data, extra.cacheDirectory, zipFile, extra.checkSourceStamp)
         } else {
@@ -759,9 +802,39 @@ class ApkParser(
                                 }
                             }
 
-                            "uses-permission", "uses-permission-sdk-m" -> {
-                                manifestParser.getAndroidAttributeValue("name", android.R.attr.name)
-                                    ?.let { if (it.isNotBlank()) permissions.add(it) }
+                            "uses-permission", "uses-permission-sdk-23", "uses-permission-sdk-m" -> {
+                                // Match the platform filtering applied to the installed
+                                // app's requested permissions, so an unchanged update
+                                // does not report expired permissions as added
+                                val maxSdkVersion = manifestParser.getAndroidAttributeIntValue(
+                                    "maxSdkVersion",
+                                    android.R.attr.maxSdkVersion,
+                                    -1,
+                                )
+                                if (maxSdkVersion < 0 || maxSdkVersion >= Build.VERSION.SDK_INT) {
+                                    manifestParser.getAndroidAttributeValue("name", android.R.attr.name)
+                                        ?.let { if (it.isNotBlank()) permissions.add(it) }
+                                }
+                            }
+
+                            "permission" -> {
+                                // A custom dangerous permission cannot be classified by
+                                // the platform before this package is installed
+                                val protectionLevel = manifestParser.getAndroidAttributeValue(
+                                    "protectionLevel",
+                                    android.R.attr.protectionLevel,
+                                )
+                                val protectionLevelInt = manifestParser.getAndroidAttributeIntValue(
+                                    "protectionLevel",
+                                    android.R.attr.protectionLevel,
+                                    -1,
+                                )
+                                val isDangerous = protectionLevel?.split('|')?.any { it.trim() == "dangerous" } == true ||
+                                    (protectionLevelInt >= 0 && (protectionLevelInt and 0xf) == 1)
+                                if (isDangerous) {
+                                    manifestParser.getAndroidAttributeValue("name", android.R.attr.name)
+                                        ?.let { if (it.isNotBlank()) declaredDangerousPermissions.add(it) }
+                                }
                             }
                         }
 
@@ -779,6 +852,7 @@ class ApkParser(
             }
         } catch (e: Exception) {
             if (!e.isRecoverableManifestParseException() || packageName.isNullOrEmpty()) throw e
+            manifestComplete = false
             Timber.w(e, "ApkParser: Manifest parsing stopped early for $path. Optional manifest data may be incomplete.")
         }
 
@@ -818,7 +892,9 @@ class ApkParser(
                     selectBestArchitecture(it, deviceSupportedArchitectures())
                 } ?: Architecture.UNKNOWN,
                 architectures = architectures.orEmpty(),
-                permissions = permissions,
+                // A partially collected list would claim unparsed permissions as removed
+                permissions = if (manifestComplete) permissions else null,
+                declaredDangerousPermissions = declaredDangerousPermissions,
                 sourceType = extra.dataType,
                 signatureHash = signatureHash,
                 signatureInfo = signatureInfo,

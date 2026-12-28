@@ -816,6 +816,12 @@
     <string name="show_intelligent_suggestion_desc">安装失败时显示智能建议</string>
     <string name="permission_list">权限列表</string>
     <string name="permission_list_desc">查看应用请求的权限</string>
+    <string name="permission_list_added">新增 %1$d 项</string>
+    <string name="permission_list_removed">移除 %1$d 项</string>
+    <string name="permission_list_changed">新增 %1$d 项，移除 %2$d 项</string>
+    <string name="permission_added">新增</string>
+    <string name="permission_added_dangerous">新增，危险权限</string>
+    <string name="permission_removed">已移除</string>
     <string name="installer_oppo_related">OPPO 相关</string>
     <string name="installer_show_oem_special">展示 OEM 附加信息</string>
     <string name="installer_show_oem_special_desc">在安装对话框展示 OEM APK 附加信息。若应用要求的 Oplus OS SDK 版本高于设备版本，将显示错误并禁止安装。</string>
