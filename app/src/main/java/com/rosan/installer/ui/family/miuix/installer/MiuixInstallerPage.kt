@@ -9,7 +9,6 @@ import android.net.Uri
 import android.os.Build
 import android.os.PowerManager
 import android.provider.Settings
-import androidx.annotation.StringRes
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
@@ -20,7 +19,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -28,7 +26,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.rosan.installer.R
@@ -39,6 +36,9 @@ import com.rosan.installer.domain.engine.model.source.DataType
 import com.rosan.installer.domain.session.model.ConfirmationRequestType
 import com.rosan.installer.domain.session.repository.InstallerSessionRepository
 import com.rosan.installer.domain.settings.model.preferences.RootMode
+import com.rosan.installer.ui.family.miuix.installer.components.InstallerSheet
+import com.rosan.installer.ui.family.miuix.installer.components.InstallerSheetGlassMenuButton
+import com.rosan.installer.ui.family.miuix.installer.components.InstallerSheetIconButton
 import com.rosan.installer.ui.family.miuix.installer.components.rememberAppInfoState
 import com.rosan.installer.ui.family.miuix.installer.sheetcontent.InstallChoiceContent
 import com.rosan.installer.ui.family.miuix.installer.sheetcontent.InstallCompletedContent
@@ -61,7 +61,6 @@ import com.rosan.installer.ui.family.miuix.installer.sheetcontent.UninstallPrepa
 import com.rosan.installer.ui.family.miuix.installer.sheetcontent.UninstallSuccessContent
 import com.rosan.installer.ui.family.miuix.installer.sheetcontent.UninstallingContent
 import com.rosan.installer.ui.family.miuix.installer.sheetcontent.unarchiveErrorTitle
-import com.rosan.installer.ui.family.miuix.widgets.AppMiuixBackButton
 import com.rosan.installer.ui.feature.common.InstallerEventCollector
 import com.rosan.installer.ui.feature.installer.InstallerStage
 import com.rosan.installer.ui.feature.installer.InstallerViewAction
@@ -73,20 +72,15 @@ import com.rosan.installer.ui.miuix.widgets.DropdownItem
 import com.rosan.installer.ui.theme.InstallerTheme
 import com.rosan.installer.ui.theme.LocalInstallerColorScheme
 import com.rosan.installer.ui.theme.dynamicColorScheme
-import com.rosan.installer.ui.theme.miuixSheetColorDark
-import com.rosan.installer.ui.theme.miuixSheetColorLight
 import com.rosan.installer.ui.util.WindowBlurEffect
 import com.rosan.installer.ui.util.getSupportTitle
 import org.koin.androidx.compose.koinViewModel
 import org.koin.core.parameter.parametersOf
-import top.yukonga.miuix.kmp.basic.Icon
-import top.yukonga.miuix.kmp.basic.IconButton
+import top.yukonga.miuix.kmp.basic.DropdownItem as GlassMenuItem
 import top.yukonga.miuix.kmp.basic.ListPopupColumn
 import top.yukonga.miuix.kmp.basic.ListPopupDefaults
 import top.yukonga.miuix.kmp.basic.PopupPositionProvider
 import top.yukonga.miuix.kmp.theme.MiuixTheme
-import top.yukonga.miuix.kmp.theme.MiuixTheme.isDynamicColor
-import top.yukonga.miuix.kmp.window.WindowBottomSheet
 import top.yukonga.miuix.kmp.window.WindowListPopup
 
 @SuppressLint("UnusedContentLambdaTargetStateParameter")
@@ -256,23 +250,16 @@ fun MiuixInstallerPage(
                 useMonet = useMiuixMonet,
             ),
         ) {
-            WindowBottomSheet(
+            InstallerSheet(
                 show = showBottomSheet.value, // Always true as long as this page is composed.
-                backgroundColor = if (isDynamicColor) {
-                    MiuixTheme.colorScheme.surfaceContainerHigh
-                } else if (isDark) {
-                    miuixSheetColorDark
-                } else {
-                    miuixSheetColorLight
-                },
                 startAction = {
                     when (stage) {
                         is InstallerStage.Preparing,
                         is InstallerStage.InstallWaitingUnknownSource,
                         -> {
-                            AppMiuixBackButton(
+                            InstallerSheetIconButton(
                                 icon = AppMiuixIcons.Close,
-                                iconTint = MiuixTheme.colorScheme.onSurface,
+                                contentDescription = stringResource(R.string.back),
                                 onClick = {
                                     dismissSheet {
                                         viewModel.dispatch(InstallerViewAction.Cancel)
@@ -283,33 +270,34 @@ fun MiuixInstallerPage(
 
                         is InstallerStage.InstallChoice -> {
                             if (isApkChoice) {
-                                AppMiuixBackButton(
-                                    iconTint = MiuixTheme.colorScheme.onSurface,
+                                InstallerSheetIconButton(
+                                    icon = AppMiuixIcons.Back,
+                                    contentDescription = stringResource(R.string.back),
                                     onClick = backToTypeChoice,
                                 )
                             } else if (uiState.navigatedFromPrepareToChoice && !returnedToTypeChoice) {
                                 // Came from Prepare (re-selecting splits) -> Show Back icon, go back to Prepare
-                                AppMiuixBackButton(
+                                InstallerSheetIconButton(
                                     icon = AppMiuixIcons.Back,
-                                    iconTint = MiuixTheme.colorScheme.onSurface,
+                                    contentDescription = stringResource(R.string.back),
                                     onClick = { viewModel.dispatch(InstallerViewAction.InstallPrepare) },
                                 )
                             } else {
                                 // Initial choice or other origin -> Show Cancel icon, force close
-                                AppMiuixBackButton(
+                                InstallerSheetIconButton(
                                     icon = AppMiuixIcons.Close,
-                                    iconTint = MiuixTheme.colorScheme.onSurface,
+                                    contentDescription = stringResource(R.string.back),
                                     onClick = closeSheet,
                                 )
                             }
                         }
 
                         is InstallerStage.InstallConfirm -> {
-                            AppMiuixBackButton(
+                            InstallerSheetIconButton(
                                 icon = AppMiuixIcons.Close,
-                                iconTint = MiuixTheme.colorScheme.onSurface,
+                                contentDescription = stringResource(R.string.back),
                                 onClick = {
-                                    if (uiState.isConfirmationSubmitting) return@AppMiuixBackButton
+                                    if (uiState.isConfirmationSubmitting) return@InstallerSheetIconButton
                                     if (stage.isSelfSession) {
                                         viewModel.dispatch(InstallerViewAction.ApproveSession(stage.sessionId, false))
                                     } else {
@@ -333,9 +321,9 @@ fun MiuixInstallerPage(
                         is InstallerStage.AnalyseFailed,
                         is InstallerStage.ResolveFailed,
                         -> {
-                            AppMiuixBackButton(
+                            InstallerSheetIconButton(
                                 icon = AppMiuixIcons.Close,
-                                iconTint = MiuixTheme.colorScheme.onSurface,
+                                contentDescription = stringResource(R.string.back),
                                 onClick = {
                                     if (uiState.isDismissible) {
                                         dismissSheet {
@@ -347,9 +335,9 @@ fun MiuixInstallerPage(
                         }
 
                         is InstallerStage.InstallPrepare -> {
-                            AppMiuixBackButton(
+                            InstallerSheetIconButton(
                                 icon = if (showSettings || showPermissions || preparedFromTypeChoice) AppMiuixIcons.Back else AppMiuixIcons.Close,
-                                iconTint = MiuixTheme.colorScheme.onSurface,
+                                contentDescription = stringResource(R.string.back),
                                 onClick = {
                                     if (showSettings) {
                                         viewModel.dispatch(InstallerViewAction.HideMiuixSheetRightActionSettings)
@@ -367,9 +355,9 @@ fun MiuixInstallerPage(
                         }
 
                         is InstallerStage.InstallExtendedMenu -> {
-                            AppMiuixBackButton(
+                            InstallerSheetIconButton(
                                 icon = AppMiuixIcons.Back,
-                                iconTint = MiuixTheme.colorScheme.onSurface,
+                                contentDescription = stringResource(R.string.back),
                                 onClick = { viewModel.dispatch(InstallerViewAction.InstallPrepare) },
                             )
                         }
@@ -381,36 +369,30 @@ fun MiuixInstallerPage(
                     when (stage) {
                         is InstallerStage.InstallPrepare -> {
                             if (!showSettings && !showPermissions) {
-                                IconButton(onClick = {
-                                    viewModel.dispatch(InstallerViewAction.ShowMiuixSheetRightActionSettings)
-                                }) {
-                                    Icon(
-                                        imageVector = AppMiuixIcons.Settings,
-                                        tint = MiuixTheme.colorScheme.onSurface,
-                                        contentDescription = stringResource(R.string.installer_settings),
-                                    )
-                                }
+                                InstallerSheetIconButton(
+                                    icon = AppMiuixIcons.Settings,
+                                    contentDescription = stringResource(R.string.installer_settings),
+                                    onClick = { viewModel.dispatch(InstallerViewAction.ShowMiuixSheetRightActionSettings) },
+                                )
                             } else {
                                 Spacer(Modifier.size(48.dp))
                             }
                         }
 
                         is InstallerStage.InstallSuccess -> {
-                            IconButton(onClick = {
-                                if (packageName.isNotEmpty()) {
-                                    val intent = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS)
-                                        .setData(Uri.fromParts("package", packageName, null))
-                                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                                    context.startActivity(intent)
-                                }
-                                viewModel.dispatch(InstallerViewAction.Close)
-                            }) {
-                                Icon(
-                                    imageVector = AppMiuixIcons.Info,
-                                    tint = MiuixTheme.colorScheme.onSurface,
-                                    contentDescription = stringResource(R.string.installer_settings),
-                                )
-                            }
+                            InstallerSheetIconButton(
+                                icon = AppMiuixIcons.Info,
+                                contentDescription = stringResource(R.string.installer_settings),
+                                onClick = {
+                                    if (packageName.isNotEmpty()) {
+                                        val intent = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS)
+                                            .setData(Uri.fromParts("package", packageName, null))
+                                            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                                        context.startActivity(intent)
+                                    }
+                                    viewModel.dispatch(InstallerViewAction.Close)
+                                },
+                            )
                         }
 
                         is InstallerStage.InstallingModule -> {
@@ -429,7 +411,6 @@ fun MiuixInstallerPage(
                     }
                 },
                 title = sheetTitle, // DYNAMIC TITLE
-                insideMargin = DpSize(16.dp, 16.dp),
                 allowDismiss = uiState.isDismissible,
                 onDismissFinished = {
                     val action = pendingDismissAction.value
@@ -443,7 +424,7 @@ fun MiuixInstallerPage(
                             dismissSheet {
                                 viewModel.dispatch(InstallerViewAction.ApproveSession(stage.sessionId, false))
                             }
-                            return@WindowBottomSheet
+                            return@InstallerSheet
                         }
 
                         dismissSheet {
@@ -762,87 +743,62 @@ fun MiuixInstallerPage(
 }
 
 @Composable
-private fun RebootListPopup(
-    modifier: Modifier = Modifier,
-    alignment: PopupPositionProvider.Align = PopupPositionProvider.Align.TopEnd,
-    rootMode: RootMode,
-    onReboot: (String) -> Unit,
-) {
-    val showTopPopup = remember { mutableStateOf(false) }
-
-    IconButton(
-        modifier = modifier,
-        onClick = { showTopPopup.value = true },
-        holdDownState = showTopPopup.value,
-    ) {
-        Icon(
-            imageVector = AppMiuixIcons.Refresh,
-            contentDescription = stringResource(id = R.string.reboot),
-            tint = MiuixTheme.colorScheme.onBackground,
-        )
-    }
-
-    WindowListPopup(
-        show = showTopPopup.value,
-        popupPositionProvider = ListPopupDefaults.ContextMenuPositionProvider,
-        alignment = alignment,
-        onDismissRequest = { showTopPopup.value = false },
-    ) {
-        val context = LocalContext.current
-        val pm = context.getSystemService(Context.POWER_SERVICE) as PowerManager?
+private fun RebootListPopup(rootMode: RootMode, onReboot: (String) -> Unit) {
+    val context = LocalContext.current
+    val options = remember(context, rootMode) {
+        val powerManager = context.getSystemService(Context.POWER_SERVICE) as PowerManager?
 
         @Suppress("DEPRECATION")
         val isRebootingUserspaceSupported =
-            Build.VERSION.SDK_INT >= Build.VERSION_CODES.R && pm?.isRebootingUserspaceSupported == true
+            Build.VERSION.SDK_INT >= Build.VERSION_CODES.R && powerManager?.isRebootingUserspaceSupported == true
 
+        buildList {
+            add(R.string.reboot to "")
+            if (rootMode == RootMode.KernelSU) add(R.string.reboot_soft_reboot to "ksud_soft_reboot")
+            if (isRebootingUserspaceSupported) add(R.string.reboot_userspace to "userspace")
+            add(R.string.reboot_recovery to "recovery")
+            add(R.string.reboot_bootloader to "bootloader")
+            add(R.string.reboot_download to "download")
+            add(R.string.reboot_edl to "edl")
+        }
+    }
+
+    if (InstallerTheme.useMiuixOs4) {
+        InstallerSheetGlassMenuButton(
+            icon = AppMiuixIcons.Refresh,
+            contentDescription = stringResource(R.string.reboot),
+            items = options.map { (id, reason) ->
+                GlassMenuItem(text = stringResource(id), onClick = { onReboot(reason) })
+            },
+        )
+        return
+    }
+
+    var showPopup by remember { mutableStateOf(false) }
+    InstallerSheetIconButton(
+        icon = AppMiuixIcons.Refresh,
+        contentDescription = stringResource(R.string.reboot),
+        onClick = { showPopup = true },
+        holdDownState = showPopup,
+    )
+    WindowListPopup(
+        show = showPopup,
+        popupPositionProvider = ListPopupDefaults.ContextMenuPositionProvider,
+        alignment = PopupPositionProvider.Align.TopEnd,
+        onDismissRequest = { showPopup = false },
+    ) {
         ListPopupColumn {
-            val rebootOptions = remember {
-                val options = mutableListOf(
-                    Pair(R.string.reboot, ""),
-                    Pair(R.string.reboot_recovery, "recovery"),
-                    Pair(R.string.reboot_bootloader, "bootloader"),
-                    Pair(R.string.reboot_download, "download"),
-                    Pair(R.string.reboot_edl, "edl"),
-                )
-                if (isRebootingUserspaceSupported) {
-                    options.add(1, Pair(R.string.reboot_userspace, "userspace"))
-                }
-                if (rootMode == RootMode.KernelSU) {
-                    options.add(1, Pair(R.string.reboot_soft_reboot, "ksud_soft_reboot"))
-                }
-                options
-            }
-
-            rebootOptions.forEachIndexed { idx, (id, reason) ->
-                RebootDropdownItem(
-                    id = id,
-                    reason = reason,
-                    showTopPopup = showTopPopup,
-                    optionSize = rebootOptions.size,
-                    index = idx,
-                    onReboot = onReboot,
+            options.forEachIndexed { index, (id, reason) ->
+                DropdownItem(
+                    text = stringResource(id),
+                    optionSize = options.size,
+                    index = index,
+                    onSelectedIndexChange = {
+                        onReboot(reason)
+                        showPopup = false
+                    },
                 )
             }
         }
     }
-}
-
-@Composable
-private fun RebootDropdownItem(
-    @StringRes id: Int,
-    reason: String = "",
-    showTopPopup: MutableState<Boolean>,
-    optionSize: Int,
-    index: Int,
-    onReboot: (String) -> Unit,
-) {
-    DropdownItem(
-        text = stringResource(id),
-        optionSize = optionSize,
-        index = index,
-        onSelectedIndexChange = {
-            onReboot(reason)
-            showTopPopup.value = false
-        },
-    )
 }

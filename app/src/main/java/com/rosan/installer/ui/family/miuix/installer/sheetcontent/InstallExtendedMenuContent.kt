@@ -20,7 +20,6 @@ import androidx.compose.runtime.snapshots.SnapshotStateList
 import androidx.compose.runtime.toMutableStateList
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -29,6 +28,10 @@ import com.rosan.installer.domain.settings.model.app.NamedPackage
 import com.rosan.installer.domain.settings.model.config.Authorizer
 import com.rosan.installer.domain.settings.model.config.InstallerMode
 import com.rosan.installer.ui.core.icons.AppIcons
+import com.rosan.installer.ui.family.miuix.installer.components.InstallerSheetButton
+import com.rosan.installer.ui.family.miuix.installer.components.InstallerSheetButtonRole
+import com.rosan.installer.ui.family.miuix.installer.components.InstallerSheetCard
+import com.rosan.installer.ui.family.miuix.widgets.InstallerMiuixSpinnerPreference
 import com.rosan.installer.ui.feature.installer.InstallerViewAction
 import com.rosan.installer.ui.feature.installer.InstallerViewAction.SetInstaller
 import com.rosan.installer.ui.feature.installer.InstallerViewAction.SetTargetUser
@@ -38,13 +41,8 @@ import com.rosan.installer.ui.feature.installer.menu.ExtendedMenuEntity
 import com.rosan.installer.ui.feature.installer.menu.ExtendedMenuItemEntity
 import com.rosan.installer.ui.feature.installer.menu.InstallExtendedMenuAction
 import com.rosan.installer.ui.miuix.widgets.MiuixSwitchWidget
-import com.rosan.installer.ui.theme.miuixSheetCardColors
 import com.rosan.installer.ui.util.isGestureNavigation
-import top.yukonga.miuix.kmp.basic.ButtonDefaults
-import top.yukonga.miuix.kmp.basic.Card
 import top.yukonga.miuix.kmp.basic.DropdownItem
-import top.yukonga.miuix.kmp.basic.TextButton
-import top.yukonga.miuix.kmp.preference.WindowSpinnerPreference
 import top.yukonga.miuix.kmp.utils.overScrollVertical
 import top.yukonga.miuix.kmp.utils.scrollEndHaptic
 
@@ -158,10 +156,10 @@ fun InstallExtendedMenuContent(viewModel: InstallerViewModel) {
             horizontalArrangement = Arrangement.spacedBy(16.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            TextButton(
+            InstallerSheetButton(
                 onClick = { viewModel.dispatch(InstallerViewAction.InstallPrepare) },
                 text = stringResource(R.string.back),
-                colors = ButtonDefaults.textButtonColorsPrimary(),
+                role = InstallerSheetButtonRole.Primary,
                 modifier = Modifier.weight(1f),
             )
         }
@@ -180,9 +178,8 @@ private fun ExtendedMenuLazyList(
     availableUsers: Map<Int, String>,
     selectedUserId: Int,
 ) {
-    Card(
+    InstallerSheetCard(
         modifier = Modifier.fillMaxWidth(),
-        colors = miuixSheetCardColors(),
     ) {
         LazyColumn(
             modifier = Modifier
@@ -250,7 +247,7 @@ private fun ExtendedMenuLazyList(
                                 }
                             }
 
-                        WindowSpinnerPreference(
+                        InstallerMiuixSpinnerPreference(
                             title = stringResource(R.string.config_declare_installer),
                             items = unifiedEntries,
                             selectedIndex = selectedUnifiedIndex,
@@ -290,7 +287,7 @@ private fun ExtendedMenuLazyList(
                             userKeysSorted.indexOf(selectedUserId).coerceAtLeast(0)
                         }
 
-                        WindowSpinnerPreference(
+                        InstallerMiuixSpinnerPreference(
                             title = stringResource(R.string.config_target_user),
                             items = userEntries,
                             selectedIndex = selectedUserIndex,

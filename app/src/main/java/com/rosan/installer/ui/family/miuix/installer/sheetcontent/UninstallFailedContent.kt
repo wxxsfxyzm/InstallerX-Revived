@@ -20,13 +20,10 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.rosan.installer.R
 import com.rosan.installer.ui.family.miuix.installer.components.AppInfoSlot
 import com.rosan.installer.ui.family.miuix.installer.components.AppInfoState
+import com.rosan.installer.ui.family.miuix.installer.components.InstallerSheetButton
 import com.rosan.installer.ui.family.miuix.widgets.MiuixErrorTextBlock
 import com.rosan.installer.ui.feature.installer.InstallerViewModel
 import com.rosan.installer.ui.util.isGestureNavigation
-import top.yukonga.miuix.kmp.basic.ButtonDefaults
-import top.yukonga.miuix.kmp.basic.TextButton
-import top.yukonga.miuix.kmp.theme.MiuixTheme
-import top.yukonga.miuix.kmp.theme.MiuixTheme.isDynamicColor
 
 @Composable
 fun UninstallFailedContent(
@@ -63,13 +60,9 @@ fun UninstallFailedContent(
                 .navigationBarsPadding()
                 .padding(top = 24.dp, bottom = if (isGestureNavigation()) 24.dp else 0.dp),
         ) {
-            TextButton(
+            InstallerSheetButton(
                 onClick = onClose,
                 text = stringResource(R.string.close),
-                colors = ButtonDefaults.textButtonColors(
-                    color = if (isDynamicColor) MiuixTheme.colorScheme.secondaryContainerVariant else MiuixTheme.colorScheme.secondaryVariant,
-                    textColor = if (isDynamicColor) MiuixTheme.colorScheme.onSecondaryContainerVariant else MiuixTheme.colorScheme.onSecondaryVariant,
-                ),
                 modifier = Modifier.fillMaxWidth(),
             )
         }

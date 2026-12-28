@@ -30,6 +30,8 @@ import com.rosan.installer.domain.privileged.usecase.OpenLSPosedUseCase
 import com.rosan.installer.domain.settings.model.config.isPrivileged
 import com.rosan.installer.ui.family.miuix.installer.components.AppInfoSlot
 import com.rosan.installer.ui.family.miuix.installer.components.AppInfoState
+import com.rosan.installer.ui.family.miuix.installer.components.InstallerSheetButton
+import com.rosan.installer.ui.family.miuix.installer.components.InstallerSheetButtonRole
 import com.rosan.installer.ui.feature.installer.InstallerViewAction
 import com.rosan.installer.ui.feature.installer.InstallerViewModel
 import com.rosan.installer.ui.util.isGestureNavigation
@@ -38,11 +40,8 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.koin.compose.koinInject
-import top.yukonga.miuix.kmp.basic.ButtonDefaults
 import top.yukonga.miuix.kmp.basic.Text
-import top.yukonga.miuix.kmp.basic.TextButton
 import top.yukonga.miuix.kmp.theme.MiuixTheme
-import top.yukonga.miuix.kmp.theme.MiuixTheme.isDynamicColor
 
 @Composable
 fun InstallSuccessContent(
@@ -86,13 +85,9 @@ fun InstallSuccessContent(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                TextButton(
+                InstallerSheetButton(
                     text = stringResource(R.string.open_lsposed),
                     modifier = Modifier.weight(1f),
-                    colors = ButtonDefaults.textButtonColors(
-                        color = if (isDynamicColor) MiuixTheme.colorScheme.secondaryContainerVariant else MiuixTheme.colorScheme.secondaryVariant,
-                        textColor = if (isDynamicColor) MiuixTheme.colorScheme.onSecondaryContainerVariant else MiuixTheme.colorScheme.onSecondaryVariant,
-                    ),
                     onClick = {
                         viewModel.dispatch(InstallerViewAction.PrepareClose)
                         coroutineScope.launch(Dispatchers.IO) {
@@ -124,20 +119,16 @@ fun InstallSuccessContent(
                 } else {
                     null
                 }
-            TextButton(
+            InstallerSheetButton(
                 text = stringResource(R.string.finish),
                 modifier = Modifier.weight(1f),
-                colors = ButtonDefaults.textButtonColors(
-                    color = if (isDynamicColor) MiuixTheme.colorScheme.secondaryContainerVariant else MiuixTheme.colorScheme.secondaryVariant,
-                    textColor = if (isDynamicColor) MiuixTheme.colorScheme.onSecondaryContainerVariant else MiuixTheme.colorScheme.onSecondaryVariant,
-                ),
                 onClick = onClose,
             )
             if (intent != null) {
-                TextButton(
+                InstallerSheetButton(
                     text = stringResource(R.string.open),
                     modifier = Modifier.weight(1f),
-                    colors = ButtonDefaults.textButtonColorsPrimary(),
+                    role = InstallerSheetButtonRole.Primary,
                     onClick = {
                         viewModel.dispatch(InstallerViewAction.PrepareClose)
                         coroutineScope.launch(Dispatchers.IO) {

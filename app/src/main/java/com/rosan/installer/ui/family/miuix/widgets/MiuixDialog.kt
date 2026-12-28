@@ -35,6 +35,7 @@ import com.rosan.installer.R
 import com.rosan.installer.domain.settings.model.preferences.GithubUpdateChannel
 import com.rosan.installer.domain.settings.model.preferences.RootMode
 import com.rosan.installer.ui.miuix.widgets.MiuixErrorMessageSheet
+import com.rosan.installer.ui.theme.InstallerTheme
 import top.yukonga.miuix.kmp.basic.BasicComponent
 import top.yukonga.miuix.kmp.basic.ButtonDefaults
 import top.yukonga.miuix.kmp.basic.Card
@@ -43,6 +44,9 @@ import top.yukonga.miuix.kmp.basic.Icon
 import top.yukonga.miuix.kmp.basic.Text
 import top.yukonga.miuix.kmp.basic.TextButton
 import top.yukonga.miuix.kmp.basic.TextField
+import top.yukonga.miuix.kmp.glass.GlassDialog
+import top.yukonga.miuix.kmp.glass.GlassDialogButton
+import top.yukonga.miuix.kmp.glass.GlassDialogButtonRole
 import top.yukonga.miuix.kmp.icon.MiuixIcons
 import top.yukonga.miuix.kmp.icon.symbol.Close1
 import top.yukonga.miuix.kmp.icon.symbol.Ok
@@ -198,18 +202,46 @@ fun MiuixUninstallConfirmationDialog(
     onConfirm: () -> Unit,
     keepData: Boolean,
 ) {
+    val title = stringResource(R.string.suggestion_uninstall_alert_dialog_confirm_action)
+    val message = if (keepData) {
+        stringResource(R.string.suggestion_uninstall_alert_dialog_confirm_uninstall_keep_data_message)
+    } else {
+        stringResource(R.string.suggestion_uninstall_alert_dialog_confirm_uninstall_no_data_message)
+    }
+
+    if (InstallerTheme.useMiuixOs4) {
+        GlassDialog(
+            show = showState.value,
+            onDismissRequest = onDismiss,
+            backdrop = null,
+            title = title,
+            summary = message,
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                GlassDialogButton(onClick = onDismiss, modifier = Modifier.weight(1f)) {
+                    Text(text = stringResource(R.string.cancel), style = MiuixTheme.textStyles.button)
+                }
+                GlassDialogButton(
+                    onClick = onConfirm,
+                    modifier = Modifier.weight(1f),
+                    role = GlassDialogButtonRole.Destructive,
+                ) {
+                    Text(text = stringResource(R.string.confirm), style = MiuixTheme.textStyles.button)
+                }
+            }
+        }
+        return
+    }
+
     WindowDialog(
         show = showState.value,
         onDismissRequest = onDismiss,
-        title = stringResource(R.string.suggestion_uninstall_alert_dialog_confirm_action),
+        title = title,
         content = {
             Column {
-                val message = if (keepData) {
-                    stringResource(R.string.suggestion_uninstall_alert_dialog_confirm_uninstall_keep_data_message)
-                } else {
-                    stringResource(R.string.suggestion_uninstall_alert_dialog_confirm_uninstall_no_data_message)
-                }
-
                 Text(
                     text = message,
                     color = MiuixTheme.colorScheme.onSurface,

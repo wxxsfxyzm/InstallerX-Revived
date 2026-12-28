@@ -19,13 +19,12 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.rosan.installer.R
 import com.rosan.installer.core.device.model.Manufacturer
 import com.rosan.installer.core.env.DeviceConfig
+import com.rosan.installer.ui.family.miuix.installer.components.InstallerSheetCard
 import com.rosan.installer.ui.feature.installer.InstallerViewAction
 import com.rosan.installer.ui.feature.installer.InstallerViewModel
 import com.rosan.installer.ui.miuix.widgets.MiuixInstallerTipCard
 import com.rosan.installer.ui.miuix.widgets.MiuixSwitchWidget
-import com.rosan.installer.ui.theme.miuixSheetCardColors
 import com.rosan.installer.ui.util.isGestureNavigation
-import top.yukonga.miuix.kmp.basic.Card
 
 @Composable
 fun PrepareSettingsContent(viewModel: InstallerViewModel) {
@@ -46,9 +45,8 @@ fun PrepareSettingsContent(viewModel: InstallerViewModel) {
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         MiuixInstallerTipCard(stringResource(R.string.installer_temp_settings_tip))
-        Card(
+        InstallerSheetCard(
             modifier = Modifier.padding(top = 12.dp, bottom = 12.dp),
-            colors = miuixSheetCardColors(),
         ) {
             MiuixSwitchWidget(
                 title = stringResource(R.string.config_display_sdk_version),
@@ -93,9 +91,8 @@ fun PrepareSettingsContent(viewModel: InstallerViewModel) {
                 )
             }
         }
-        Card(
+        InstallerSheetCard(
             modifier = Modifier.padding(bottom = 6.dp),
-            colors = miuixSheetCardColors(),
         ) {
             MiuixSwitchWidget(
                 title = stringResource(R.string.lab_show_apk_path),

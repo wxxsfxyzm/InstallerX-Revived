@@ -23,17 +23,16 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.rosan.installer.R
 import com.rosan.installer.domain.engine.model.packageinfo.AppEntity
 import com.rosan.installer.domain.engine.model.packageinfo.sortedBest
+import com.rosan.installer.ui.family.miuix.installer.components.InstallerSheetButton
+import com.rosan.installer.ui.family.miuix.installer.components.InstallerSheetButtonRole
+import com.rosan.installer.ui.family.miuix.installer.components.InstallerSheetCard
 import com.rosan.installer.ui.feature.installer.InstallerViewModel
 import com.rosan.installer.ui.feature.installer.permissionDescription
 import com.rosan.installer.ui.feature.installer.permissionsWithChanges
 import com.rosan.installer.ui.feature.installer.rememberPermissionChanges
-import com.rosan.installer.ui.theme.miuixSheetCardColors
 import com.rosan.installer.ui.util.isGestureNavigation
 import com.rosan.installer.util.pm.getBestPermissionLabel
 import top.yukonga.miuix.kmp.basic.BasicComponent
-import top.yukonga.miuix.kmp.basic.ButtonDefaults
-import top.yukonga.miuix.kmp.basic.Card
-import top.yukonga.miuix.kmp.basic.TextButton
 
 @Composable
 fun InstallPreparePermissionContent(viewModel: InstallerViewModel, onBack: () -> Unit) {
@@ -59,12 +58,11 @@ fun InstallPreparePermissionContent(viewModel: InstallerViewModel, onBack: () ->
         modifier = Modifier.fillMaxWidth(),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Card(
+        InstallerSheetCard(
             modifier = Modifier
                 .fillMaxWidth()
                 .weight(1f, fill = false)
                 .padding(vertical = 6.dp),
-            colors = miuixSheetCardColors(),
         ) {
             LazyColumn {
                 items(permissionList) { permission ->
@@ -89,10 +87,10 @@ fun InstallPreparePermissionContent(viewModel: InstallerViewModel, onBack: () ->
             horizontalArrangement = Arrangement.spacedBy(16.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            TextButton(
+            InstallerSheetButton(
                 onClick = onBack,
                 text = stringResource(R.string.back),
-                colors = ButtonDefaults.textButtonColorsPrimary(),
+                role = InstallerSheetButtonRole.Primary,
                 modifier = Modifier.fillMaxWidth(),
             )
         }
