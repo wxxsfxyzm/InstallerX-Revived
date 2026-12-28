@@ -514,18 +514,6 @@
     <string name="installer_prepare_arch_info">Native libraries: %1$s</string>
     <string name="installer_prepare_arch_none_notice">This package contains no native libraries, so it is not tied to a CPU architecture.</string>
     <string name="installer_prepare_arch_changed_notice">The installed app runs with %1$s, which this package does not include. The architecture will change after this update.</string>
-    <plurals name="tag_permissions_added">
-        <item quantity="one">+%1$d permission</item>
-        <item quantity="other">+%1$d permissions</item>
-    </plurals>
-    <plurals name="tag_permissions_removed">
-        <item quantity="one">-%1$d permission</item>
-        <item quantity="other">-%1$d permissions</item>
-    </plurals>
-    <string name="tag_permissions_changed">+%1$d / -%2$d</string>
-    <string name="installer_prepare_permissions_added">New permissions compared with the installed app:</string>
-    <string name="installer_prepare_permissions_removed">Permissions removed compared with the installed app:</string>
-    <string name="installer_prepare_permission_dangerous">dangerous</string>
     <string name="installer_prepare_arch_32_notice">This app will run in 32-bit mode. This may increase memory usage or reduce performance on 64-bit devices</string>
     <string name="installer_prepare_arch_mismatch_notice">The app architecture (%1$s) does not match your device (%2$s). It will run via translation. Installation or execution is not guaranteed, and issues like overheating or crashes may occur</string>
     <string name="tag_identical">Identical</string>
@@ -848,6 +836,12 @@
     <string name="show_intelligent_suggestion_desc">Show smart suggestions on install failure</string>
     <string name="permission_list">Permission List</string>
     <string name="permission_list_desc">List of permissions requested by the package being installed</string>
+    <string name="permission_list_added">%1$d added</string>
+    <string name="permission_list_removed">%1$d removed</string>
+    <string name="permission_list_changed">%1$d added, %2$d removed</string>
+    <string name="permission_added">Added</string>
+    <string name="permission_added_dangerous">Added, dangerous</string>
+    <string name="permission_removed">Removed</string>
     <string name="installer_oppo_related">OPPO related</string>
     <string name="installer_show_oem_special">Show OEM extra info</string>
     <string name="installer_show_oem_special_desc">Show OEM APK information in the install dialog. If an APK requires a newer Oplus OS SDK than this device has, show an error and disable installation.</string>

@@ -41,6 +41,7 @@ import com.rosan.installer.domain.engine.repository.AppInstallerRepository
 import com.rosan.installer.domain.engine.repository.ModuleInstallerRepository
 import com.rosan.installer.domain.engine.usecase.AnalyzeInstallStateUseCase
 import com.rosan.installer.domain.engine.usecase.AnalyzePackageUseCase
+import com.rosan.installer.domain.engine.usecase.AnalyzePermissionChangesUseCase
 import com.rosan.installer.domain.engine.usecase.ApproveSessionUseCase
 import com.rosan.installer.domain.engine.usecase.ClearAppIconCacheUseCase
 import com.rosan.installer.domain.engine.usecase.GetAppIconColorUseCase
@@ -99,6 +100,7 @@ val engineModule = module {
     // UseCases
     factoryOf(::AnalyzeInstallStateUseCase)
     factoryOf(::AnalyzePackageUseCase)
+    factoryOf(::AnalyzePermissionChangesUseCase)
     factoryOf(::ApproveSessionUseCase)
     factoryOf(::GetSessionConfirmationDetailsUseCase)
     factoryOf(::ProcessInstallationUseCase)
