@@ -70,6 +70,7 @@ import com.rosan.installer.ui.feature.installer.rememberPermissionChanges
 import com.rosan.installer.ui.miuix.widgets.MiuixInfoChipGroup
 import com.rosan.installer.ui.miuix.widgets.MiuixInstallerTipCard
 import com.rosan.installer.ui.miuix.widgets.MiuixNavigationItemWidget
+import com.rosan.installer.ui.theme.InstallerTheme
 import com.rosan.installer.ui.util.formatSize
 import com.rosan.installer.ui.util.isGestureNavigation
 import com.rosan.installer.util.toast
@@ -381,6 +382,7 @@ fun InstallPrepareContent(
                 confirmLabel = stringResource(R.string.confirm),
                 modifier = Modifier.padding(horizontal = 24.dp, vertical = 4.dp),
                 notices = notices,
+                useGlass = InstallerTheme.useMiuixOs4,
             )
         }
         item {

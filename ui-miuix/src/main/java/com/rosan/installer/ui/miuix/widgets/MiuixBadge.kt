@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -37,6 +36,8 @@ import com.rosan.installer.ui.core.widgets.chip.resolveLiveNotice
 import top.yukonga.miuix.kmp.basic.Surface
 import top.yukonga.miuix.kmp.basic.Text
 import top.yukonga.miuix.kmp.basic.TextButton
+import top.yukonga.miuix.kmp.glass.GlassDialog
+import top.yukonga.miuix.kmp.glass.GlassDialogButton
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 import top.yukonga.miuix.kmp.window.WindowDialog
 
@@ -73,8 +74,18 @@ fun MiuixBadge(
     }
 }
 
+/**
+ * Chips that open a dialog with the full notice when clicked.
+ *
+ * @param useGlass Shows the OS4 glass dialog. It needs a Miuix Scaffold in the same window as its host.
+ */
 @Composable
-fun MiuixInfoChipGroup(modifier: Modifier = Modifier, notices: List<NoticeModel>, confirmLabel: String) {
+fun MiuixInfoChipGroup(
+    modifier: Modifier = Modifier,
+    notices: List<NoticeModel>,
+    confirmLabel: String,
+    useGlass: Boolean = false,
+) {
     var selectedNotice by remember { mutableStateOf<NoticeModel?>(null) }
     val showDialog = remember { mutableStateOf(false) }
     val liveNotice = notices.resolveLiveNotice(selectedNotice)
@@ -112,41 +123,58 @@ fun MiuixInfoChipGroup(modifier: Modifier = Modifier, notices: List<NoticeModel>
     }
 
     if (liveNotice != null) {
-        WindowDialog(
-            show = showDialog.value,
-            title = liveNotice.shortLabel,
-            titleColor = liveNotice.color,
-            onDismissRequest = {
-                showDialog.value = false
-            },
-            onDismissFinished = {
-                selectedNotice = null
-            },
-            content = {
-                Column {
-                    SelectionContainer(
-                        modifier = Modifier
-                            .heightIn(max = 360.dp)
-                            .verticalScroll(rememberScrollState()),
-                    ) {
-                        Text(
-                            text = liveNotice.fullDescription,
-                            color = MiuixTheme.colorScheme.onSurface,
-                        )
-                    }
-                    Spacer(modifier = Modifier.height(24.dp))
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    ) {
-                        TextButton(
-                            modifier = Modifier.weight(1f),
-                            text = confirmLabel,
-                            onClick = { showDialog.value = false },
-                        )
+        val onDismissRequest = { showDialog.value = false }
+        val onDismissFinished = { selectedNotice = null }
+
+        if (useGlass) {
+            GlassDialog(
+                show = showDialog.value,
+                backdrop = null,
+                title = liveNotice.shortLabel,
+                titleColor = liveNotice.color,
+                onDismissRequest = onDismissRequest,
+                onDismissFinished = onDismissFinished,
+            ) {
+                NoticeDialogContent(liveNotice.fullDescription) {
+                    GlassDialogButton(onClick = onDismissRequest, modifier = Modifier.fillMaxWidth()) {
+                        Text(text = confirmLabel, style = MiuixTheme.textStyles.button)
                     }
                 }
-            },
-        )
+            }
+        } else {
+            WindowDialog(
+                show = showDialog.value,
+                title = liveNotice.shortLabel,
+                titleColor = liveNotice.color,
+                onDismissRequest = onDismissRequest,
+                onDismissFinished = onDismissFinished,
+            ) {
+                NoticeDialogContent(liveNotice.fullDescription) {
+                    TextButton(
+                        modifier = Modifier.fillMaxWidth(),
+                        text = confirmLabel,
+                        onClick = onDismissRequest,
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun NoticeDialogContent(description: String, confirmButton: @Composable () -> Unit) {
+    Column {
+        SelectionContainer(
+            modifier = Modifier
+                .heightIn(max = 360.dp)
+                .verticalScroll(rememberScrollState()),
+        ) {
+            Text(
+                text = description,
+                color = MiuixTheme.colorScheme.onSurface,
+            )
+        }
+        Spacer(modifier = Modifier.height(24.dp))
+        confirmButton()
     }
 }
