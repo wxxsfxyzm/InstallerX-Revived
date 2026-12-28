@@ -151,12 +151,6 @@ fun MiuixThemeSettingsPage(
                                     viewModel.dispatch(ThemeSettingsAction.SetThemeMode(newMode))
                                 },
                             )
-                            MiuixSwitchWidget(
-                                title = stringResource(R.string.theme_settings_use_amoled),
-                                description = stringResource(R.string.theme_settings_use_amoled_desc),
-                                checked = uiState.useAmoled,
-                                onCheckedChange = { viewModel.dispatch(ThemeSettingsAction.SetUseAmoled(it)) },
-                            )
                             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
                                 MiuixSwitchWidget(
                                     title = stringResource(R.string.theme_settings_use_blur),
@@ -173,6 +167,19 @@ fun MiuixThemeSettingsPage(
                                     viewModel.dispatch(ThemeSettingsAction.SetUseMiuixMonet(it))
                                 },
                             )
+                            // The default Miuix palette already uses a pure black background in dark mode.
+                            AnimatedVisibility(
+                                visible = uiState.miuixOptions.useMonet,
+                                enter = fadeIn() + expandVertically(),
+                                exit = fadeOut() + shrinkVertically(),
+                            ) {
+                                MiuixSwitchWidget(
+                                    title = stringResource(R.string.theme_settings_use_amoled),
+                                    description = stringResource(R.string.theme_settings_use_amoled_desc),
+                                    checked = uiState.useAmoled,
+                                    onCheckedChange = { viewModel.dispatch(ThemeSettingsAction.SetUseAmoled(it)) },
+                                )
+                            }
                             AnimatedVisibility(
                                 visible = uiState.miuixOptions.useMonet,
                                 enter = fadeIn() + expandVertically(),
