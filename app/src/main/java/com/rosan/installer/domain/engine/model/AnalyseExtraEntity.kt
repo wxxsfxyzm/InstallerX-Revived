@@ -9,6 +9,7 @@ import com.rosan.installer.domain.engine.model.source.DataType
  * @param isModuleFlashEnabled Whether module flash is enabled.
  * @param checkAppSignature Whether APK signatures should be analysed.
  * @param checkSourceStamp Whether source stamp information should be included in signature analysis.
+ * @param scanNestedArchitectures Whether APKs inside containers should be scanned for native libraries.
  */
 data class AnalyseExtraEntity(
     val cacheDirectory: String,
@@ -16,4 +17,5 @@ data class AnalyseExtraEntity(
     val isModuleFlashEnabled: Boolean = false,
     val checkAppSignature: Boolean = true,
     val checkSourceStamp: Boolean = true,
+    val scanNestedArchitectures: Boolean = true,
 )

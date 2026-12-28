@@ -21,6 +21,7 @@ data class InstallerViewSettings(
     val checkAppSignature: Boolean = true,
     val showSignatureInfoOnMatch: Boolean = false,
     val showSignatureDetails: Boolean = false,
+    val showArchitectureInfo: Boolean = true,
     val detectXposedModule: Boolean = true,
     val quickOpenLSPosed: Boolean = true,
     // Lab

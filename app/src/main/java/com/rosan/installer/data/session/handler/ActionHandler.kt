@@ -374,11 +374,16 @@ class ActionHandler(override val scope: CoroutineScope, override val session: In
         val checkSourceStamp = appSettingsRepo.getBoolean(BooleanSetting.CheckSourceStamp, true).first()
         Timber.d("[id=$sessionId] Source stamp analysis enabled: $checkSourceStamp")
 
+        val scanNestedArchitectures = appSettingsRepo.getBoolean(BooleanSetting.ShowArchitectureInfo, true).first() &&
+            appSettingsRepo.getBoolean(BooleanSetting.ScanBundleArchitectures, true).first()
+        Timber.d("[id=$sessionId] Nested architecture scan enabled: $scanNestedArchitectures")
+
         val extra = AnalyseExtraEntity(
             cacheDirectory = cacheDirectory,
             isModuleFlashEnabled = isModuleEnabled,
             checkAppSignature = checkAppSignature,
             checkSourceStamp = checkSourceStamp,
+            scanNestedArchitectures = scanNestedArchitectures,
         )
 
         val materializedSources = mutableSetOf<AnalysisMaterializationKey>()

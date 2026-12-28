@@ -10,9 +10,9 @@ import kotlin.test.assertNull
 class NoticeSelectionTest {
     @Test
     fun `open dialog resolves the latest matching notice`() {
-        val stale = NoticeModel("+1 / -1", "New permissions:\n- android.permission.CAMERA", Color.Gray)
+        val stale = NoticeModel("arm64-v8a", "Native libraries: arm64-v8a", Color.Blue)
         val live = stale.copy(
-            fullDescription = "New permissions:\n- android.permission.CAMERA (dangerous)",
+            fullDescription = "Native libraries: arm64-v8a\n\nThe installed app runs with armeabi-v7a.",
         )
         val notices = listOf(
             NoticeModel("SDK", "System SDK lower than app requires", Color.Red),
@@ -21,14 +21,14 @@ class NoticeSelectionTest {
 
         assertEquals(live, notices.resolveLiveNotice(stale))
         assertEquals(
-            "New permissions:\n- android.permission.CAMERA (dangerous)",
+            "Native libraries: arm64-v8a\n\nThe installed app runs with armeabi-v7a.",
             notices.resolveLiveNotice(stale)?.fullDescription,
         )
     }
 
     @Test
     fun `dialog selection closes when the matching notice disappears`() {
-        val selected = NoticeModel("+1 permission", "New permissions", Color.Gray)
+        val selected = NoticeModel("arm64-v8a", "Native libraries: arm64-v8a", Color.Blue)
         assertNull(emptyList<NoticeModel>().resolveLiveNotice(selected))
         assertNull(
             listOf(NoticeModel("SDK", "System SDK lower than app requires", Color.Red))

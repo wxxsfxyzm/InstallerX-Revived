@@ -249,6 +249,37 @@ fun InstallerGlobalSettingsPage(useBlur: Boolean, viewModel: InstallerSettingsVi
                 }
             }
 
+            // --- Architecture Detection ---
+            item {
+                SegmentedColumn(
+                    title = stringResource(R.string.installer_settings_architecture_detection),
+                ) {
+                    item {
+                        SwitchWidget(
+                            icon = AppIcons.Info,
+                            title = stringResource(R.string.config_show_architecture_info),
+                            description = stringResource(R.string.config_show_architecture_info_desc),
+                            checked = uiState.showArchitectureInfo,
+                            onCheckedChange = {
+                                viewModel.dispatch(InstallerSettingsAction.ChangeShowArchitectureInfo(it))
+                            },
+                        )
+                    }
+
+                    item(animatedVisibility = uiState.showArchitectureInfo) {
+                        SwitchWidget(
+                            icon = AppIcons.Info,
+                            title = stringResource(R.string.config_scan_bundle_architectures),
+                            description = stringResource(R.string.config_scan_bundle_architectures_desc),
+                            checked = uiState.scanBundleArchitectures,
+                            onCheckedChange = {
+                                viewModel.dispatch(InstallerSettingsAction.ChangeScanBundleArchitectures(it))
+                            },
+                        )
+                    }
+                }
+            }
+
             // --- Group 3: Xposed Detection ---
             item {
                 SegmentedColumn(

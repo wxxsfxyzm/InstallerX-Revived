@@ -208,6 +208,11 @@ fun InstallPrepareContent(
     val textArch32 = stringResource(R.string.installer_prepare_arch_32_notice)
     val tagEmulated = stringResource(R.string.tag_arch_emulated)
     val textArchMismatch = stringResource(R.string.installer_prepare_arch_mismatch_notice)
+    val tagArchUniversal = stringResource(R.string.tag_arch_universal)
+    val tagArchNone = stringResource(R.string.tag_arch_none)
+    val textArchInfo = stringResource(R.string.installer_prepare_arch_info)
+    val textArchNone = stringResource(R.string.installer_prepare_arch_none_notice)
+    val textArchChanged = stringResource(R.string.installer_prepare_arch_changed_notice)
     val tagPermissionsChanged = stringResource(R.string.tag_permissions_changed)
     val androidResources = context.resources
     val textPermissionsAdded = stringResource(R.string.installer_prepare_permissions_added)
@@ -288,6 +293,11 @@ fun InstallPrepareContent(
             textArch32 = textArch32,
             tagEmulated = tagEmulated,
             textArchMismatchFormat = textArchMismatch,
+            tagArchUniversal = tagArchUniversal,
+            tagArchNone = tagArchNone,
+            textArchInfoFormat = textArchInfo,
+            textArchNone = textArchNone,
+            textArchChangedFormat = textArchChanged,
             tagPermissionsAdded = { count ->
                 androidResources.getQuantityString(R.plurals.tag_permissions_added, count, count)
             },
@@ -339,6 +349,7 @@ fun InstallPrepareContent(
         checkAppSignature,
         settings.showSignatureInfoOnMatch,
         settings.showSignatureDetails,
+        settings.showArchitectureInfo,
         settings.detectXposedModule,
         checkOplusOsdk,
         deviceOplusOsdkVersion,
@@ -359,6 +370,7 @@ fun InstallPrepareContent(
             checkAppSignature = checkAppSignature,
             showSignatureInfoOnMatch = settings.showSignatureInfoOnMatch,
             showSignatureDetails = settings.showSignatureDetails,
+            showArchitectureInfo = settings.showArchitectureInfo,
             detectXposedModule = settings.detectXposedModule,
             dangerousPermissions = dangerousPermissions,
         )

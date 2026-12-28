@@ -31,6 +31,7 @@ import com.rosan.installer.ui.miuix.widgets.MiuixNavigationItemWidget
 import com.rosan.installer.ui.theme.miuixSheetCardColors
 import com.rosan.installer.ui.util.isGestureNavigation
 import com.rosan.installer.ui.util.rememberErrorSuggestions
+import com.rosan.installer.util.isAuthorizerUnavailable
 import top.yukonga.miuix.kmp.basic.ButtonDefaults
 import top.yukonga.miuix.kmp.basic.Card
 import top.yukonga.miuix.kmp.basic.SmallTitle
@@ -70,6 +71,7 @@ fun InstallFailedContent(
                 .fillMaxWidth()
                 .navigationBarsPadding()
                 .padding(top = 8.dp, bottom = if (isGestureNavigation()) 24.dp else 0.dp),
+            horizontalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             TextButton(
                 onClick = onClose,
@@ -78,8 +80,18 @@ fun InstallFailedContent(
                     color = if (isDynamicColor) MiuixTheme.colorScheme.secondaryContainerVariant else MiuixTheme.colorScheme.secondaryVariant,
                     textColor = if (isDynamicColor) MiuixTheme.colorScheme.onSecondaryContainerVariant else MiuixTheme.colorScheme.onSecondaryVariant,
                 ),
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.weight(1f),
             )
+            // Retrying an unavailable authorizer is a basic action, not a smart suggestion.
+            // Keep it next to Close, and skip biometrics because this session already authenticated.
+            if (currentError.isAuthorizerUnavailable()) {
+                TextButton(
+                    onClick = { viewModel.dispatch(InstallerViewAction.Install(triggerAuth = false)) },
+                    text = stringResource(R.string.retry),
+                    colors = ButtonDefaults.textButtonColorsPrimary(),
+                    modifier = Modifier.weight(1f),
+                )
+            }
         }
     }
 }

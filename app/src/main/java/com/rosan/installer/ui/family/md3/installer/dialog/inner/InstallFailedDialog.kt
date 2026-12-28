@@ -57,8 +57,7 @@ fun installFailedDialog(viewModel: InstallerViewModel): DialogParams {
                 ErrorTextBlock(
                     currentError,
                     suggestions = {
-                        // Retrying an unavailable authorizer is a basic action, not a smart suggestion.
-                        if (viewSettings.showSmartSuggestion || currentError.isAuthorizerUnavailable()) {
+                        if (viewSettings.showSmartSuggestion) {
                             ErrorSuggestions(
                                 error = currentError,
                                 viewModel = viewModel,
@@ -71,11 +70,22 @@ fun installFailedDialog(viewModel: InstallerViewModel): DialogParams {
         buttons = dialogButtons(
             DialogParamsType.InstallerInstallFailed.id,
         ) {
-            listOf(
-                DialogButton(stringResource(R.string.close)) {
-                    viewModel.dispatch(InstallerViewAction.Close)
-                },
-            )
+            buildList {
+                // Retrying an unavailable authorizer is a basic action, not a smart suggestion.
+                // Keep it next to Close, and skip biometrics because this session already authenticated.
+                if (currentError.isAuthorizerUnavailable()) {
+                    add(
+                        DialogButton(stringResource(R.string.retry)) {
+                            viewModel.dispatch(InstallerViewAction.Install(triggerAuth = false))
+                        },
+                    )
+                }
+                add(
+                    DialogButton(stringResource(R.string.close)) {
+                        viewModel.dispatch(InstallerViewAction.Close)
+                    },
+                )
+            }
         },
     )
 }
