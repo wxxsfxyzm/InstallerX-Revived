@@ -31,7 +31,7 @@ import com.rosan.installer.ui.miuix.widgets.MiuixNavigationItemWidget
 import com.rosan.installer.ui.theme.miuixSheetCardColors
 import com.rosan.installer.ui.util.isGestureNavigation
 import com.rosan.installer.ui.util.rememberErrorSuggestions
-import com.rosan.installer.util.isAuthorizerUnavailable
+import com.rosan.installer.util.isInstallRetryable
 import top.yukonga.miuix.kmp.basic.ButtonDefaults
 import top.yukonga.miuix.kmp.basic.Card
 import top.yukonga.miuix.kmp.basic.SmallTitle
@@ -82,9 +82,9 @@ fun InstallFailedContent(
                 ),
                 modifier = Modifier.weight(1f),
             )
-            // Retrying an unavailable authorizer is a basic action, not a smart suggestion.
+            // Retrying is a basic action, not a smart suggestion.
             // Keep it next to Close, and skip biometrics because this session already authenticated.
-            if (currentError.isAuthorizerUnavailable()) {
+            if (currentError.isInstallRetryable()) {
                 TextButton(
                     onClick = { viewModel.dispatch(InstallerViewAction.Install(triggerAuth = false)) },
                     text = stringResource(R.string.retry),
