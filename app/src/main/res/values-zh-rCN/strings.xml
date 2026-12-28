@@ -192,6 +192,11 @@
     <string name="config_show_signature_info_on_match_desc">签名一致或全新安装时，也在安装界面显示签名提示</string>
     <string name="config_show_signature_details">显示签名详情</string>
     <string name="config_show_signature_details_desc">在签名提示中显示证书摘要、已验证签名方案、警告和错误</string>
+    <string name="installer_settings_architecture_detection">架构检测</string>
+    <string name="config_show_architecture_info">显示应用架构</string>
+    <string name="config_show_architecture_info_desc">显示安装包包含的原生架构，并在更新会去掉当前架构时提醒。</string>
+    <string name="config_scan_bundle_architectures">分析拆分包架构</string>
+    <string name="config_scan_bundle_architectures_desc">扫描 APKM、XAPK 和 APKS 内的 APK。如果其中的 APK 经过压缩，解析大文件可能会变慢。关闭后，架构信息可能缺失或不完整。</string>
     <string name="config_detect_xposed_module">Xposed 模块检测</string>
     <string name="config_detect_xposed_module_desc">开启后可以检测 Xposed 模块并显示相关信息</string>
     <string name="config_quick_open_lsposed">快捷打开 LSPosed</string>
@@ -491,6 +496,11 @@
     <string name="installer_prepare_aosp_signature">这个软件包使用了 AOSP 签名\n\n密钥：%1$s</string>
     <string name="tag_arch_32">32位应用</string>
     <string name="tag_arch_emulated">架构转译</string>
+    <string name="tag_arch_universal">多架构</string>
+    <string name="tag_arch_none">无原生代码</string>
+    <string name="installer_prepare_arch_info">原生库：%1$s</string>
+    <string name="installer_prepare_arch_none_notice">此安装包不包含原生库，不绑定特定 CPU 架构。</string>
+    <string name="installer_prepare_arch_changed_notice">已安装应用使用 %1$s 运行，而此安装包不包含该架构，更新后架构将发生变化。</string>
     <string name="installer_prepare_arch_32_notice">此应用将以 32 位模式运行。在 64 位设备上，这可能会增加内存消耗或降低性能</string>
     <string name="installer_prepare_arch_mismatch_notice">应用架构 (%1$s) 与本机 (%2$s) 不匹配，将需要转译。不保证能成功安装或运行，且可能会导致发热增加或闪退</string>
     <string name="tag_identical">相同</string>
@@ -806,6 +816,12 @@
     <string name="show_intelligent_suggestion_desc">安装失败时显示智能建议</string>
     <string name="permission_list">权限列表</string>
     <string name="permission_list_desc">查看应用请求的权限</string>
+    <string name="permission_list_added">新增 %1$d 项</string>
+    <string name="permission_list_removed">移除 %1$d 项</string>
+    <string name="permission_list_changed">新增 %1$d 项，移除 %2$d 项</string>
+    <string name="permission_added">新增</string>
+    <string name="permission_added_dangerous">新增，危险权限</string>
+    <string name="permission_removed">已移除</string>
     <string name="installer_oppo_related">OPPO 相关</string>
     <string name="installer_show_oem_special">展示 OEM 附加信息</string>
     <string name="installer_show_oem_special_desc">在安装对话框展示 OEM APK 附加信息。若应用要求的 Oplus OS SDK 版本高于设备版本，将显示错误并禁止安装。</string>
@@ -966,6 +982,8 @@
     <string name="lab_mi_island_countdown_desc">设置 XMSF 断网时长。仅对 Shizuku 生效。请仅在明确影响时修改！</string>
     <string name="lab_tap_icon_to_share">点击图标分享安装包</string>
     <string name="lab_tap_icon_to_share_desc">在安装准备界面点击应用图标即可分享安装包</string>
+    <string name="analyzer_settings">分析器设置</string>
+    <string name="analyzer_settings_desc">设置解析安装包时检查和显示哪些信息</string>
     <string name="notification_settings">通知设置</string>
     <string name="notification_settings_desc">自定义安装进度通知的展示效果</string>
     <string name="notification_style">通知样式</string>

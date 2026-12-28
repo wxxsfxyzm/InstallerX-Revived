@@ -19,6 +19,7 @@ import com.rosan.installer.data.engine.parser.strategy.SingleApkStrategy
 import com.rosan.installer.data.engine.parser.strategy.XApkStrategy
 import com.rosan.installer.data.engine.provider.InstalledAppInfoProviderImpl
 import com.rosan.installer.data.engine.provider.InstalledModuleInfoProviderImpl
+import com.rosan.installer.data.engine.provider.SplitPermissionRulesProviderImpl
 import com.rosan.installer.data.engine.repository.AnalyserRepositoryImpl
 import com.rosan.installer.data.engine.repository.AppIconRepositoryImpl
 import com.rosan.installer.data.engine.repository.AppInstallerRepositoryImpl
@@ -33,12 +34,14 @@ import com.rosan.installer.data.engine.signature.SignatureMatcher
 import com.rosan.installer.domain.engine.provider.InstalledAppInfoProvider
 import com.rosan.installer.domain.engine.provider.InstalledModuleInfoProvider
 import com.rosan.installer.domain.engine.provider.InstalledPackageSignatureProvider
+import com.rosan.installer.domain.engine.provider.SplitPermissionRulesProvider
 import com.rosan.installer.domain.engine.repository.AnalyserRepository
 import com.rosan.installer.domain.engine.repository.AppIconRepository
 import com.rosan.installer.domain.engine.repository.AppInstallerRepository
 import com.rosan.installer.domain.engine.repository.ModuleInstallerRepository
 import com.rosan.installer.domain.engine.usecase.AnalyzeInstallStateUseCase
 import com.rosan.installer.domain.engine.usecase.AnalyzePackageUseCase
+import com.rosan.installer.domain.engine.usecase.AnalyzePermissionChangesUseCase
 import com.rosan.installer.domain.engine.usecase.ApproveSessionUseCase
 import com.rosan.installer.domain.engine.usecase.ClearAppIconCacheUseCase
 import com.rosan.installer.domain.engine.usecase.GetAppIconColorUseCase
@@ -86,6 +89,7 @@ val engineModule = module {
     singleOf(::PackagePreprocessor)
     singleOf(::InstalledAppInfoProviderImpl) { bind<InstalledAppInfoProvider>() }
     singleOf(::InstalledModuleInfoProviderImpl) { bind<InstalledModuleInfoProvider>() }
+    singleOf(::SplitPermissionRulesProviderImpl) { bind<SplitPermissionRulesProvider>() }
 
     // Repositories
     singleOf(::AppIconRepositoryImpl) { bind<AppIconRepository>() }
@@ -96,6 +100,7 @@ val engineModule = module {
     // UseCases
     factoryOf(::AnalyzeInstallStateUseCase)
     factoryOf(::AnalyzePackageUseCase)
+    factoryOf(::AnalyzePermissionChangesUseCase)
     factoryOf(::ApproveSessionUseCase)
     factoryOf(::GetSessionConfirmationDetailsUseCase)
     factoryOf(::ProcessInstallationUseCase)

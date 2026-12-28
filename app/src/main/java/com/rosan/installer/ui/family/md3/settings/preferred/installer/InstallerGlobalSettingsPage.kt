@@ -162,6 +162,15 @@ fun InstallerGlobalSettingsPage(useBlur: Boolean, viewModel: InstallerSettingsVi
 
                     item {
                         NavigationItemWidget(
+                            icon = AppIcons.Search,
+                            title = stringResource(R.string.analyzer_settings),
+                            description = stringResource(R.string.analyzer_settings_desc),
+                            onClick = { navigator.push(Route.AnalyzerSettings) },
+                        )
+                    }
+
+                    item {
+                        NavigationItemWidget(
                             icon = AppIcons.Authorizer,
                             title = stringResource(R.string.authorizer_customization),
                             description = stringResource(R.string.authorizer_customization_desc),
@@ -182,113 +191,7 @@ fun InstallerGlobalSettingsPage(useBlur: Boolean, viewModel: InstallerSettingsVi
                 }
             }
 
-            // --- Group 2: Signature Check ---
-            item {
-                SegmentedColumn(
-                    title = stringResource(R.string.installer_settings_signature_check),
-                ) {
-                    item {
-                        SwitchWidget(
-                            icon = AppIcons.InstallRequestUpdateOwnership,
-                            title = stringResource(R.string.config_check_app_signature),
-                            description = stringResource(R.string.config_check_app_signature_desc),
-                            checked = uiState.checkAppSignature,
-                            onCheckedChange = {
-                                viewModel.dispatch(
-                                    InstallerSettingsAction.ChangeCheckAppSignature(
-                                        it,
-                                    ),
-                                )
-                            },
-                        )
-                    }
-
-                    item(animatedVisibility = uiState.checkAppSignature) {
-                        SwitchWidget(
-                            icon = AppIcons.Info,
-                            title = stringResource(R.string.config_check_source_stamp),
-                            description = stringResource(R.string.config_check_source_stamp_desc),
-                            checked = uiState.checkSourceStamp,
-                            onCheckedChange = {
-                                viewModel.dispatch(InstallerSettingsAction.ChangeCheckSourceStamp(it))
-                            },
-                        )
-                    }
-
-                    item(animatedVisibility = uiState.checkAppSignature) {
-                        SwitchWidget(
-                            icon = AppIcons.Info,
-                            title = stringResource(R.string.config_show_signature_info_on_match),
-                            description = stringResource(R.string.config_show_signature_info_on_match_desc),
-                            checked = uiState.showSignatureInfoOnMatch,
-                            onCheckedChange = {
-                                viewModel.dispatch(
-                                    InstallerSettingsAction.ChangeShowSignatureInfoOnMatch(
-                                        it,
-                                    ),
-                                )
-                            },
-                        )
-                    }
-
-                    item(animatedVisibility = uiState.checkAppSignature) {
-                        SwitchWidget(
-                            icon = AppIcons.InstallAllowSigUnknown,
-                            title = stringResource(R.string.config_show_signature_details),
-                            description = stringResource(R.string.config_show_signature_details_desc),
-                            checked = uiState.showSignatureDetails,
-                            onCheckedChange = {
-                                viewModel.dispatch(
-                                    InstallerSettingsAction.ChangeShowSignatureDetails(
-                                        it,
-                                    ),
-                                )
-                            },
-                        )
-                    }
-                }
-            }
-
-            // --- Group 3: Xposed Detection ---
-            item {
-                SegmentedColumn(
-                    title = stringResource(R.string.installer_settings_xposed_detection),
-                ) {
-                    item {
-                        SwitchWidget(
-                            icon = AppIcons.Xposed,
-                            title = stringResource(R.string.config_detect_xposed_module),
-                            description = stringResource(R.string.config_detect_xposed_module_desc),
-                            checked = uiState.detectXposedModule,
-                            onCheckedChange = {
-                                viewModel.dispatch(
-                                    InstallerSettingsAction.ChangeDetectXposedModule(
-                                        it,
-                                    ),
-                                )
-                            },
-                        )
-                    }
-
-                    item(animatedVisibility = uiState.detectXposedModule) {
-                        SwitchWidget(
-                            icon = AppIcons.LSPosed,
-                            title = stringResource(R.string.config_quick_open_lsposed),
-                            description = stringResource(R.string.config_quick_open_lsposed_desc),
-                            checked = uiState.quickOpenLSPosed,
-                            onCheckedChange = {
-                                viewModel.dispatch(
-                                    InstallerSettingsAction.ChangeQuickOpenLSPosed(
-                                        it,
-                                    ),
-                                )
-                            },
-                        )
-                    }
-                }
-            }
-
-            // --- Group 4: OPPO Related ---
+            // --- Group 2: OPPO Related ---
             if (DeviceConfig.currentManufacturer == Manufacturer.OPPO ||
                 DeviceConfig.currentManufacturer == Manufacturer.ONEPLUS
             ) {
@@ -315,7 +218,7 @@ fun InstallerGlobalSettingsPage(useBlur: Boolean, viewModel: InstallerSettingsVi
                 }
             }
 
-            // --- Group 5: Preset Installer Packages ---
+            // --- Group 3: Preset Installer Packages ---
             item {
                 SegmentedColumn(
                     modifier = Modifier.padding(top = 8.dp),
@@ -354,7 +257,7 @@ fun InstallerGlobalSettingsPage(useBlur: Boolean, viewModel: InstallerSettingsVi
                 }
             }
 
-            // --- Group 5: Managed Blacklist ---
+            // --- Group 4: Managed Blacklist ---
             item {
                 SegmentedColumn(
                     title = stringResource(id = R.string.config_managed_blacklist_by_package_name_title),
@@ -392,7 +295,7 @@ fun InstallerGlobalSettingsPage(useBlur: Boolean, viewModel: InstallerSettingsVi
                 }
             }
 
-            // --- Group 6: Managed Shared User IDs ---
+            // --- Group 5: Managed Shared User IDs ---
             item {
                 SegmentedColumn(
                     title = stringResource(R.string.config_managed_blacklist_by_shared_user_id_title),

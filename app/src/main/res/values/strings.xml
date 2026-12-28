@@ -199,6 +199,11 @@
     <string name="config_show_signature_info_on_match_desc">Show signature notices for matching signatures and new installs</string>
     <string name="config_show_signature_details">Show signature details</string>
     <string name="config_show_signature_details_desc">Show certificate summaries, verified schemes, warnings, and errors in signature notices</string>
+    <string name="installer_settings_architecture_detection">Architecture Detection</string>
+    <string name="config_show_architecture_info">Show app architecture</string>
+    <string name="config_show_architecture_info_desc">Show the native architectures in the package and warn when an update drops the one in use.</string>
+    <string name="config_scan_bundle_architectures">Analyze split package architectures</string>
+    <string name="config_scan_bundle_architectures_desc">Scan the APKs inside APKM, XAPK, and APKS files. Large files with compressed APKs may take longer to analyze. When off, architecture info may be missing or incomplete.</string>
     <string name="config_detect_xposed_module">Detect Xposed modules</string>
     <string name="config_detect_xposed_module_desc">Detect and show Xposed module info during installation</string>
     <string name="config_quick_open_lsposed">Quickly open LSPosed</string>
@@ -504,6 +509,11 @@
     <string name="tag_sdk" translatable="false">SDK</string>
     <string name="tag_arch_32">32-Bit</string>
     <string name="tag_arch_emulated">Arch Emulated</string>
+    <string name="tag_arch_universal">Multi-ABI</string>
+    <string name="tag_arch_none">No native code</string>
+    <string name="installer_prepare_arch_info">Native libraries: %1$s</string>
+    <string name="installer_prepare_arch_none_notice">This package contains no native libraries, so it is not tied to a CPU architecture.</string>
+    <string name="installer_prepare_arch_changed_notice">The installed app runs with %1$s, which this package does not include. The architecture will change after this update.</string>
     <string name="installer_prepare_arch_32_notice">This app will run in 32-bit mode. This may increase memory usage or reduce performance on 64-bit devices</string>
     <string name="installer_prepare_arch_mismatch_notice">The app architecture (%1$s) does not match your device (%2$s). It will run via translation. Installation or execution is not guaranteed, and issues like overheating or crashes may occur</string>
     <string name="tag_identical">Identical</string>
@@ -826,6 +836,12 @@
     <string name="show_intelligent_suggestion_desc">Show smart suggestions on install failure</string>
     <string name="permission_list">Permission List</string>
     <string name="permission_list_desc">List of permissions requested by the package being installed</string>
+    <string name="permission_list_added">%1$d added</string>
+    <string name="permission_list_removed">%1$d removed</string>
+    <string name="permission_list_changed">%1$d added, %2$d removed</string>
+    <string name="permission_added">Added</string>
+    <string name="permission_added_dangerous">Added, dangerous</string>
+    <string name="permission_removed">Removed</string>
     <string name="installer_oppo_related">OPPO related</string>
     <string name="installer_show_oem_special">Show OEM extra info</string>
     <string name="installer_show_oem_special_desc">Show OEM APK information in the install dialog. If an APK requires a newer Oplus OS SDK than this device has, show an error and disable installation.</string>
@@ -987,6 +1003,8 @@
     <string name="lab_mi_island_countdown_desc">Sets the XMSF network block duration. Only applies to Shizuku. Modify only if you understand the consequences!</string>
     <string name="lab_tap_icon_to_share">Tap icon to share apk</string>
     <string name="lab_tap_icon_to_share_desc">Tap icon on the prepare page to share installation packages</string>
+    <string name="analyzer_settings">Analyzer Settings</string>
+    <string name="analyzer_settings_desc">Choose what to check and show when analyzing packages</string>
     <string name="notification_settings">Notification Settings</string>
     <string name="notification_settings_desc">Customize the appearance of installation progress notifications</string>
     <string name="notification_style">Notification Style</string>

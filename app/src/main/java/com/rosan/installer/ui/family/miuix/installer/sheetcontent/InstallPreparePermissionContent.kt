@@ -13,9 +13,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.toMutableStateList
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -26,6 +24,9 @@ import com.rosan.installer.R
 import com.rosan.installer.domain.engine.model.packageinfo.AppEntity
 import com.rosan.installer.domain.engine.model.packageinfo.sortedBest
 import com.rosan.installer.ui.feature.installer.InstallerViewModel
+import com.rosan.installer.ui.feature.installer.permissionDescription
+import com.rosan.installer.ui.feature.installer.permissionsWithChanges
+import com.rosan.installer.ui.feature.installer.rememberPermissionChanges
 import com.rosan.installer.ui.theme.miuixSheetCardColors
 import com.rosan.installer.ui.util.isGestureNavigation
 import com.rosan.installer.util.pm.getBestPermissionLabel
@@ -45,9 +46,9 @@ fun InstallPreparePermissionContent(viewModel: InstallerViewModel, onBack: () ->
         ?.map { it.app }
         ?.sortedBest()
         ?.firstOrNull()
-    val permissionList = remember(entity) {
-        (entity as? AppEntity.BaseEntity)?.permissions?.sorted()?.toMutableStateList()
-            ?: mutableStateListOf()
+    val permissionChanges = rememberPermissionChanges(currentPackage)
+    val permissionList = remember(entity, permissionChanges) {
+        permissionsWithChanges((entity as? AppEntity.BaseEntity)?.permissions.orEmpty(), permissionChanges)
     }
 
     BackHandler {
@@ -74,7 +75,7 @@ fun InstallPreparePermissionContent(viewModel: InstallerViewModel, onBack: () ->
 
                     BasicComponent(
                         title = permissionLabel,
-                        summary = permission,
+                        summary = permissionDescription(permission, permissionChanges),
                     )
                 }
             }

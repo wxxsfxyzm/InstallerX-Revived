@@ -17,6 +17,7 @@ ij_kotlin_allow_trailing_comma_on_call_site = true
 ktlint_code_style = android_studio
 max_line_length = 130
 ktlint_standard_max-line-length = disabled
+ktlint_function_naming_ignore_when_annotated_with = Composable
 
 # Keep Spotless focused on formatting without forcing unrelated API, file
 # naming, or documentation refactors.
@@ -31,6 +32,7 @@ ktlint_standard_value-parameter-comment = disabled
 
 # These Compose checks conflict with established component signatures and
 # state-holder wiring. Other Compose rules remain enabled.
+ktlint_compose_compositionlocal-allowlist = disabled
 ktlint_compose_lambda-param-event-trailing = disabled
 ktlint_compose_lambda-param-in-effect = disabled
 ktlint_compose_multiple-emitters-check = disabled
@@ -38,3 +40,7 @@ ktlint_compose_mutable-state-autoboxing = disabled
 ktlint_compose_param-order-check = disabled
 ktlint_compose_vm-forwarding-check = disabled
 ktlint_compose_modifier-not-used-at-root = disabled
+ktlint_compose_modifier-missing-check = disabled
+ktlint_compose_modifier-naming = disabled
+ktlint_compose_mutable-state-param-check = disabled
+ktlint_compose_parameter-naming = disabled

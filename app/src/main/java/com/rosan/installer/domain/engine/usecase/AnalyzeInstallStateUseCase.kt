@@ -3,7 +3,6 @@
 package com.rosan.installer.domain.engine.usecase
 
 import com.rosan.installer.core.device.model.Architecture
-import com.rosan.installer.core.env.DeviceConfig
 import com.rosan.installer.domain.engine.model.packageinfo.AppEntity
 import com.rosan.installer.domain.engine.model.packageinfo.PackageAnalysisResult
 import com.rosan.installer.domain.engine.model.packageinfo.PackageIdentityStatus
@@ -37,6 +36,7 @@ class AnalyzeInstallStateUseCase {
         checkAppSignature: Boolean = true,
         showSignatureInfoOnMatch: Boolean = false,
         showSignatureDetails: Boolean = false,
+        showArchitectureInfo: Boolean = true,
         detectXposedModule: Boolean = true,
     ): DomainInstallState {
         val oldInfo = currentPackage.installedAppInfo
@@ -198,20 +198,61 @@ class AnalyzeInstallStateUseCase {
         // 4. Check Architecture Compatibility
         val appArch = (primaryEntity as? AppEntity.BaseEntity)?.arch
         if (appArch != null && appArch != Architecture.NONE && appArch != Architecture.UNKNOWN) {
-            val isSys64 = systemArch == Architecture.ARM64 || systemArch == Architecture.X86_64
-            val isApp32 = appArch == Architecture.ARM || appArch == Architecture.ARMEABI || appArch == Architecture.X86
+            val isSys64 = systemArch.is64Bit
+            val isApp32 = appArch.is32Bit
 
             if (isSys64 && isApp32) {
                 notices.add(InstallNotice.Arch32On64)
             }
 
-            val sysIsArm = DeviceConfig.isArm
+            val sysIsArm = systemArch in listOf(Architecture.ARM64, Architecture.ARM, Architecture.ARMEABI)
             val appIsX86 = appArch == Architecture.X86 || appArch == Architecture.X86_64
-            val sysIsX86 = DeviceConfig.isX86
+            val sysIsX86 = systemArch == Architecture.X86_64 || systemArch == Architecture.X86
             val appIsArm = appArch == Architecture.ARM || appArch == Architecture.ARM64 || appArch == Architecture.ARMEABI
 
             if ((sysIsArm && appIsX86) || (sysIsX86 && appIsArm)) {
                 notices.add(0, InstallNotice.Emulated(appArch, systemArch))
+            }
+        }
+
+        // 4b. Show the native architectures contained in the selected files, so a
+        // 64-bit-only, 32-bit-only, universal, or native-free package is visible
+        // before installing instead of only warning about the 32-bit case.
+        val selectedApps = currentPackage.appEntities
+            .filter { it.selected }
+            .map { it.app }
+            .filter { it !is AppEntity.DexMetadataEntity && it !is AppEntity.ModuleEntity }
+        if (showArchitectureInfo && selectedApps.isNotEmpty()) {
+            val architectures = selectedApps.flatMap { it.architectures }.toSet()
+            // Unparsed base APKs and feature splits can still ship native libraries. Treating an
+            // empty ABI set as "no native code" would warn that an update dropped
+            // the installed architecture when the libraries simply were not read.
+            val nativeLibrariesUnknown = selectedApps.any { app ->
+                app.architectures.isEmpty() && when (app) {
+                    is AppEntity.BaseEntity -> app.arch != Architecture.NONE
+                    is AppEntity.SplitEntity -> !app.architecturesParsed
+                    else -> false
+                }
+            }
+            val hasNoNativeLibraries = architectures.isEmpty() &&
+                !nativeLibrariesUnknown &&
+                selectedApps.any { it is AppEntity.BaseEntity && it.arch == Architecture.NONE }
+            if (architectures.isNotEmpty() || hasNoNativeLibraries) {
+                notices.add(
+                    InstallNotice.ArchitectureInfo(
+                        architectures = architectures,
+                        // A split-only update keeps the installed base and its other
+                        // splits, so the selected files are not the resulting ABI set.
+                        // Keep-data uninstalls and archived packages are inactive, so
+                        // they must not trigger an architecture-changed warning.
+                        installedArch = when {
+                            isSplitUpdateMode -> null
+                            oldInfo == null || oldInfo.isUninstalled || oldInfo.isArchived -> null
+                            else -> oldInfo.architecture
+                        },
+                        nativeLibrariesUnknown = nativeLibrariesUnknown,
+                    ),
+                )
             }
         }
 

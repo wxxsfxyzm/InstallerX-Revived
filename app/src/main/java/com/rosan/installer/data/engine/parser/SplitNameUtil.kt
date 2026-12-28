@@ -76,6 +76,16 @@ fun String.parseSplitMetadata(): SplitMetadata {
 }
 
 /**
+ * ABI config splits already name their architecture, and language/density
+ * splits are treated as non-native. Only feature splits without an ABI
+ * qualifier need a ZIP scan for native libraries under lib/.
+ */
+fun SplitMetadata.requiresNativeLibraryScan(): Boolean {
+    if (Architecture.fromArchString(configValue) != Architecture.UNKNOWN) return false
+    return type == SplitType.FEATURE
+}
+
+/**
  * Returns the display name for UI.
  */
 @Composable

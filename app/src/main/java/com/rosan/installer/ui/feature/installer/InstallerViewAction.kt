@@ -10,12 +10,19 @@ import com.rosan.installer.domain.settings.model.config.InstallerMode
 
 sealed interface InstallerViewAction {
     data class CollectSession(val session: InstallerSessionRepository) : InstallerViewAction
+
     data object PrepareClose : InstallerViewAction
+
     data object Close : InstallerViewAction
+
     data object Analyse : InstallerViewAction
+
     data object InstallChoice : InstallerViewAction
+
     data class SelectMixedModuleType(val installAsModule: Boolean) : InstallerViewAction
+
     data object InstallExtendedMenu : InstallerViewAction
+
     data object InstallExtendedSubMenu : InstallerViewAction
 
     /**
@@ -25,6 +32,7 @@ sealed interface InstallerViewAction {
      * @see com.rosan.installer.data.session.repository.InstallerSessionRepositoryImpl.Action.InstallMultiple
      */
     data object InstallMultiple : InstallerViewAction
+
     data object InstallPrepare : InstallerViewAction
 
     /**
@@ -37,22 +45,33 @@ sealed interface InstallerViewAction {
      * @see com.rosan.installer.data.session.repository.InstallerSessionRepositoryImpl.Action.Install
      */
     data class Install(val triggerAuth: Boolean, val background: Boolean = false) : InstallerViewAction
+
     data object RequestUnknownSourcePermission : InstallerViewAction
+
     data object Background : InstallerViewAction
+
     data object Cancel : InstallerViewAction
+
     data class Reboot(val reason: String) : InstallerViewAction
 
     data object Uninstall : InstallerViewAction
+
     data object StartUnarchive : InstallerViewAction
+
     data object OpenUnarchiveErrorAction : InstallerViewAction
 
     data object ShowMiuixSheetRightActionSettings : InstallerViewAction
+
     data object HideMiuixSheetRightActionSettings : InstallerViewAction
+
     data object ShowMiuixPermissionList : InstallerViewAction
+
     data object HideMiuixPermissionList : InstallerViewAction
 
     data class SetTempShowOPPOSpecial(val show: Boolean) : InstallerViewAction
+
     data class SetTempLabShowFilePath(val show: Boolean) : InstallerViewAction
+
     data class SetTempLabShowInstallInitiator(val show: Boolean) : InstallerViewAction
 
     /**

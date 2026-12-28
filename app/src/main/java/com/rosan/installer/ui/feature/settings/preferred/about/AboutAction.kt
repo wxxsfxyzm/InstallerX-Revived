@@ -4,6 +4,8 @@ package com.rosan.installer.ui.feature.settings.preferred.about
 
 sealed interface AboutAction {
     data object PerformUpdate : AboutAction
+
     data class SetEnableFileLogging(val enable: Boolean) : AboutAction
+
     data object ShareLog : AboutAction
 }

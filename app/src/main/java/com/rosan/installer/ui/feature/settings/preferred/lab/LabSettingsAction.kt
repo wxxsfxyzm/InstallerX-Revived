@@ -7,12 +7,20 @@ import com.rosan.installer.domain.settings.model.preferences.SmartAuthorizerCand
 
 sealed interface LabSettingsAction {
     data class LabChangeRootModuleFlash(val enable: Boolean) : LabSettingsAction
+
     data class LabChangeRootShowModuleArt(val enable: Boolean) : LabSettingsAction
+
     data class LabChangeRootImplementation(val implementation: RootMode) : LabSettingsAction
+
     data class LabChangeAllowInstallWithoutUserAction(val enable: Boolean) : LabSettingsAction
+
     data class LabChangeShizukuNonAdbInstall(val enable: Boolean) : LabSettingsAction
+
     data class LabChangeEnableAbiOverride(val enable: Boolean) : LabSettingsAction
+
     data class LabChangeTryDifferentArchitecture(val enable: Boolean) : LabSettingsAction
+
     data class LabChangeTryMultipleAuthorizersOnInstall(val enable: Boolean) : LabSettingsAction
+
     data class LabChangeSmartAuthorizerCandidates(val candidates: List<SmartAuthorizerCandidate>) : LabSettingsAction
 }

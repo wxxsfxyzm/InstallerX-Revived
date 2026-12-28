@@ -17,6 +17,7 @@ import com.rosan.installer.ui.family.miuix.settings.home.priv.MiuixPrivPage
 import com.rosan.installer.ui.family.miuix.settings.preferred.about.MiuixAboutPage
 import com.rosan.installer.ui.family.miuix.settings.preferred.about.ossLicensePage.MiuixOpenSourceLicensePage
 import com.rosan.installer.ui.family.miuix.settings.preferred.installer.MiuixInstallerGlobalSettingsPage
+import com.rosan.installer.ui.family.miuix.settings.preferred.installer.analyzer.MiuixAnalyzerSettingsPage
 import com.rosan.installer.ui.family.miuix.settings.preferred.installer.authorizer.MiuixAuthorizerCustPage
 import com.rosan.installer.ui.family.miuix.settings.preferred.installer.dialog.MiuixDialogSettingsPage
 import com.rosan.installer.ui.family.miuix.settings.preferred.installer.notification.MiuixNotificationSettingsPage
@@ -66,6 +67,7 @@ internal object MiuixFamilyHost : UiFamilyHost {
             Route.AuthorizerCust -> MiuixAuthorizerCustPage(useBlur)
             Route.DialogSettings -> MiuixDialogSettingsPage(useBlur)
             Route.NotificationSettings -> MiuixNotificationSettingsPage(useBlur)
+            Route.AnalyzerSettings -> MiuixAnalyzerSettingsPage(useBlur)
             Route.UninstallerGlobal -> MiuixUninstallerGlobalSettingsPage(useBlur)
             Route.Lab -> MiuixLabPage(useBlur)
             Route.DefaultInstaller -> MiuixDefaultInstallerPage(useBlur)

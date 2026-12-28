@@ -4,11 +4,17 @@ package com.rosan.installer.ui.feature.installer.menu
 
 sealed interface InstallExtendedMenuAction {
     data object PermissionList : InstallExtendedMenuAction
+
     data object CustomizeRequester : InstallExtendedMenuAction
+
     data object CustomizeInstallerMode : InstallExtendedMenuAction
+
     data object CustomizeInstaller : InstallExtendedMenuAction
+
     data object CustomizeUser : InstallExtendedMenuAction
+
     data object InstallOption : InstallExtendedMenuAction
+
     data object TextField : InstallExtendedMenuAction
 }
 

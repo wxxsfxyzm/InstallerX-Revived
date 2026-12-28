@@ -76,6 +76,13 @@ class ApkmStrategy(
                         val entity = if (!splitName.isNullOrEmpty()) {
                             val metadata = splitName.parseSplitMetadata()
 
+                            val (parsedArchitectures, architecturesParsed) = apkParser.scanSplitArchitecturesIfNeeded(
+                                metadata,
+                                archive,
+                                entry,
+                                data,
+                                extra,
+                            )
                             AppEntity.SplitEntity(
                                 packageName = manifest.packageName,
                                 data = entryData,
@@ -92,9 +99,11 @@ class ApkmStrategy(
                                 } else {
                                     null
                                 },
+                                parsedArchitectures = parsedArchitectures,
+                                architecturesParsed = architecturesParsed,
                             )
                         } else {
-                            val parsedBase = if (data.networkAppNameSource == NetworkAppNameSource.ApkResources ||
+                            val fullyParsedBase = if (data.networkAppNameSource == NetworkAppNameSource.ApkResources ||
                                 (icon == null && data.shouldLoadApkIcon())
                             ) {
                                 apkParser.parseArchiveEntryFull(archive, entry, data, extra)
@@ -102,6 +111,21 @@ class ApkmStrategy(
                             } else {
                                 null
                             }
+                            // Container metadata supplied label/icon, but permission
+                            // notices still need the base manifest
+                            val parsedBase = fullyParsedBase
+                                ?: apkParser.parseArchiveEntryMetadata(archive, entry, data, extra)
+                            // Container metadata already supplied label/icon. Stream the
+                            // nested base APK for native library names instead of parsing
+                            // the manifest or copying the APK to a temp file.
+                            val (arch, architectures) = apkParser.resolveContainerBaseArchitectures(
+                                // The manifest-only parse does not read native libraries
+                                fullyParsedBase,
+                                archive,
+                                entry,
+                                data,
+                                extra,
+                            )
                             val signatureInfo = parsedBase?.signatureInfo ?: if (checkSignatures) {
                                 pendingApkSignatureAnalyzer.analyze(entryData, extra.cacheDirectory, checkSourceStamp = extra.checkSourceStamp)
                             } else {
@@ -115,8 +139,12 @@ class ApkmStrategy(
                                 versionName = manifest.versionName,
                                 label = parsedBase?.label ?: manifest.label,
                                 icon = icon ?: parsedBase?.icon,
-                                targetSdk = null,
+                                targetSdk = parsedBase?.targetSdk,
                                 minSdk = manifest.minApi,
+                                arch = arch,
+                                architectures = architectures,
+                                permissions = parsedBase?.permissions,
+                                declaredDangerousPermissions = parsedBase?.declaredDangerousPermissions.orEmpty(),
                                 sourceType = extra.dataType,
                                 signatureHash = signatureInfo?.primarySha256,
                                 signatureInfo = signatureInfo,

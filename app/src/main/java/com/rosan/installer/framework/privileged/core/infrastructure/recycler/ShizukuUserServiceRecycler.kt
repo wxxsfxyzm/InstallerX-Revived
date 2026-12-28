@@ -38,6 +38,7 @@ class ShizukuUserServiceRecycler(
 
     class UserServiceProxy(val service: IShizukuUserService) : UserService {
         override val privileged: IPrivilegedService = service.privilegedService
+
         override fun close() = service.destroy()
     }
 

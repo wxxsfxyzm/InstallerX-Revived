@@ -6,6 +6,7 @@ import androidx.annotation.StringRes
 
 sealed interface HomePageViewEvent {
     data class ShowDefaultInstallerResult(@param:StringRes val messageResId: Int) : HomePageViewEvent
+
     data class ShowDefaultInstallerErrorDetail(
         @param:StringRes val titleResId: Int,
         val exception: Throwable,

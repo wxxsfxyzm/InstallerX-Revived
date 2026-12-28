@@ -57,10 +57,10 @@ import timber.log.Timber
 class InstallerActivity :
     ComponentActivity(),
     KoinComponent {
-    companion object {
-        private const val KEY_RETURN_INSTALL_RESULT_REQUESTED = "return_install_result_requested"
-        private const val KEY_RESULT_ALREADY_FINISHED = "result_already_finished"
-        private const val KEY_CONFIRM_CALLER_UID = "confirm_caller_uid"
+    private companion object {
+        const val KEY_RETURN_INSTALL_RESULT_REQUESTED = "return_install_result_requested"
+        const val KEY_RESULT_ALREADY_FINISHED = "result_already_finished"
+        const val KEY_CONFIRM_CALLER_UID = "confirm_caller_uid"
     }
 
     private enum class IncomingInstallPolicy {

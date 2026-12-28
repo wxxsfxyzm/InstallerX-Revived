@@ -300,6 +300,7 @@ class AnalyzeInstallStateUseCaseTest {
             assertEquals(null, notice.details)
         }
     }
+
     private fun aospSignature() = AppSignatureInfo(
         verified = true,
         signerSha256Set = setOf("a40da80a59d170caa950cf15c18c454d47a39b26989d8b640ecd745ba71bf5dc"),
@@ -340,5 +341,319 @@ class AnalyzeInstallStateUseCaseTest {
             systemSdkInt = 36,
             checkAppSignature = checkSignature,
         )
+    }
+
+    @Test
+    fun `architecture notice aggregates selected base and split ABIs`() {
+        val base = AppEntity.BaseEntity(
+            packageName = "example.app", sharedUserId = null, data = DataEntity.FileEntity("base.apk"),
+            versionCode = 2, versionName = "2", label = "Example", icon = null, targetSdk = "36", minSdk = "28",
+            arch = Architecture.ARM64,
+            architectures = setOf(Architecture.ARM64, Architecture.ARM),
+            sourceType = DataType.APKS,
+        )
+        val split = AppEntity.SplitEntity(
+            packageName = base.packageName,
+            data = DataEntity.FileEntity("config.x86_64.apk"),
+            splitName = "config.x86_64",
+            targetSdk = "36",
+            minSdk = "28",
+            arch = null,
+            configValue = "x86_64",
+        )
+        val installed = InstalledAppInfo(
+            "example.app", null, "Example", 1, "1", null, 28, 36,
+            architecture = Architecture.ARM64,
+        )
+
+        fun analyze(entities: List<SelectInstallEntity>, showArchitectureInfo: Boolean = true) = AnalyzeInstallStateUseCase()(
+            currentPackage = PackageAnalysisResult(
+                packageName = base.packageName,
+                sessionMode = SessionMode.Single,
+                appEntities = entities,
+                installedAppInfo = installed,
+                signatureCheckPerformed = false,
+                signatureMatchStatus = SignatureMatchStatus.MATCH,
+                identityStatus = PackageIdentityStatus.NOT_APPLICABLE,
+            ),
+            entityToInstall = base,
+            primaryEntity = base,
+            isSplitUpdateMode = false,
+            containerType = DataType.APKS,
+            systemArch = Architecture.ARM64,
+            systemSdkInt = 36,
+            checkAppSignature = false,
+            showArchitectureInfo = showArchitectureInfo,
+        )
+
+        val universal = analyze(listOf(SelectInstallEntity(base, true), SelectInstallEntity(split, false)))
+        assertEquals(
+            InstallNotice.ArchitectureInfo(setOf(Architecture.ARM64, Architecture.ARM), Architecture.ARM64),
+            universal.notices.filterIsInstance<InstallNotice.ArchitectureInfo>().single(),
+        )
+
+        val disabled = analyze(listOf(SelectInstallEntity(base, true)), showArchitectureInfo = false)
+        assertTrue(disabled.notices.none { it is InstallNotice.ArchitectureInfo })
+
+        val unscannedBase = base.copy(arch = null, architectures = emptySet())
+        val partial = analyze(listOf(SelectInstallEntity(unscannedBase, true), SelectInstallEntity(split, true)))
+            .notices.filterIsInstance<InstallNotice.ArchitectureInfo>().single()
+        assertEquals(setOf(Architecture.X86_64), partial.architectures)
+        assertTrue(partial.nativeLibrariesUnknown)
+
+        val withSplit = analyze(listOf(SelectInstallEntity(base, true), SelectInstallEntity(split, true)))
+        assertEquals(
+            setOf(Architecture.ARM64, Architecture.ARM, Architecture.X86_64),
+            withSplit.notices.filterIsInstance<InstallNotice.ArchitectureInfo>().single().architectures,
+        )
+    }
+
+    @Test
+    fun `split-only update does not claim architecture change`() {
+        val split = AppEntity.SplitEntity(
+            packageName = "example.app",
+            data = DataEntity.FileEntity("config.armeabi_v7a.apk"),
+            splitName = "config.armeabi_v7a",
+            targetSdk = "36",
+            minSdk = "28",
+            arch = null,
+            configValue = "armeabi-v7a",
+        )
+        val result = AnalyzeInstallStateUseCase()(
+            currentPackage = PackageAnalysisResult(
+                packageName = "example.app",
+                sessionMode = SessionMode.Single,
+                appEntities = listOf(SelectInstallEntity(split, true)),
+                installedAppInfo = InstalledAppInfo(
+                    "example.app", null, "Example", 1, "1", null, 28, 36,
+                    architecture = Architecture.ARM64,
+                ),
+                signatureCheckPerformed = false,
+                signatureMatchStatus = SignatureMatchStatus.MATCH,
+                identityStatus = PackageIdentityStatus.NOT_APPLICABLE,
+            ),
+            entityToInstall = null,
+            primaryEntity = null,
+            isSplitUpdateMode = true,
+            containerType = DataType.APKS,
+            systemArch = Architecture.ARM64,
+            systemSdkInt = 36,
+            checkAppSignature = false,
+        )
+        val notice = result.notices.filterIsInstance<InstallNotice.ArchitectureInfo>().single()
+        assertEquals(setOf(Architecture.ARM), notice.architectures)
+        assertEquals(null, notice.installedArch)
+    }
+
+    @Test
+    fun `architecture notice distinguishes no native code from unknown`() {
+        fun analyze(arch: Architecture?) = AnalyzeInstallStateUseCase()(
+            currentPackage = PackageAnalysisResult(
+                packageName = "example.app",
+                sessionMode = SessionMode.Single,
+                appEntities = listOf(
+                    SelectInstallEntity(
+                        AppEntity.BaseEntity(
+                            packageName = "example.app", sharedUserId = null,
+                            data = DataEntity.FileEntity("base.apk"), versionCode = 1, versionName = "1",
+                            label = "Example", icon = null, targetSdk = "36", minSdk = "28", arch = arch,
+                        ),
+                        true,
+                    ),
+                ),
+                installedAppInfo = null,
+                signatureCheckPerformed = false,
+                signatureMatchStatus = SignatureMatchStatus.NOT_INSTALLED,
+                identityStatus = PackageIdentityStatus.NOT_APPLICABLE,
+            ),
+            entityToInstall = null,
+            primaryEntity = null,
+            isSplitUpdateMode = false,
+            containerType = DataType.APK,
+            systemArch = Architecture.ARM64,
+            systemSdkInt = 36,
+            checkAppSignature = false,
+        )
+
+        assertEquals(
+            InstallNotice.ArchitectureInfo(emptySet(), null),
+            analyze(Architecture.NONE).notices.filterIsInstance<InstallNotice.ArchitectureInfo>().single(),
+        )
+        assertTrue(analyze(Architecture.UNKNOWN).notices.none { it is InstallNotice.ArchitectureInfo })
+        assertTrue(analyze(null).notices.none { it is InstallNotice.ArchitectureInfo })
+    }
+
+    @Test
+    fun `native-free update keeps installed architecture for warning`() {
+        val base = AppEntity.BaseEntity(
+            packageName = "example.app", sharedUserId = null,
+            data = DataEntity.FileEntity("base.apk"), versionCode = 2, versionName = "2",
+            label = "Example", icon = null, targetSdk = "36", minSdk = "28",
+            arch = Architecture.NONE,
+        )
+        val result = AnalyzeInstallStateUseCase()(
+            currentPackage = PackageAnalysisResult(
+                packageName = "example.app",
+                sessionMode = SessionMode.Single,
+                appEntities = listOf(SelectInstallEntity(base, true)),
+                installedAppInfo = InstalledAppInfo(
+                    "example.app", null, "Example", 1, "1", null, 28, 36,
+                    architecture = Architecture.ARM64,
+                ),
+                signatureCheckPerformed = false,
+                signatureMatchStatus = SignatureMatchStatus.MATCH,
+                identityStatus = PackageIdentityStatus.NOT_APPLICABLE,
+            ),
+            entityToInstall = base,
+            primaryEntity = base,
+            isSplitUpdateMode = false,
+            containerType = DataType.APK,
+            systemArch = Architecture.ARM64,
+            systemSdkInt = 36,
+            checkAppSignature = false,
+        )
+        assertEquals(
+            InstallNotice.ArchitectureInfo(emptySet(), Architecture.ARM64),
+            result.notices.filterIsInstance<InstallNotice.ArchitectureInfo>().single(),
+        )
+    }
+
+    @Test
+    fun `inactive keep-data or archived installs do not warn about architecture changes`() {
+        val base = AppEntity.BaseEntity(
+            packageName = "example.app", sharedUserId = null,
+            data = DataEntity.FileEntity("base.apk"), versionCode = 2, versionName = "2",
+            label = "Example", icon = null, targetSdk = "36", minSdk = "28",
+            arch = Architecture.ARM,
+            architectures = setOf(Architecture.ARM),
+        )
+
+        fun analyze(uninstalled: Boolean, archived: Boolean) = AnalyzeInstallStateUseCase()(
+            currentPackage = PackageAnalysisResult(
+                packageName = "example.app",
+                sessionMode = SessionMode.Single,
+                appEntities = listOf(SelectInstallEntity(base, true)),
+                installedAppInfo = InstalledAppInfo(
+                    "example.app", null, "Example", 1, "1", null, 28, 36,
+                    architecture = Architecture.ARM64,
+                    isUninstalled = uninstalled,
+                    isArchived = archived,
+                ),
+                signatureCheckPerformed = false,
+                signatureMatchStatus = SignatureMatchStatus.MATCH,
+                identityStatus = PackageIdentityStatus.NOT_APPLICABLE,
+            ),
+            entityToInstall = base,
+            primaryEntity = base,
+            isSplitUpdateMode = false,
+            containerType = DataType.APK,
+            systemArch = Architecture.ARM64,
+            systemSdkInt = 36,
+            checkAppSignature = false,
+        ).notices.filterIsInstance<InstallNotice.ArchitectureInfo>().single()
+
+        assertEquals(null, analyze(uninstalled = true, archived = false).installedArch)
+        assertEquals(null, analyze(uninstalled = false, archived = true).installedArch)
+        assertEquals(Architecture.ARM64, analyze(uninstalled = false, archived = false).installedArch)
+    }
+
+    @Test
+    fun `unparsed feature splits do not claim a native-free package`() {
+        val base = AppEntity.BaseEntity(
+            packageName = "example.app", sharedUserId = null,
+            data = DataEntity.FileEntity("base.apk"), versionCode = 2, versionName = "2",
+            label = "Example", icon = null, targetSdk = "36", minSdk = "28",
+            arch = Architecture.NONE,
+        )
+        val feature = AppEntity.SplitEntity(
+            packageName = base.packageName,
+            data = DataEntity.FileEntity("feature.apk"),
+            splitName = "feature",
+            targetSdk = "36",
+            minSdk = "28",
+            arch = null,
+        )
+        val installed = InstalledAppInfo(
+            "example.app", null, "Example", 1, "1", null, 28, 36,
+            architecture = Architecture.ARM64,
+        )
+
+        fun analyze(split: AppEntity.SplitEntity) = AnalyzeInstallStateUseCase()(
+            currentPackage = PackageAnalysisResult(
+                packageName = base.packageName,
+                sessionMode = SessionMode.Single,
+                appEntities = listOf(SelectInstallEntity(base, true), SelectInstallEntity(split, true)),
+                installedAppInfo = installed,
+                signatureCheckPerformed = false,
+                signatureMatchStatus = SignatureMatchStatus.MATCH,
+                identityStatus = PackageIdentityStatus.NOT_APPLICABLE,
+            ),
+            entityToInstall = base,
+            primaryEntity = base,
+            isSplitUpdateMode = false,
+            containerType = DataType.APKS,
+            systemArch = Architecture.ARM64,
+            systemSdkInt = 36,
+            checkAppSignature = false,
+        ).notices.filterIsInstance<InstallNotice.ArchitectureInfo>()
+
+        assertTrue(analyze(feature).isEmpty())
+        assertEquals(
+            InstallNotice.ArchitectureInfo(setOf(Architecture.ARM64), Architecture.ARM64),
+            analyze(
+                feature.copy(
+                    parsedArchitectures = setOf(Architecture.ARM64),
+                    architecturesParsed = true,
+                ),
+            ).single(),
+        )
+        assertEquals(
+            InstallNotice.ArchitectureInfo(emptySet(), Architecture.ARM64),
+            analyze(feature.copy(architecturesParsed = true)).single(),
+        )
+    }
+
+    @Test
+    fun `unreadable selected split does not warn that a known base ABI changed`() {
+        val base = AppEntity.BaseEntity(
+            packageName = "example.app", sharedUserId = null,
+            data = DataEntity.FileEntity("base.apk"), versionCode = 2, versionName = "2",
+            label = "Example", icon = null, targetSdk = "36", minSdk = "28",
+            arch = Architecture.ARM64,
+            architectures = setOf(Architecture.ARM64),
+        )
+        val feature = AppEntity.SplitEntity(
+            packageName = base.packageName,
+            data = DataEntity.FileEntity("feature.apk"),
+            splitName = "feature",
+            targetSdk = "36",
+            minSdk = "28",
+            arch = null,
+        )
+        val notice = AnalyzeInstallStateUseCase()(
+            currentPackage = PackageAnalysisResult(
+                packageName = base.packageName,
+                sessionMode = SessionMode.Single,
+                appEntities = listOf(SelectInstallEntity(base, true), SelectInstallEntity(feature, true)),
+                installedAppInfo = InstalledAppInfo(
+                    "example.app", null, "Example", 1, "1", null, 28, 36,
+                    architecture = Architecture.ARM,
+                ),
+                signatureCheckPerformed = false,
+                signatureMatchStatus = SignatureMatchStatus.MATCH,
+                identityStatus = PackageIdentityStatus.NOT_APPLICABLE,
+            ),
+            entityToInstall = base,
+            primaryEntity = base,
+            isSplitUpdateMode = false,
+            containerType = DataType.APKS,
+            systemArch = Architecture.ARM64,
+            systemSdkInt = 36,
+            checkAppSignature = false,
+        ).notices.filterIsInstance<InstallNotice.ArchitectureInfo>().single()
+
+        assertEquals(setOf(Architecture.ARM64), notice.architectures)
+        assertEquals(Architecture.ARM, notice.installedArch)
+        assertTrue(notice.nativeLibrariesUnknown)
     }
 }

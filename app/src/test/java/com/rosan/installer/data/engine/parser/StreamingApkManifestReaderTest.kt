@@ -20,6 +20,7 @@ class StreamingApkManifestReaderTest {
         val bytes = apk("AndroidManifest.xml" to manifest, "classes.dex" to Random(1).nextBytes(1024 * 1024))
         val source = object : ByteArrayInputStream(bytes) {
             var closed = false
+
             override fun close() {
                 closed = true
             }

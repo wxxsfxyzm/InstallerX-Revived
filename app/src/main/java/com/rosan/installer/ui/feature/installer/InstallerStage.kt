@@ -12,25 +12,38 @@ sealed interface InstallerStage {
     data object Ready : InstallerStage
 
     data object Resolving : InstallerStage
+
     data object ResolveFailed : InstallerStage
 
     // The new state for caching files, now with progress.
     data class Preparing(val progress: Float) : InstallerStage
 
     data object Analysing : InstallerStage
+
     data object AnalyseFailed : InstallerStage
 
     data object InstallChoice : InstallerStage
+
     data object InstallPrepare : InstallerStage
+
     data object InstallExtendedMenu : InstallerStage
+
     data object InstallExtendedSubMenu : InstallerStage
+
     data class Installing(val progress: Float, val current: Int, val total: Int, val appLabel: String?, val phase: InstallPhase) : InstallerStage
+
     data class InstallingModule(val output: List<String>, val isFinished: Boolean = false) : InstallerStage
+
     data object InstallWaitingUnknownSource : InstallerStage
+
     data object InstallSuccess : InstallerStage
+
     data object InstallFailed : InstallerStage
+
     data object InstallRetryDowngradeUsingUninstall : InstallerStage
+
     data class InstallCompleted(val results: List<InstallResult>) : InstallerStage
+
     data class InstallConfirm(
         val appLabel: CharSequence,
         val appIcon: Bitmap?,
@@ -43,9 +56,13 @@ sealed interface InstallerStage {
     ) : InstallerStage
 
     data object UninstallReady : InstallerStage
+
     data object UninstallResolveFailed : InstallerStage
+
     data object Uninstalling : InstallerStage
+
     data object UninstallSuccess : InstallerStage
+
     data object UninstallFailed : InstallerStage
 
     data class UnarchiveReady(val packageName: String, val appLabel: CharSequence, val installerLabel: CharSequence) : InstallerStage

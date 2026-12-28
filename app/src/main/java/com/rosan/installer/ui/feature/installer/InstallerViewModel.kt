@@ -101,6 +101,7 @@ class InstallerViewModel(
                 checkAppSignature = prefs.checkAppSignature,
                 showSignatureInfoOnMatch = prefs.showSignatureInfoOnMatch,
                 showSignatureDetails = prefs.showSignatureDetails,
+                showArchitectureInfo = prefs.showArchitectureInfo,
                 detectXposedModule = prefs.detectXposedModule,
                 quickOpenLSPosed = prefs.quickOpenLSPosed,
                 autoSilentInstall = prefs.autoSilentInstall,
@@ -680,6 +681,7 @@ class InstallerViewModel(
     }.toMap()
 
     private fun toast(message: String) = _uiEvents.tryEmit(InstallerViewEvent.ShowToast(message))
+
     private fun toast(@StringRes resId: Int) = _uiEvents.tryEmit(InstallerViewEvent.ShowToastRes(resId))
 
     private fun close() {

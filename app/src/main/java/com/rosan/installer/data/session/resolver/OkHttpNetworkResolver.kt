@@ -77,6 +77,7 @@ class OkHttpNetworkResolver(
     private enum class NetworkType { WIFI, MOBILE, ETHERNET, UNKNOWN }
 
     private data class ChunkRange(val start: Long, val end: Long)
+
     private data class PreFlightResult(
         val contentLength: Long,
         val supportsRange: Boolean,

@@ -154,6 +154,11 @@ fun MiuixInstallerGlobalSettingsPage(useBlur: Boolean, viewModel: InstallerSetti
                             onClick = { navigator.push(Route.NotificationSettings) },
                         )
                         MiuixNavigationItemWidget(
+                            title = stringResource(R.string.analyzer_settings),
+                            description = stringResource(R.string.analyzer_settings_desc),
+                            onClick = { navigator.push(Route.AnalyzerSettings) },
+                        )
+                        MiuixNavigationItemWidget(
                             title = stringResource(R.string.authorizer_customization),
                             description = stringResource(R.string.authorizer_customization_desc),
                             onClick = { navigator.push(Route.AuthorizerCust) },
@@ -211,96 +216,6 @@ fun MiuixInstallerGlobalSettingsPage(useBlur: Boolean, viewModel: InstallerSetti
                                         InstallerSettingsAction.ChangeBiometricAuth(biometricModes[index]),
                                     )
                                 },
-                            )
-                        }
-                    }
-                }
-
-                item { SmallTitle(stringResource(R.string.installer_settings_signature_check)) }
-                item {
-                    Card(
-                        modifier = Modifier
-                            .padding(horizontal = 12.dp)
-                            .padding(bottom = 12.dp),
-                    ) {
-                        MiuixSwitchWidget(
-                            title = stringResource(R.string.config_check_app_signature),
-                            description = stringResource(R.string.config_check_app_signature_desc),
-                            checked = uiState.checkAppSignature,
-                            onCheckedChange = { viewModel.dispatch(InstallerSettingsAction.ChangeCheckAppSignature(it)) },
-                        )
-
-                        AnimatedVisibility(
-                            visible = uiState.checkAppSignature,
-                            enter = fadeIn() + expandVertically(),
-                            exit = fadeOut() + shrinkVertically(),
-                        ) {
-                            MiuixSwitchWidget(
-                                title = stringResource(R.string.config_check_source_stamp),
-                                description = stringResource(R.string.config_check_source_stamp_desc),
-                                checked = uiState.checkSourceStamp,
-                                onCheckedChange = {
-                                    viewModel.dispatch(InstallerSettingsAction.ChangeCheckSourceStamp(it))
-                                },
-                            )
-                        }
-
-                        AnimatedVisibility(
-                            visible = uiState.checkAppSignature,
-                            enter = fadeIn() + expandVertically(),
-                            exit = fadeOut() + shrinkVertically(),
-                        ) {
-                            MiuixSwitchWidget(
-                                title = stringResource(R.string.config_show_signature_info_on_match),
-                                description = stringResource(R.string.config_show_signature_info_on_match_desc),
-                                checked = uiState.showSignatureInfoOnMatch,
-                                onCheckedChange = {
-                                    viewModel.dispatch(InstallerSettingsAction.ChangeShowSignatureInfoOnMatch(it))
-                                },
-                            )
-                        }
-
-                        AnimatedVisibility(
-                            visible = uiState.checkAppSignature,
-                            enter = fadeIn() + expandVertically(),
-                            exit = fadeOut() + shrinkVertically(),
-                        ) {
-                            MiuixSwitchWidget(
-                                title = stringResource(R.string.config_show_signature_details),
-                                description = stringResource(R.string.config_show_signature_details_desc),
-                                checked = uiState.showSignatureDetails,
-                                onCheckedChange = {
-                                    viewModel.dispatch(InstallerSettingsAction.ChangeShowSignatureDetails(it))
-                                },
-                            )
-                        }
-                    }
-                }
-
-                item { SmallTitle(stringResource(R.string.installer_settings_xposed_detection)) }
-                item {
-                    Card(
-                        modifier = Modifier
-                            .padding(horizontal = 12.dp)
-                            .padding(bottom = 12.dp),
-                    ) {
-                        MiuixSwitchWidget(
-                            title = stringResource(R.string.config_detect_xposed_module),
-                            description = stringResource(R.string.config_detect_xposed_module_desc),
-                            checked = uiState.detectXposedModule,
-                            onCheckedChange = { viewModel.dispatch(InstallerSettingsAction.ChangeDetectXposedModule(it)) },
-                        )
-
-                        AnimatedVisibility(
-                            visible = uiState.detectXposedModule,
-                            enter = fadeIn() + expandVertically(),
-                            exit = fadeOut() + shrinkVertically(),
-                        ) {
-                            MiuixSwitchWidget(
-                                title = stringResource(R.string.config_quick_open_lsposed),
-                                description = stringResource(R.string.config_quick_open_lsposed_desc),
-                                checked = uiState.quickOpenLSPosed,
-                                onCheckedChange = { viewModel.dispatch(InstallerSettingsAction.ChangeQuickOpenLSPosed(it)) },
                             )
                         }
                     }

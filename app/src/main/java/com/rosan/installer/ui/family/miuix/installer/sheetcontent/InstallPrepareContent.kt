@@ -62,6 +62,8 @@ import com.rosan.installer.ui.feature.installer.InstallerViewAction
 import com.rosan.installer.ui.feature.installer.InstallerViewModel
 import com.rosan.installer.ui.feature.installer.mapper.InstallNoticeResources
 import com.rosan.installer.ui.feature.installer.mapper.InstallStateUiMapper
+import com.rosan.installer.ui.feature.installer.permissionListDescription
+import com.rosan.installer.ui.feature.installer.rememberPermissionChanges
 import com.rosan.installer.ui.miuix.widgets.MiuixInfoChipGroup
 import com.rosan.installer.ui.miuix.widgets.MiuixInstallerTipCard
 import com.rosan.installer.ui.miuix.widgets.MiuixNavigationItemWidget
@@ -207,6 +209,11 @@ fun InstallPrepareContent(
     val textArch32 = stringResource(R.string.installer_prepare_arch_32_notice)
     val tagEmulated = stringResource(R.string.tag_arch_emulated)
     val textArchMismatch = stringResource(R.string.installer_prepare_arch_mismatch_notice)
+    val tagArchUniversal = stringResource(R.string.tag_arch_universal)
+    val tagArchNone = stringResource(R.string.tag_arch_none)
+    val textArchInfo = stringResource(R.string.installer_prepare_arch_info)
+    val textArchNone = stringResource(R.string.installer_prepare_arch_none_notice)
+    val textArchChanged = stringResource(R.string.installer_prepare_arch_changed_notice)
     val tagIdentical = stringResource(R.string.tag_identical)
     val textIdentical = stringResource(R.string.installer_prepare_identical_notice)
     val tagXposed = stringResource(R.string.tag_xposed)
@@ -282,6 +289,11 @@ fun InstallPrepareContent(
             textArch32 = textArch32,
             tagEmulated = tagEmulated,
             textArchMismatchFormat = textArchMismatch,
+            tagArchUniversal = tagArchUniversal,
+            tagArchNone = tagArchNone,
+            textArchInfoFormat = textArchInfo,
+            textArchNone = textArchNone,
+            textArchChangedFormat = textArchChanged,
             tagIdentical = tagIdentical,
             textIdentical = textIdentical,
             tagXposed = tagXposed,
@@ -318,6 +330,7 @@ fun InstallPrepareContent(
         checkAppSignature,
         settings.showSignatureInfoOnMatch,
         settings.showSignatureDetails,
+        settings.showArchitectureInfo,
         settings.detectXposedModule,
         checkOplusOsdk,
         deviceOplusOsdkVersion,
@@ -337,6 +350,7 @@ fun InstallPrepareContent(
             checkAppSignature = checkAppSignature,
             showSignatureInfoOnMatch = settings.showSignatureInfoOnMatch,
             showSignatureDetails = settings.showSignatureDetails,
+            showArchitectureInfo = settings.showArchitectureInfo,
             detectXposedModule = settings.detectXposedModule,
         )
 
@@ -344,6 +358,7 @@ fun InstallPrepareContent(
         installStateUiMapper.mapToUiState(domainState)
     }
     val notices = installStateResult.notices
+    val permissionChanges = rememberPermissionChanges(currentPackage)
     val buttonTextId = installStateResult.buttonTextId
 
     LazyColumn(
@@ -515,10 +530,10 @@ fun InstallPrepareContent(
                     colors = miuixSheetCardColors(),
                 ) {
                     // Permissions List
-                    if (rawBaseEntity?.permissions?.isNotEmpty() == true) {
+                    if (rawBaseEntity?.permissions?.isNotEmpty() == true || permissionChanges != null) {
                         MiuixNavigationItemWidget(
                             title = stringResource(R.string.permission_list),
-                            description = stringResource(R.string.permission_list_desc),
+                            description = permissionListDescription(permissionChanges),
                             // insideMargin = PaddingValues(12.dp),
                             onClick = { viewModel.dispatch(InstallerViewAction.ShowMiuixPermissionList) },
                         )
