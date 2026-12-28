@@ -40,7 +40,7 @@ jobs:
       should_skip: ${{ steps.skip_check.outputs.should_skip }}
     steps:
       - id: skip_check
-        uses: fkirc/skip-duplicate-actions@v5.3.2
+        uses: fkirc/skip-duplicate-actions@v5.3.3
         with:
           # Core parameter: skip if an identical commit has already succeeded
           skip_after_successful_duplicate: 'true'
