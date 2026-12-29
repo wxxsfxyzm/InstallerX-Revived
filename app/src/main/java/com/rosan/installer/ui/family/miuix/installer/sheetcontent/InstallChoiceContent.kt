@@ -269,6 +269,9 @@ private fun ChoiceLazyList(
             }
         }
     } else if (isMultiApk) {
+        val allPackagesSelected = analysisResults.isNotEmpty() && analysisResults.all { pkg ->
+            pkg.appEntities.any { it.app !is AppEntity.ModuleEntity && it.selected }
+        }
         LazyColumn(
             modifier = Modifier
                 .wrapContentSize()
@@ -278,6 +281,25 @@ private fun ChoiceLazyList(
             verticalArrangement = Arrangement.spacedBy(8.dp),
             contentPadding = PaddingValues(vertical = 8.dp),
         ) {
+            if (analysisResults.size > 1) {
+                item(key = "batch_select_all") {
+                    Card(
+                        modifier = Modifier.fillMaxWidth(),
+                        colors = miuixSheetCardColors(),
+                    ) {
+                        MiuixCheckboxWidget(
+                            title = stringResource(
+                                if (allPackagesSelected) R.string.installer_deselect_all else R.string.installer_select_all,
+                            ),
+                            description = "",
+                            checked = allPackagesSelected,
+                            onCheckedChange = {
+                                viewModel.dispatch(InstallerViewAction.SetApkSelection(!allPackagesSelected))
+                            },
+                        )
+                    }
+                }
+            }
             itemsIndexed(analysisResults, key = { _, it -> it.packageName }) { _, packageResult ->
                 val itemsInGroup = packageResult.appEntities
                 // Filter specifically for Base entities to determine display logic

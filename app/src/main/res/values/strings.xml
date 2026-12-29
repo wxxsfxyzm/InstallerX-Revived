@@ -871,6 +871,8 @@
     <string name="config_split_choose_all_desc">Select all splits by default instead of selecting best suitable</string>
     <string name="config_apk_choose_all">Select all APKs by default during batch install</string>
     <string name="config_apk_choose_all_desc">Select all APKs by default for multiple-file sessions.</string>
+    <string name="installer_select_all">Select all</string>
+    <string name="installer_deselect_all">Deselect all</string>
     <string name="instant_app">Instant App</string>
     <string name="instant_app_desc">Install the package as an instant app</string>
     <string name="dont_kill_app">Don\'t Kill App</string>

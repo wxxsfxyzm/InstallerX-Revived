@@ -139,7 +139,9 @@ fun installChoiceDialog(
                 onTogglePackageSelection = { packageName, entity ->
                     viewModel.dispatch(InstallerViewAction.TogglePackageSelection(packageName, entity))
                 },
-                onSelectAllApks = { viewModel.dispatch(InstallerViewAction.SetApkSelection(true)) },
+                onSetAllApksSelected = { selected ->
+                    viewModel.dispatch(InstallerViewAction.SetApkSelection(selected))
+                },
                 isModuleApk = isModuleApk,
                 isMultiApk = isMultiApk,
                 isMixedModuleZip = isMixedModuleZip,
@@ -168,7 +170,7 @@ private fun ChoiceContent(
     analysisResults: List<PackageAnalysisResult>,
     allSelectableEntities: List<SelectInstallEntity>,
     onSelectMixedModuleType: (Boolean) -> Unit,
-    onSelectAllApks: () -> Unit,
+    onSetAllApksSelected: (Boolean) -> Unit,
     onToggleSelection: (String, SelectInstallEntity, Boolean) -> Unit,
     onTogglePackageSelection: (String, SelectInstallEntity) -> Unit,
     isModuleApk: Boolean,
@@ -247,7 +249,7 @@ private fun ChoiceContent(
                             description = stringResource(R.string.installer_choice_install_as_app_desc),
                             onClick = {
                                 if (apkChooseAll) {
-                                    onSelectAllApks()
+                                    onSetAllApksSelected(true)
                                 }
                                 onSetSelectionMode(MmzSelectionMode.APK_CHOICE)
                             },
@@ -274,6 +276,32 @@ private fun ChoiceContent(
 
             val listSize = resultsForList.size
             if (listSize == 0) return
+
+            if (listSize > 1) {
+                val allPackagesSelected = resultsForList.all { pkg ->
+                    pkg.appEntities.any { it.app !is AppEntity.ModuleEntity && it.selected }
+                }
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clickable { onSetAllApksSelected(!allPackagesSelected) }
+                        .padding(horizontal = 24.dp, vertical = 4.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Checkbox(
+                        checked = allPackagesSelected,
+                        onCheckedChange = null,
+                    )
+                    Spacer(modifier = Modifier.width(12.dp))
+                    Text(
+                        text = stringResource(
+                            if (allPackagesSelected) R.string.installer_deselect_all else R.string.installer_select_all,
+                        ),
+                        style = MaterialTheme.typography.titleSmall,
+                        color = MaterialTheme.colorScheme.primary,
+                    )
+                }
+            }
 
             LazyColumn(
                 modifier = Modifier.heightIn(max = 325.dp),
