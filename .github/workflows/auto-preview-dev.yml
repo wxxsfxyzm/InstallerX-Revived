@@ -10,7 +10,7 @@ on:
       - 'app/**'
       - 'app-process/**'
       - 'baselineprofile/**'
-      - 'build-plugins/**'
+      - 'build-logic/**'
       - 'hidden-api/**'
       - 'ui-core/**'
       - 'ui-md3/**'

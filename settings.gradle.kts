@@ -1,7 +1,7 @@
 enableFeaturePreview("TYPESAFE_PROJECT_ACCESSORS")
 
 pluginManagement {
-    includeBuild("build-plugins")
+    includeBuild("build-logic")
     repositories {
         // maven { setUrl("https://maven.aliyun.com/repository/public/") }
         // maven { setUrl("https://repo.huaweicloud.com/repository/maven/") }
