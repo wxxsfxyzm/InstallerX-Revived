@@ -33,6 +33,8 @@ import com.rosan.installer.domain.settings.model.config.InstallMode
 import com.rosan.installer.domain.settings.model.config.InstallerMode
 import com.rosan.installer.domain.settings.repository.AppSettingsRepository
 import com.rosan.installer.domain.settings.repository.BooleanSetting
+import java.util.Collections
+import java.util.IdentityHashMap
 import kotlin.time.Duration.Companion.milliseconds
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
@@ -228,12 +230,7 @@ class InstallerViewModel(
 
             is InstallerViewAction.TogglePackageSelection -> togglePackageSelection(action.packageName, action.entity)
 
-            is InstallerViewAction.SetApkSelection -> {
-                packageSelectionsBeforeClear.clear()
-                updateSelections { _, entity ->
-                    if (entity.app is AppEntity.ModuleEntity) entity.selected else action.selected
-                }
-            }
+            is InstallerViewAction.SetApkSelection -> setApkSelection(action.selected)
 
             is InstallerViewAction.ToggleUninstallFlag -> toggleUninstallFlag(action.flag, action.enable)
 
@@ -849,9 +846,8 @@ class InstallerViewModel(
         val representative = entries.firstOrNull { it.app is AppEntity.BaseEntity } ?: entries.firstOrNull()
         if (representative !== target) return
 
-        val remembered = packageSelectionsBeforeClear.remove(packageName)?.takeIf { previous ->
-            previous.size == entries.size && previous.zip(entries).all { (old, current) -> old.app === current.app }
-        }
+        val remembered = takeRememberedSelection(packageName, entries)
+        val useRecommended = entries.none { it.selected }
         if (target.selected) packageSelectionsBeforeClear[packageName] = entries
         updateSelections { currentResult, entity ->
             when {
@@ -862,8 +858,42 @@ class InstallerViewModel(
                 remembered != null -> remembered.first { it.app === entity.app }.selected
 
                 // Before the first clear, retain the parser/user's split choices, only enabling the base.
-                else -> entity === target || entity.selected
+                else -> entity === target || entity.selected || (useRecommended && entity.recommended)
             }
+        }
+    }
+
+    /**
+     * Selects or clears every app, and leaves modules alone. Selecting keeps the files of apps that are
+     * already selected, restores the ones cleared before, and otherwise picks the recommended files.
+     */
+    private fun setApkSelection(selected: Boolean) {
+        val chosenApps = Collections.newSetFromMap(IdentityHashMap<AppEntity, Boolean>())
+        for (result in _localState.value.analysisResults) {
+            val entries = result.appEntities.filter { it.app !is AppEntity.ModuleEntity }
+            if (!selected) {
+                if (entries.isAppSelected()) packageSelectionsBeforeClear[result.packageName] = entries
+                continue
+            }
+            val choice = when {
+                entries.isAppSelected() -> entries
+
+                else ->
+                    takeRememberedSelection(result.packageName, entries)
+                        ?: entries.map { it.copy(selected = it.recommended) }
+            }
+            choice.filter { it.selected }.mapTo(chosenApps) { it.app }
+        }
+        updateSelections { _, entity ->
+            if (entity.app is AppEntity.ModuleEntity) entity.selected else entity.app in chosenApps
+        }
+    }
+
+    /** Takes the choices from before the package was cleared, unless they belong to another analysis. */
+    private fun takeRememberedSelection(packageName: String, entries: List<SelectInstallEntity>): List<SelectInstallEntity>? {
+        val previous = packageSelectionsBeforeClear.remove(packageName) ?: return null
+        return previous.takeIf {
+            it.size == entries.size && it.zip(entries).all { (old, current) -> old.app === current.app }
         }
     }
 

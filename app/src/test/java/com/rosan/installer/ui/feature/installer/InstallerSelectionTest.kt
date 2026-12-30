@@ -357,7 +357,7 @@ class InstallerSelectionTest {
             load(listOf(group(base("one", false), base("two", true)), moduleGroup))
             for (selected in listOf(true, false)) {
                 vm.dispatch(InstallerViewAction.SetApkSelection(selected))
-                assertEquals(listOf(selected, selected), session.analysisResults.first().appEntities.map { it.selected })
+                assertEquals(listOf(false, selected), session.analysisResults.first().appEntities.map { it.selected })
                 assertSame(moduleGroup, session.analysisResults.last())
                 val snapshot = session.analysisResults
                 vm.dispatch(InstallerViewAction.SetApkSelection(selected))
@@ -367,7 +367,7 @@ class InstallerSelectionTest {
     }
 
     @Test
-    fun `bulk selection includes split and dex and refreshes signature issues`() = fixture {
+    fun `bulk selection uses the recommended files and refreshes signature issues`() = fixture {
         val split = SelectInstallEntity(
             AppEntity.SplitEntity(
                 packageName = "example",
@@ -391,13 +391,63 @@ class InstallerSelectionTest {
             ),
             false,
         )
-        load(listOf(group(base("one", false), split, dex).copy(signatureCheckPerformed = true)))
+        val entries = arrayOf(
+            base("one", false).copy(recommended = true),
+            split.copy(recommended = true),
+            split("config.fr", false),
+            dex.copy(recommended = true),
+        )
+        load(listOf(group(*entries).copy(signatureCheckPerformed = true)))
         vm.dispatch(InstallerViewAction.SetApkSelection(true))
-        assertEquals(listOf(true, true, true), flags())
+        assertEquals(listOf(true, true, false, true), flags())
         assertEquals(true, session.analysisResults.single().signatureAnalysis.hasIssues)
         vm.dispatch(InstallerViewAction.SetApkSelection(false))
-        assertEquals(listOf(false, false, false), flags())
+        assertEquals(listOf(false, false, false, false), flags())
         assertEquals(false, session.analysisResults.single().signatureAnalysis.hasIssues)
+        // Selecting the package on its own after clearing everything must not leave its splits behind.
+        vm.dispatch(InstallerViewAction.TogglePackageSelection("example", session.analysisResults.single().appEntities.first()))
+        assertEquals(listOf(true, true, false, true), flags())
+    }
+
+    @Test
+    fun `selecting an untouched package uses the recommended files`() = fixture {
+        load(listOf(group(base("base", false), split("en", false).copy(recommended = true), split("fr", false))))
+        vm.dispatch(InstallerViewAction.TogglePackageSelection("example", session.analysisResults.single().appEntities.first()))
+        assertEquals(listOf(true, true, false), flags())
+    }
+
+    @Test
+    fun `bulk selection keeps one version and restores the version picked by the user`() = fixture {
+        val versions = arrayOf(base("new", false).copy(recommended = true), base("old", false))
+        load(listOf(group(*versions)))
+        vm.dispatch(InstallerViewAction.SetApkSelection(true))
+        assertEquals(listOf(true, false), flags())
+        toggle(session.analysisResults.single().appEntities[1], multi = false)
+        for ((selected, expected) in listOf(true to listOf(false, true), false to listOf(false, false), true to listOf(false, true))) {
+            vm.dispatch(InstallerViewAction.SetApkSelection(selected))
+            assertEquals(expected, flags())
+        }
+    }
+
+    @Test
+    fun `all apps count as selected regardless of modules and stray splits`() {
+        val module = SelectInstallEntity(
+            AppEntity.ModuleEntity(
+                id = "module",
+                name = "Module",
+                version = "1",
+                versionCode = 1,
+                author = "",
+                description = "",
+                data = DataEntity.FileEntity("module.zip"),
+                size = 0,
+            ),
+            false,
+        )
+        val selected = group(base("one", true))
+        assertEquals(null, listOf(selected, group(module)).areAllAppsSelected())
+        assertEquals(true, listOf(selected, selected, group(module)).areAllAppsSelected())
+        assertEquals(false, listOf(selected, group(base("two", false), split("en", true))).areAllAppsSelected())
     }
 
     @Test

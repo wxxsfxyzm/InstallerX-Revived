@@ -222,6 +222,7 @@ internal fun InstallerSheetIconButton(
     contentDescription: String,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
+    tint: Color = MiuixTheme.colorScheme.onSurface,
 ) {
     // The sheet header supplies the size and the flat resting style.
     GlassIconButton(onClick = onClick, modifier = modifier) {
@@ -229,7 +230,7 @@ internal fun InstallerSheetIconButton(
             imageVector = icon,
             contentDescription = contentDescription,
             modifier = Modifier.size(24.dp),
-            tint = MiuixTheme.colorScheme.onSurface,
+            tint = tint,
         )
     }
 }
