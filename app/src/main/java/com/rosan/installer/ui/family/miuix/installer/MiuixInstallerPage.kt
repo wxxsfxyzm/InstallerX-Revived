@@ -66,6 +66,7 @@ import com.rosan.installer.ui.feature.common.InstallerEventCollector
 import com.rosan.installer.ui.feature.installer.InstallerStage
 import com.rosan.installer.ui.feature.installer.InstallerViewAction
 import com.rosan.installer.ui.feature.installer.InstallerViewModel
+import com.rosan.installer.ui.feature.installer.areAllAppsSelected
 import com.rosan.installer.ui.feature.installer.rememberUnknownSourcePermissionActionVisible
 import com.rosan.installer.ui.miuix.icons.AppMiuixIcons
 import com.rosan.installer.ui.miuix.theme.rememberMiuixThemeController
@@ -78,6 +79,9 @@ import com.rosan.installer.ui.util.isWindowBlurActive
 import org.koin.androidx.compose.koinViewModel
 import org.koin.core.parameter.parametersOf
 import top.yukonga.miuix.kmp.basic.DropdownItem as GlassMenuItem
+import top.yukonga.miuix.kmp.icon.MiuixIcons
+import top.yukonga.miuix.kmp.icon.symbol.SelectAll
+import top.yukonga.miuix.kmp.symbol.toImageVector
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 @SuppressLint("UnusedContentLambdaTargetStateParameter")
@@ -121,6 +125,12 @@ fun MiuixInstallerPage(
     var preparedFromTypeChoice by remember(session.id, sourceType) { mutableStateOf(false) }
     var returnedToTypeChoice by remember(session.id, sourceType) { mutableStateOf(false) }
     val isApkChoice = sourceType == DataType.MIXED_MODULE_ZIP && selectionMode == MmzSelectionMode.APK_CHOICE
+    // The choice between installing as an app or as a module has no list of apps.
+    val isTypeChoice = sourceType == DataType.MIXED_MODULE_APK ||
+        (
+            sourceType == DataType.MIXED_MODULE_ZIP && !isApkChoice &&
+                analysisResults.sumOf { result -> result.appEntities.count { it.app is AppEntity.ModuleEntity } } == 1
+            )
     val packageName = currentPackageName ?: analysisResults.firstOrNull()?.packageName ?: ""
     val appInfoState = rememberAppInfoState(
         analysisResults = analysisResults,
@@ -376,6 +386,19 @@ fun MiuixInstallerPage(
                 },
                 endAction = {
                     when (stage) {
+                        is InstallerStage.InstallChoice -> {
+                            analysisResults.takeUnless { isTypeChoice }?.areAllAppsSelected()?.let { allSelected ->
+                                InstallerSheetIconButton(
+                                    icon = MiuixIcons.Symbol.SelectAll.toImageVector(),
+                                    contentDescription = stringResource(
+                                        if (allSelected) R.string.installer_deselect_all else R.string.installer_select_all,
+                                    ),
+                                    onClick = { viewModel.dispatch(InstallerViewAction.SetApkSelection(!allSelected)) },
+                                    tint = if (allSelected) MiuixTheme.colorScheme.primary else MiuixTheme.colorScheme.onSurface,
+                                )
+                            }
+                        }
+
                         is InstallerStage.InstallPrepare -> {
                             if (!showSettings && !showPermissions) {
                                 InstallerSheetIconButton(

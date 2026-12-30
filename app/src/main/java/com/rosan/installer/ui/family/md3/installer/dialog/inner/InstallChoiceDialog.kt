@@ -65,7 +65,6 @@ import com.rosan.installer.ui.family.md3.installer.dialog.dialogButtons
 import com.rosan.installer.ui.family.md3.widget.card.AppInfoTipCard
 import com.rosan.installer.ui.feature.installer.InstallerViewAction
 import com.rosan.installer.ui.feature.installer.InstallerViewModel
-import com.rosan.installer.ui.feature.installer.areAllAppsSelected
 import com.rosan.installer.ui.md3.widgets.setting.NavigationItemWidget
 import com.rosan.installer.ui.md3.widgets.setting.SegmentedColumn
 import com.rosan.installer.ui.util.getSupportSubtitle
@@ -142,9 +141,7 @@ fun installChoiceDialog(
                 onTogglePackageSelection = { packageName, entity ->
                     viewModel.dispatch(InstallerViewAction.TogglePackageSelection(packageName, entity))
                 },
-                onSetAllApksSelected = { selected ->
-                    viewModel.dispatch(InstallerViewAction.SetApkSelection(selected))
-                },
+                onSelectAllApks = { viewModel.dispatch(InstallerViewAction.SetApkSelection(true)) },
                 isModuleApk = isModuleApk,
                 isMultiApk = isMultiApk,
                 isMixedModuleZip = isMixedModuleZip,
@@ -173,7 +170,7 @@ private fun ChoiceContent(
     analysisResults: List<PackageAnalysisResult>,
     allSelectableEntities: List<SelectInstallEntity>,
     onSelectMixedModuleType: (Boolean) -> Unit,
-    onSetAllApksSelected: (Boolean) -> Unit,
+    onSelectAllApks: () -> Unit,
     onToggleSelection: (String, SelectInstallEntity, Boolean) -> Unit,
     onTogglePackageSelection: (String, SelectInstallEntity) -> Unit,
     isModuleApk: Boolean,
@@ -252,7 +249,7 @@ private fun ChoiceContent(
                             description = stringResource(R.string.installer_choice_install_as_app_desc),
                             onClick = {
                                 if (apkChooseAll) {
-                                    onSetAllApksSelected(true)
+                                    onSelectAllApks()
                                 }
                                 onSetSelectionMode(MmzSelectionMode.APK_CHOICE)
                             },
@@ -279,29 +276,6 @@ private fun ChoiceContent(
 
             val listSize = resultsForList.size
             if (listSize == 0) return
-
-            resultsForList.areAllAppsSelected()?.let { allSelected ->
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clickable { onSetAllApksSelected(!allSelected) }
-                        .padding(horizontal = 24.dp, vertical = 4.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Checkbox(
-                        checked = allSelected,
-                        onCheckedChange = null,
-                    )
-                    Spacer(modifier = Modifier.width(12.dp))
-                    Text(
-                        text = stringResource(
-                            if (allSelected) R.string.installer_deselect_all else R.string.installer_select_all,
-                        ),
-                        style = MaterialTheme.typography.titleSmall,
-                        color = MaterialTheme.colorScheme.primary,
-                    )
-                }
-            }
 
             LazyColumn(
                 modifier = Modifier.heightIn(max = 325.dp),
