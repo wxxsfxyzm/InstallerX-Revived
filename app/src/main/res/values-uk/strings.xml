@@ -474,7 +474,7 @@
     <string name="config_grant_all_permissions">Надати всі дозволи</string>
     <string name="unarchive_error_offline_title">Немає підключення до мережі</string>
     <string name="unarchive_error_offline_message">Підключіться до інтернету, потім спробуйте знову відновити</string>
-    <string name="exception_install_failed_user_restricted">Системне обмеження встановлення через USB, будь ласка увімкніть це</string>
+    <string name="exception_install_failed_user_restricted">Встановлення заблоковано системою</string>
     <string name="theme_settings_predictive_back_exit_direction_follow_gesture">Слідувати жесту</string>
     <string name="theme_settings_predictive_back_exit_direction_always_right">Завжди Правий</string>
     <string name="theme_settings_predictive_back_exit_direction_always_left">Завжди Лівий</string>
@@ -761,7 +761,7 @@
     <string name="downgrade_version_prefix">Знизити версію</string>
     <string name="upgrade_version_prefix">Оновити</string>
     <string name="overwrite_version_prefix">Перезаписати</string>
-    <string name="old_version_uninstalled">Деінстальований</string>
+    <string name="old_version_uninstalled">Деінстальовано</string>
     <string name="old_version_archived">Архівовано</string>
     <string name="old_version_prefix">Поточний</string>
     <string name="error_no_package_to_uninstall">Немає доступних пакетів для видалення</string>
@@ -1007,4 +1007,22 @@
     <string name="default_installer_missing_lock_extra">Вкажіть, чи потрібно блокувати, чи розблоковувати, за допомогою додаткового логічного параметра \"lock\"</string>
     <string name="default_installer_timed_out">Авторизатор не відповів вчасно</string>
     <string name="exception_uninstall_failed_result_timeout">Система не вчасно повідомила про результат видалення. Перевірте, чи було видалено програму, перш ніж повторити спробу</string>
+    <string name="installer_settings_architecture_detection">Виявлення архітектури</string>
+    <string name="config_show_architecture_info">Показати архітектуру застосунку</string>
+    <string name="config_show_architecture_info_desc">Показати нативні архітектури в пакеті та попереджати, коли оновлення видаляє ту, що використовується.</string>
+    <string name="config_scan_bundle_architectures">Аналіз архітектур split пакетів</string>
+    <string name="config_scan_bundle_architectures_desc">Скануйте APKs всередині APKM, XAPK та APKS файлів. Аналіз великих файлів зі стиснутими APKs може зайняти більше часу. Коли вимкнено, інформація про архітектуру може бути відсутньою або неповною.</string>
+    <string name="tag_arch_universal">Мульти-ABI</string>
+    <string name="tag_arch_none">Немає нативного коду</string>
+    <string name="installer_prepare_arch_info">Нативні бібліотеки: %1$s</string>
+    <string name="installer_prepare_arch_none_notice">Цей пакет не містить нативних бібліотек, тому він не прив\'язаний до CPU архітектури.</string>
+    <string name="installer_prepare_arch_changed_notice">Встановлений застосунок працює з %1$s, яких цей пакет не включає. Архітектура зміниться після цього оновлення.</string>
+    <string name="permission_list_added">%1$d додано</string>
+    <string name="permission_list_removed">%1$d видалено</string>
+    <string name="permission_list_changed">%1$d додано, %2$d видалено</string>
+    <string name="permission_added">Додано</string>
+    <string name="permission_added_dangerous">Додано, небезпечно</string>
+    <string name="permission_removed">Видалено</string>
+    <string name="analyzer_settings">Налаштування аналізатора</string>
+    <string name="analyzer_settings_desc">Виберіть, що перевіряти та показувати під час аналізу пакетів</string>
 </resources>
