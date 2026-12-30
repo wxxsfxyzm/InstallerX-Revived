@@ -262,119 +262,122 @@ private fun ChoiceLazyList(
             }
         }
     } else if (isMultiApk) {
-        val allAppsSelected = analysisResults.areAllAppsSelected()
-        LazyColumn(
-            modifier = Modifier
-                .wrapContentSize()
-                .scrollEndHaptic()
-                .overScrollVertical(),
-            overscrollEffect = null,
-            verticalArrangement = Arrangement.spacedBy(8.dp),
-            contentPadding = PaddingValues(vertical = 8.dp),
-        ) {
-            allAppsSelected?.let { allSelected ->
-                item(key = "batch_select_all") {
-                    InstallerSheetCard(modifier = Modifier.fillMaxWidth()) {
-                        MiuixCheckboxWidget(
-                            title = stringResource(
-                                if (allSelected) R.string.installer_deselect_all else R.string.installer_select_all,
-                            ),
-                            checked = allSelected,
-                            onCheckedChange = {
-                                viewModel.dispatch(InstallerViewAction.SetApkSelection(!allSelected))
-                            },
-                        )
-                    }
+        Column(modifier = Modifier.fillMaxWidth()) {
+            analysisResults.areAllAppsSelected()?.let { allSelected ->
+                InstallerSheetCard(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(bottom = 8.dp),
+                ) {
+                    MiuixCheckboxWidget(
+                        title = stringResource(
+                            if (allSelected) R.string.installer_deselect_all else R.string.installer_select_all,
+                        ),
+                        checked = allSelected,
+                        onCheckedChange = {
+                            viewModel.dispatch(InstallerViewAction.SetApkSelection(!allSelected))
+                        },
+                    )
                 }
             }
-            itemsIndexed(analysisResults, key = { _, it -> it.packageName }) { _, packageResult ->
-                val itemsInGroup = packageResult.appEntities
-                // Filter specifically for Base entities to determine display logic
-                val baseEntities = remember(itemsInGroup) {
-                    itemsInGroup.filter { it.app is AppEntity.BaseEntity }
-                }
-                // Treat as single item if there is at most 1 Base APK,
-                // even if there are multiple files (splits) in the group.
-                val isTreatAsSingle = baseEntities.size <= 1
+            LazyColumn(
+                modifier = Modifier
+                    .wrapContentSize()
+                    .scrollEndHaptic()
+                    .overScrollVertical(),
+                overscrollEffect = null,
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+                contentPadding = PaddingValues(vertical = 8.dp),
+            ) {
+                itemsIndexed(analysisResults, key = { _, it -> it.packageName }) { _, packageResult ->
+                    val itemsInGroup = packageResult.appEntities
+                    // Filter specifically for Base entities to determine display logic
+                    val baseEntities = remember(itemsInGroup) {
+                        itemsInGroup.filter { it.app is AppEntity.BaseEntity }
+                    }
+                    // Treat as single item if there is at most 1 Base APK,
+                    // even if there are multiple files (splits) in the group.
+                    val isTreatAsSingle = baseEntities.size <= 1
 
-                val baseInfo = remember(itemsInGroup) {
-                    itemsInGroup.firstNotNullOfOrNull { it.app as? AppEntity.BaseEntity }
-                }
-                val moduleInfo = remember(itemsInGroup) {
-                    itemsInGroup.firstNotNullOfOrNull { it.app as? AppEntity.ModuleEntity }
-                }
-                val appLabel = baseInfo?.label ?: moduleInfo?.name ?: packageResult.packageName
+                    val baseInfo = remember(itemsInGroup) {
+                        itemsInGroup.firstNotNullOfOrNull { it.app as? AppEntity.BaseEntity }
+                    }
+                    val moduleInfo = remember(itemsInGroup) {
+                        itemsInGroup.firstNotNullOfOrNull { it.app as? AppEntity.ModuleEntity }
+                    }
+                    val appLabel = baseInfo?.label ?: moduleInfo?.name ?: packageResult.packageName
 
-                InstallerSheetCard(
-                    modifier = Modifier.fillMaxWidth(),
-                ) {
-                    if (isTreatAsSingle) {
-                        // --- Single Base (possibly with Splits) - Use MiuixCheckboxWidget inside Card ---
-                        // We prefer the Base entity for display, fallback to the first item if no base found (rare)
-                        val displayItem = baseEntities.firstOrNull() ?: itemsInGroup.first()
-                        val app = displayItem.app
-                        val versionText = (app as? AppEntity.BaseEntity)?.let {
-                            stringResource(R.string.installer_version, it.versionName, it.versionCode)
-                        } ?: (app as? AppEntity.ModuleEntity)?.let {
-                            stringResource(R.string.installer_version_code_label) + it.versionCode
-                        } ?: ""
+                    InstallerSheetCard(
+                        modifier = Modifier.fillMaxWidth(),
+                    ) {
+                        if (isTreatAsSingle) {
+                            // --- Single Base (possibly with Splits) - Use MiuixCheckboxWidget inside Card ---
+                            // We prefer the Base entity for display, fallback to the first item if no base found (rare)
+                            val displayItem = baseEntities.firstOrNull() ?: itemsInGroup.first()
+                            val app = displayItem.app
+                            val versionText = (app as? AppEntity.BaseEntity)?.let {
+                                stringResource(R.string.installer_version, it.versionName, it.versionCode)
+                            } ?: (app as? AppEntity.ModuleEntity)?.let {
+                                stringResource(R.string.installer_version_code_label) + it.versionCode
+                            } ?: ""
 
-                        MiuixCheckboxWidget(
-                            title = appLabel,
-                            description = "${packageResult.packageName}\n$versionText",
-                            checked = displayItem.selected,
-                            onCheckedChange = {
-                                viewModel.dispatch(
-                                    InstallerViewAction.TogglePackageSelection(
-                                        packageName = packageResult.packageName,
-                                        entity = displayItem,
-                                    ),
-                                )
-                            },
-                        )
-                    } else {
-                        // --- Multiple options - Use Column inside Card ---
-                        BasicComponent(
-                            title = appLabel,
-                            summary = packageResult.packageName,
-                        )
-                        HorizontalDivider(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(horizontal = 16.dp),
-                            color = MaterialTheme.colorScheme.outline,
-                        )
-                        itemsInGroup
-                            .sortedByDescending { (it.app as? AppEntity.BaseEntity)?.versionCode ?: 0 }
-                            .forEach { item ->
-                                val appBaseEntity = item.app as? AppEntity.BaseEntity
-                                val titleText = if (appBaseEntity != null) {
-                                    stringResource(
-                                        R.string.installer_version,
-                                        appBaseEntity.versionName,
-                                        appBaseEntity.versionCode,
+                            MiuixCheckboxWidget(
+                                title = appLabel,
+                                description = "${packageResult.packageName}\n$versionText",
+                                checked = displayItem.selected,
+                                onCheckedChange = {
+                                    viewModel.dispatch(
+                                        InstallerViewAction.TogglePackageSelection(
+                                            packageName = packageResult.packageName,
+                                            entity = displayItem,
+                                        ),
                                     )
-                                } else {
-                                    item.app.name
-                                }
-                                val summaryText = appBaseEntity?.data?.getSourceTop()?.toString()?.removeSuffix("/")
-                                    ?.substringAfterLast('/')
-
-                                MiuixMultiApkCheckboxWidget(
-                                    title = titleText,
-                                    summary = summaryText,
-                                    checked = item.selected,
-                                    onCheckedChange = {
-                                        viewModel.dispatch(
-                                            InstallerViewAction.ToggleSelection(
-                                                packageName = packageResult.packageName,
-                                                entity = item,
-                                                isMultiSelect = false,
-                                            ),
+                                },
+                            )
+                        } else {
+                            // --- Multiple options - Use Column inside Card ---
+                            BasicComponent(
+                                title = appLabel,
+                                summary = packageResult.packageName,
+                            )
+                            HorizontalDivider(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(horizontal = 16.dp),
+                                color = MaterialTheme.colorScheme.outline,
+                            )
+                            itemsInGroup
+                                .sortedByDescending { (it.app as? AppEntity.BaseEntity)?.versionCode ?: 0 }
+                                .forEach { item ->
+                                    val appBaseEntity = item.app as? AppEntity.BaseEntity
+                                    val titleText = if (appBaseEntity != null) {
+                                        stringResource(
+                                            R.string.installer_version,
+                                            appBaseEntity.versionName,
+                                            appBaseEntity.versionCode,
                                         )
-                                    },
-                                )
-                            }
+                                    } else {
+                                        item.app.name
+                                    }
+                                    val summaryText = appBaseEntity?.data?.getSourceTop()?.toString()?.removeSuffix("/")
+                                        ?.substringAfterLast('/')
+
+                                    MiuixMultiApkCheckboxWidget(
+                                        title = titleText,
+                                        summary = summaryText,
+                                        checked = item.selected,
+                                        onCheckedChange = {
+                                            viewModel.dispatch(
+                                                InstallerViewAction.ToggleSelection(
+                                                    packageName = packageResult.packageName,
+                                                    entity = item,
+                                                    isMultiSelect = false,
+                                                ),
+                                            )
+                                        },
+                                    )
+                                }
+                        }
                     }
                 }
             }
