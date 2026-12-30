@@ -106,9 +106,16 @@ class BroadcastHandler(override val scope: CoroutineScope, override val session:
 
         private suspend fun doWork(context: Context, name: Name) {
             when (name) {
-                Name.Analyse -> session.analyse()
+                // These broadcasts only come from the session notification, so the user is
+                // already in the background. Mark the session as backgrounded explicitly:
+                // otherwise a retry after a failure can run with background=false and the
+                // session notification is cancelled instead of showing installing/success.
+                Name.Analyse -> {
+                    session.background(true)
+                    session.analyse()
+                }
 
-                Name.Install -> session.install(true)
+                Name.Install -> session.install(true, background = true)
 
                 Name.Finish -> session.close()
 
