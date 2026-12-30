@@ -1005,7 +1005,4 @@
     <string name="network_app_name_resources">APK 資源</string>
     <string name="network_app_name_server_desc">使用伺服器檔案名稱以加快分析速度。</string>
     <string name="network_app_name_resources_desc">從 APK 資源讀取應用程式名稱。分析可能會較慢。</string>
-    <string name="theme_settings_miuix_os_version">Miuix UI 版本</string>
-    <string name="theme_settings_miuix_os3">OS3</string>
-    <string name="theme_settings_miuix_os4">OS4</string>
 </resources>

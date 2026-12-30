@@ -982,9 +982,6 @@
     <string name="lab_enable_abi_override_desc">Cobalah menginstal pustaka asli dalam keluarga arsitektur yang sama. Membutuhkan dukungan sistem</string>
     <string name="lab_try_different_architecture">Arsitektur lainnya</string>
     <string name="lab_try_different_architecture_desc">Cobalah juga menginstal pustaka asli dari keluarga arsitektur lain</string>
-    <string name="theme_settings_miuix_os_version">Versi Miuix UI</string>
-    <string name="theme_settings_miuix_os3">OS3</string>
-    <string name="theme_settings_miuix_os4">OS4</string>
     <string name="theme_settings_use_amoled">Latar Belakang AMOLED</string>
     <string name="theme_settings_use_amoled_desc">Gunakan latar belakang hitam pekat untuk layar pengaturan dalam mode gelap</string>
     <string name="default_installer_changed_with">Installer default diubah menggunakan %1$s sebagai gantinya</string>

@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -24,17 +23,15 @@ import com.rosan.installer.core.bitmask.hasFlag
 import com.rosan.installer.domain.engine.model.install.UninstallFlags
 import com.rosan.installer.ui.family.miuix.installer.components.AppInfoSlot
 import com.rosan.installer.ui.family.miuix.installer.components.AppInfoState
+import com.rosan.installer.ui.family.miuix.installer.components.InstallerSheetButton
+import com.rosan.installer.ui.family.miuix.installer.components.InstallerSheetButtonRole
+import com.rosan.installer.ui.family.miuix.installer.components.InstallerSheetCard
 import com.rosan.installer.ui.feature.installer.InstallerViewAction
 import com.rosan.installer.ui.feature.installer.InstallerViewModel
 import com.rosan.installer.ui.miuix.widgets.MiuixCheckboxWidget
-import com.rosan.installer.ui.theme.miuixSheetCardColors
 import com.rosan.installer.ui.util.isGestureNavigation
-import top.yukonga.miuix.kmp.basic.ButtonDefaults
-import top.yukonga.miuix.kmp.basic.Card
 import top.yukonga.miuix.kmp.basic.Text
-import top.yukonga.miuix.kmp.basic.TextButton
 import top.yukonga.miuix.kmp.theme.MiuixTheme
-import top.yukonga.miuix.kmp.theme.MiuixTheme.isDynamicColor
 
 @Composable
 fun UninstallPrepareContent(
@@ -73,11 +70,10 @@ fun UninstallPrepareContent(
                 style = MiuixTheme.textStyles.body1,
             )
         } else {
-            Card(
+            InstallerSheetCard(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(vertical = 8.dp),
-                colors = miuixSheetCardColors(),
             ) {
                 MiuixCheckboxWidget(
                     title = stringResource(id = R.string.uninstall_keep_data),
@@ -131,22 +127,15 @@ fun UninstallPrepareContent(
             horizontalArrangement = Arrangement.spacedBy(16.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            TextButton(
+            InstallerSheetButton(
                 text = stringResource(R.string.cancel),
                 modifier = Modifier.weight(1f),
-                colors = ButtonDefaults.textButtonColors(
-                    color = if (isDynamicColor) MiuixTheme.colorScheme.secondaryContainerVariant else MiuixTheme.colorScheme.secondaryVariant,
-                    textColor = if (isDynamicColor) MiuixTheme.colorScheme.onSecondaryContainerVariant else MiuixTheme.colorScheme.onSecondaryVariant,
-                ),
                 onClick = onCancel,
             )
-            TextButton(
+            InstallerSheetButton(
                 text = stringResource(if (isArchived) R.string.uninstall_archive else R.string.uninstall),
                 modifier = Modifier.weight(1f),
-                colors = ButtonDefaults.textButtonColors(
-                    color = if (isDynamicColor) MiuixTheme.colorScheme.secondaryContainerVariant else MiuixTheme.colorScheme.secondaryVariant,
-                    textColor = MaterialTheme.colorScheme.error,
-                ),
+                role = InstallerSheetButtonRole.Destructive,
                 onClick = onUninstall,
             )
         }

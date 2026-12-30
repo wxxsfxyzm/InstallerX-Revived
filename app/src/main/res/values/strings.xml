@@ -119,9 +119,6 @@
     <string name="theme_settings_miuix_custom_colors_desc">Customize theme colors in Miuix theme style</string>
     <string name="theme_settings_google_ui">Google Material 3</string>
     <string name="theme_settings_google_ui_desc">Standard Material Design UI</string>
-    <string name="theme_settings_miuix_os_version">Miuix UI version</string>
-    <string name="theme_settings_miuix_os3">OS3</string>
-    <string name="theme_settings_miuix_os4">OS4</string>
     <string name="theme_settings_ui_engine">UI Engine</string>
     <string name="theme_settings_use_apple_floating_bar">Enable floating bottom bar</string>
     <string name="theme_settings_use_apple_floating_bar_desc">Display a floating style navigation bar at the bottom of the screen</string>
@@ -777,7 +774,7 @@
     <string name="exception_install_failed_bad_permission_group">Invalid permission group or incompatible certificate</string>
     <string name="exception_install_failed_pre_approval_not_available">Requesting user pre-approval is currently unavailable</string>
     <string name="exception_install_failed_multi_arch_not_match_all_native_abis">Packaged native code did not match all of the natively ABIs supported by the system</string>
-    <string name="exception_install_failed_user_restricted">System restricted install through USB, please enable it</string>
+    <string name="exception_install_failed_user_restricted">Install blocked by the system</string>
     <string name="exception_uninstall_failed_hyperos_system_app">HyperOS does not allow uninstalling this app!</string>
     <string name="exception_uninstall_failed_internal_error">Package Manager internal error</string>
     <string name="exception_uninstall_failed_aborted">Uninstallation cancelled by user</string>
@@ -988,6 +985,9 @@
     <string name="lab_update_github_proxy_7ed">7ED Proxy</string>
     <string name="lab_update_github_proxy_custom">Custom GHProxy</string>
     <string name="lab_update_github_proxy_url">Custom URL</string>
+    <string name="lab_interface">Interface</string>
+    <string name="lab_translucent_install_sheet">Translucent install sheet</string>
+    <string name="lab_translucent_install_sheet_desc">Blur the screen behind the sheet. Requires blur to be enabled and supported by the system.</string>
     <string name="lab_compatibility">Compatibility</string>
     <string name="lab_enable_abi_override">Try translation</string>
     <string name="lab_enable_abi_override_desc">Try installing native libraries within the same architecture family. Requires system support</string>

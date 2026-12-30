@@ -26,16 +26,15 @@ import androidx.compose.ui.unit.dp
 import com.rosan.installer.R
 import com.rosan.installer.domain.engine.model.packageinfo.AppEntity
 import com.rosan.installer.domain.session.model.InstallResult
+import com.rosan.installer.ui.family.miuix.installer.components.InstallerSheetButton
+import com.rosan.installer.ui.family.miuix.installer.components.InstallerSheetButtonRole
+import com.rosan.installer.ui.family.miuix.installer.components.InstallerSheetCard
 import com.rosan.installer.ui.miuix.icons.AppMiuixIcons
-import com.rosan.installer.ui.theme.miuixSheetCardColors
 import com.rosan.installer.ui.util.isGestureNavigation
 import com.rosan.installer.util.help
-import top.yukonga.miuix.kmp.basic.ButtonDefaults
-import top.yukonga.miuix.kmp.basic.Card
 import top.yukonga.miuix.kmp.basic.HorizontalDivider
 import top.yukonga.miuix.kmp.basic.Icon
 import top.yukonga.miuix.kmp.basic.Text
-import top.yukonga.miuix.kmp.basic.TextButton
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 import top.yukonga.miuix.kmp.utils.overScrollVertical
 import top.yukonga.miuix.kmp.utils.scrollEndHaptic
@@ -86,10 +85,10 @@ fun InstallCompletedContent(results: List<InstallResult>, onClose: () -> Unit) {
                 .navigationBarsPadding()
                 .padding(top = 24.dp, bottom = if (isGestureNavigation()) 24.dp else 0.dp),
         ) {
-            TextButton(
+            InstallerSheetButton(
                 onClick = onClose,
                 text = stringResource(R.string.finish),
-                colors = ButtonDefaults.textButtonColorsPrimary(),
+                role = InstallerSheetButtonRole.Primary,
                 modifier = Modifier.fillMaxWidth(),
             )
         }
@@ -101,9 +100,8 @@ private fun MiuixResultItemCard(result: InstallResult) {
     val app = result.entity.app
     val appLabel = (app as? AppEntity.BaseEntity)?.label ?: app.packageName
 
-    Card(
+    InstallerSheetCard(
         modifier = Modifier.fillMaxWidth(),
-        colors = miuixSheetCardColors(),
     ) {
         Column(
             modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),

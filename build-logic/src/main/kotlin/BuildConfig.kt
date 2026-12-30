@@ -45,3 +45,13 @@ fun Project.getBaseVersionName(): String {
     val manualVersionName = findProperty("VERSION_NAME") as String?
     return manualVersionName ?: getGitDate()
 }
+
+// Get the locale qualifiers of the module's values-* directories, plus English for the unqualified resources
+fun Project.getTranslatedLocales(): Set<String> {
+    val localeQualifier = Regex("[a-z]{2,3}(-r[A-Z]{2})?|b\\+[A-Za-z0-9+]+")
+    return file("src/main/res").listFiles().orEmpty()
+        .filter { it.isDirectory && it.name.startsWith("values-") }
+        .map { it.name.removePrefix("values-") }
+        .filter(localeQualifier::matches)
+        .toSet() + "en"
+}

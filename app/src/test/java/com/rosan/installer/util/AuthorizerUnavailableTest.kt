@@ -30,4 +30,18 @@ class AuthorizerUnavailableTest {
         assertFalse(InstallException(InstallErrorType.INVALID_APK, "").isAuthorizerUnavailable())
         assertFalse(IllegalStateException("other").isAuthorizerUnavailable())
     }
+
+    @Test
+    fun `system rejection is retryable but does not mean the authorizer is unavailable`() {
+        val rejected = InstallException(InstallErrorType.USER_RESTRICTED, "")
+        assertTrue(rejected.isInstallRetryable())
+        assertFalse(rejected.isAuthorizerUnavailable())
+    }
+
+    @Test
+    fun `only transient failures are retryable`() {
+        assertTrue(PrivilegedException(PrivilegedErrorType.SHIZUKU_NOT_WORK).isInstallRetryable())
+        assertFalse(InstallException(InstallErrorType.UPDATE_INCOMPATIBLE, "").isInstallRetryable())
+        assertFalse(InstallException(InstallErrorType.VERSION_DOWNGRADE, "").isInstallRetryable())
+    }
 }

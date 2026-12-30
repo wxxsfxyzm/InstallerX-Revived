@@ -22,14 +22,11 @@ import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 @Composable
 fun BgEffectBackground(
-    dynamicBackground: Boolean,
     deviceType: DeviceType,
     isDarkTheme: Boolean,
     modifier: Modifier = Modifier,
     bgModifier: Modifier = Modifier,
     isFullSize: Boolean = false,
-    effectBackground: Boolean = true,
-    isOs3Effect: Boolean = true,
     alpha: () -> Float = { 1f },
     content: @Composable (BoxScope.() -> Unit),
 ) {
@@ -43,19 +40,15 @@ fun BgEffectBackground(
     ) {
         val surface = MiuixTheme.colorScheme.surface
 
-        val painter = remember(isOs3Effect) { BgEffectPainter(isOs3Effect) }
+        val painter = remember { BgEffectPainter() }
 
-        val preset = remember(deviceType, isDarkTheme, isOs3Effect) {
-            BgEffectConfig.get(deviceType, isDarkTheme, isOs3Effect)
+        val preset = remember(deviceType, isDarkTheme) {
+            BgEffectConfig.get(deviceType, isDarkTheme)
         }
 
         val colorStage = remember { Animatable(0f) }
 
-        LaunchedEffect(dynamicBackground, preset) {
-            if (!dynamicBackground) return@LaunchedEffect
-            val animatesColors = preset.colors1 !== preset.colors2 || preset.colors2 !== preset.colors3
-            if (!animatesColors) return@LaunchedEffect
-
+        LaunchedEffect(preset) {
             var targetStage = floor(colorStage.value) + 1f
             while (isActive) {
                 delay((preset.colorInterpPeriod * 500).toLong())
@@ -77,9 +70,7 @@ fun BgEffectBackground(
                     deviceType = deviceType,
                     isDarkTheme = isDarkTheme,
                     surface = surface,
-                    effectBackground = effectBackground,
                     isFullSize = isFullSize,
-                    playing = dynamicBackground,
                     colorStage = { colorStage.value },
                     alpha = alpha,
                 ),

@@ -27,17 +27,14 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.rosan.installer.R
-import com.rosan.installer.ui.theme.miuixSheetCardColors
+import com.rosan.installer.ui.family.miuix.installer.components.InstallerSheetBusyButton
+import com.rosan.installer.ui.family.miuix.installer.components.InstallerSheetButton
+import com.rosan.installer.ui.family.miuix.installer.components.InstallerSheetCard
 import com.rosan.installer.ui.util.KeyEventBlocker
 import com.rosan.installer.ui.util.isGestureNavigation
-import top.yukonga.miuix.kmp.basic.Button
-import top.yukonga.miuix.kmp.basic.ButtonDefaults
-import top.yukonga.miuix.kmp.basic.Card
 import top.yukonga.miuix.kmp.basic.InfiniteProgressIndicator
 import top.yukonga.miuix.kmp.basic.Text
-import top.yukonga.miuix.kmp.basic.TextButton
 import top.yukonga.miuix.kmp.theme.MiuixTheme
-import top.yukonga.miuix.kmp.theme.MiuixTheme.isDynamicColor
 
 /**
  * A Composable that displays the real-time output of a module installation process.
@@ -77,12 +74,11 @@ fun InstallModuleContent(
         verticalArrangement = Arrangement.Center,
     ) {
         // The main content area for log output. It will grow with content.
-        Card(
+        InstallerSheetCard(
             modifier = Modifier
                 .fillMaxWidth()
                 .heightIn(min = 300.dp)
                 .weight(1f, fill = false),
-            colors = miuixSheetCardColors(),
         ) {
             LazyColumn(
                 state = lazyListState,
@@ -104,25 +100,16 @@ fun InstallModuleContent(
 
         // The button at the bottom changes based on the finished state.
         if (isFinished) {
-            TextButton(
+            InstallerSheetButton(
                 text = stringResource(R.string.close),
                 onClick = onClose,
                 modifier = Modifier
                     .fillMaxWidth()
                     .navigationBarsPadding()
                     .padding(top = 24.dp, bottom = if (isGestureNavigation()) 24.dp else 0.dp),
-                colors = ButtonDefaults.textButtonColors(
-                    color = if (isDynamicColor) MiuixTheme.colorScheme.secondaryContainerVariant else MiuixTheme.colorScheme.secondaryVariant,
-                    textColor = if (isDynamicColor) MiuixTheme.colorScheme.onSecondaryContainerVariant else MiuixTheme.colorScheme.onSecondaryVariant,
-                ),
             )
         } else {
-            Button(
-                enabled = false,
-                onClick = {},
-                colors = ButtonDefaults.buttonColors(
-                    color = if (isDynamicColor) MiuixTheme.colorScheme.secondaryContainerVariant else MiuixTheme.colorScheme.secondaryVariant,
-                ),
+            InstallerSheetBusyButton(
                 modifier = Modifier
                     .fillMaxWidth()
                     .navigationBarsPadding()

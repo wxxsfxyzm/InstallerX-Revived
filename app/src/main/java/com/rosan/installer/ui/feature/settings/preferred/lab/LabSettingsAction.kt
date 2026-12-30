@@ -16,6 +16,8 @@ sealed interface LabSettingsAction {
 
     data class LabChangeShizukuNonAdbInstall(val enable: Boolean) : LabSettingsAction
 
+    data class LabChangeTranslucentInstallSheet(val enable: Boolean) : LabSettingsAction
+
     data class LabChangeEnableAbiOverride(val enable: Boolean) : LabSettingsAction
 
     data class LabChangeTryDifferentArchitecture(val enable: Boolean) : LabSettingsAction

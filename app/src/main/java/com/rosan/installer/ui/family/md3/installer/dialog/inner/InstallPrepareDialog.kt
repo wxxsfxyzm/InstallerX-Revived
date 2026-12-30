@@ -43,6 +43,7 @@ import com.rosan.installer.ui.family.md3.installer.dialog.DialogButton
 import com.rosan.installer.ui.family.md3.installer.dialog.DialogInnerParams
 import com.rosan.installer.ui.family.md3.installer.dialog.DialogParams
 import com.rosan.installer.ui.family.md3.installer.dialog.DialogParamsType
+import com.rosan.installer.ui.family.md3.installer.dialog.LocalDialogDismiss
 import com.rosan.installer.ui.family.md3.installer.dialog.dialogButtons
 import com.rosan.installer.ui.feature.installer.InstallerViewAction
 import com.rosan.installer.ui.feature.installer.InstallerViewModel
@@ -71,12 +72,13 @@ private fun installPrepareEmptyDialog(viewModel: InstallerViewModel) = DialogPar
     buttons = dialogButtons(
         DialogParamsType.ButtonsCancel.id,
     ) {
+        val dismiss = LocalDialogDismiss.current
         listOf(
             DialogButton(stringResource(R.string.previous)) {
                 viewModel.dispatch(InstallerViewAction.InstallChoice)
             },
             DialogButton(stringResource(R.string.cancel)) {
-                viewModel.dispatch(InstallerViewAction.Close)
+                dismiss(InstallerViewAction.Close)
             },
         )
     },
@@ -101,12 +103,13 @@ private fun installPrepareTooManyDialog(viewModel: InstallerViewModel) = DialogP
     buttons = dialogButtons(
         DialogParamsType.ButtonsCancel.id,
     ) {
+        val dismiss = LocalDialogDismiss.current
         listOf(
             DialogButton(stringResource(R.string.previous)) {
                 viewModel.dispatch(InstallerViewAction.InstallChoice)
             },
             DialogButton(stringResource(R.string.cancel)) {
-                viewModel.dispatch(InstallerViewAction.Close)
+                dismiss(InstallerViewAction.Close)
             },
         )
     },
@@ -487,6 +490,7 @@ fun installPrepareDialog(viewModel: InstallerViewModel): DialogParams {
         buttons = dialogButtons(
             DialogParamsType.InstallerPrepareInstall.id,
         ) {
+            val dismiss = LocalDialogDismiss.current
             // --- Use buildList to dynamically create buttons ---
             buildList {
                 val isAPK =
@@ -569,7 +573,7 @@ fun installPrepareDialog(viewModel: InstallerViewModel): DialogParams {
                 // Cancel button always shown
                 add(
                     DialogButton(stringResource(R.string.cancel), 1f) {
-                        viewModel.dispatch(InstallerViewAction.Close)
+                        dismiss(InstallerViewAction.Close)
                     },
                 )
             }

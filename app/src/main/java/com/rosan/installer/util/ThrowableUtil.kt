@@ -113,3 +113,11 @@ fun Throwable.isAuthorizerUnavailable(): Boolean = hasErrorType(
     PrivilegedErrorType.ROOT_NOT_WORK,
     PrivilegedErrorType.SHIZUKU_NOT_WORK,
 ) || hasErrorType(InstallErrorType.ALL_AUTHORIZERS_FAILED)
+
+/**
+ * Returns whether installing the same package again may succeed without changing any option.
+ *
+ * Besides an unavailable authorizer, the system may refuse an install only once,
+ * for example when its own confirmation prompt was missed.
+ */
+fun Throwable.isInstallRetryable(): Boolean = isAuthorizerUnavailable() || hasErrorType(InstallErrorType.USER_RESTRICTED)

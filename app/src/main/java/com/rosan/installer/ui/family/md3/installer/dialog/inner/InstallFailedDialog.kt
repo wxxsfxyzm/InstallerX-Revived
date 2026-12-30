@@ -28,13 +28,14 @@ import com.rosan.installer.ui.family.md3.installer.dialog.DialogButton
 import com.rosan.installer.ui.family.md3.installer.dialog.DialogInnerParams
 import com.rosan.installer.ui.family.md3.installer.dialog.DialogParams
 import com.rosan.installer.ui.family.md3.installer.dialog.DialogParamsType
+import com.rosan.installer.ui.family.md3.installer.dialog.LocalDialogDismiss
 import com.rosan.installer.ui.family.md3.installer.dialog.dialogButtons
 import com.rosan.installer.ui.family.md3.widget.dialog.UninstallConfirmationDialog
 import com.rosan.installer.ui.feature.installer.InstallerViewAction
 import com.rosan.installer.ui.feature.installer.InstallerViewModel
 import com.rosan.installer.ui.md3.widgets.chip.Chip
 import com.rosan.installer.ui.util.rememberErrorSuggestions
-import com.rosan.installer.util.isAuthorizerUnavailable
+import com.rosan.installer.util.isInstallRetryable
 import kotlinx.coroutines.delay
 
 @Composable
@@ -70,10 +71,11 @@ fun installFailedDialog(viewModel: InstallerViewModel): DialogParams {
         buttons = dialogButtons(
             DialogParamsType.InstallerInstallFailed.id,
         ) {
+            val dismiss = LocalDialogDismiss.current
             buildList {
-                // Retrying an unavailable authorizer is a basic action, not a smart suggestion.
+                // Retrying is a basic action, not a smart suggestion.
                 // Keep it next to Close, and skip biometrics because this session already authenticated.
-                if (currentError.isAuthorizerUnavailable()) {
+                if (currentError.isInstallRetryable()) {
                     add(
                         DialogButton(stringResource(R.string.retry)) {
                             viewModel.dispatch(InstallerViewAction.Install(triggerAuth = false))
@@ -82,7 +84,7 @@ fun installFailedDialog(viewModel: InstallerViewModel): DialogParams {
                 }
                 add(
                     DialogButton(stringResource(R.string.close)) {
-                        viewModel.dispatch(InstallerViewAction.Close)
+                        dismiss(InstallerViewAction.Close)
                     },
                 )
             }

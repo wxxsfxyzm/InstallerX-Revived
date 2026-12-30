@@ -627,6 +627,7 @@ class InstallerSelectionTest {
             labShowInstallInitiator = false,
             labInstallWithoutUserAction = false,
             labShizukuNonAdbInstall = false,
+            labTranslucentInstallSheet = false,
             labEnableAbiOverride = false,
             labTryDifferentArchitecture = false,
             enableFileLogging = false,

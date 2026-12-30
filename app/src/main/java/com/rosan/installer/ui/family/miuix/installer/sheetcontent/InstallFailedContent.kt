@@ -16,28 +16,24 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.rosan.installer.R
 import com.rosan.installer.ui.family.miuix.installer.components.AppInfoSlot
 import com.rosan.installer.ui.family.miuix.installer.components.AppInfoState
+import com.rosan.installer.ui.family.miuix.installer.components.InstallerSheetButton
+import com.rosan.installer.ui.family.miuix.installer.components.InstallerSheetButtonRole
+import com.rosan.installer.ui.family.miuix.installer.components.InstallerSheetCard
 import com.rosan.installer.ui.family.miuix.widgets.MiuixErrorTextBlock
 import com.rosan.installer.ui.family.miuix.widgets.MiuixUninstallConfirmationDialog
 import com.rosan.installer.ui.feature.installer.InstallerViewAction
 import com.rosan.installer.ui.feature.installer.InstallerViewModel
 import com.rosan.installer.ui.miuix.widgets.MiuixNavigationItemWidget
-import com.rosan.installer.ui.theme.miuixSheetCardColors
 import com.rosan.installer.ui.util.isGestureNavigation
 import com.rosan.installer.ui.util.rememberErrorSuggestions
-import com.rosan.installer.util.isAuthorizerUnavailable
-import top.yukonga.miuix.kmp.basic.ButtonDefaults
-import top.yukonga.miuix.kmp.basic.Card
+import com.rosan.installer.util.isInstallRetryable
 import top.yukonga.miuix.kmp.basic.SmallTitle
-import top.yukonga.miuix.kmp.basic.TextButton
-import top.yukonga.miuix.kmp.theme.MiuixTheme
-import top.yukonga.miuix.kmp.theme.MiuixTheme.isDynamicColor
 
 @Composable
 fun InstallFailedContent(
@@ -73,22 +69,18 @@ fun InstallFailedContent(
                 .padding(top = 8.dp, bottom = if (isGestureNavigation()) 24.dp else 0.dp),
             horizontalArrangement = Arrangement.spacedBy(16.dp),
         ) {
-            TextButton(
+            InstallerSheetButton(
                 onClick = onClose,
                 text = stringResource(R.string.close),
-                colors = ButtonDefaults.textButtonColors(
-                    color = if (isDynamicColor) MiuixTheme.colorScheme.secondaryContainerVariant else MiuixTheme.colorScheme.secondaryVariant,
-                    textColor = if (isDynamicColor) MiuixTheme.colorScheme.onSecondaryContainerVariant else MiuixTheme.colorScheme.onSecondaryVariant,
-                ),
                 modifier = Modifier.weight(1f),
             )
-            // Retrying an unavailable authorizer is a basic action, not a smart suggestion.
+            // Retrying is a basic action, not a smart suggestion.
             // Keep it next to Close, and skip biometrics because this session already authenticated.
-            if (currentError.isAuthorizerUnavailable()) {
-                TextButton(
+            if (currentError.isInstallRetryable()) {
+                InstallerSheetButton(
                     onClick = { viewModel.dispatch(InstallerViewAction.Install(triggerAuth = false)) },
                     text = stringResource(R.string.retry),
-                    colors = ButtonDefaults.textButtonColorsPrimary(),
+                    role = InstallerSheetButtonRole.Primary,
                     modifier = Modifier.weight(1f),
                 )
             }
@@ -121,11 +113,10 @@ private fun MiuixErrorSuggestions(
                 text = stringResource(R.string.smart_suggestions),
                 insideMargin = PaddingValues(12.dp, 8.dp),
             )
-            Card(
+            InstallerSheetCard(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(bottom = 8.dp),
-                colors = miuixSheetCardColors(),
             ) {
                 visibleSuggestions.forEach { suggestion ->
                     MiuixNavigationItemWidget(

@@ -35,18 +35,19 @@ import com.mikepenz.aboutlibraries.Libs
 import com.mikepenz.aboutlibraries.entity.Library
 import com.mikepenz.aboutlibraries.ui.compose.util.author
 import com.rosan.installer.R
-import top.yukonga.miuix.kmp.basic.ButtonDefaults
+import com.rosan.installer.ui.family.miuix.widgets.InstallerMiuixDialog
+import com.rosan.installer.ui.family.miuix.widgets.InstallerMiuixDialogButton
+import com.rosan.installer.ui.family.miuix.widgets.InstallerMiuixDialogCard
 import top.yukonga.miuix.kmp.basic.Card
 import top.yukonga.miuix.kmp.basic.CardDefaults
 import top.yukonga.miuix.kmp.basic.Text
-import top.yukonga.miuix.kmp.basic.TextButton
+import top.yukonga.miuix.kmp.glass.GlassDialogButtonRole
 import top.yukonga.miuix.kmp.squircle.LocalSquircleEnabled
 import top.yukonga.miuix.kmp.theme.LocalDismissState
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 import top.yukonga.miuix.kmp.utils.PressFeedbackType
 import top.yukonga.miuix.kmp.utils.overScrollVertical
 import top.yukonga.miuix.kmp.utils.scrollEndHaptic
-import top.yukonga.miuix.kmp.window.WindowDialog
 
 @Composable
 fun LibrariesContainer(modifier: Modifier = Modifier, contentPadding: PaddingValues, libraries: Libs?) {
@@ -78,7 +79,7 @@ fun LibrariesContainer(modifier: Modifier = Modifier, contentPadding: PaddingVal
             library.licenses.joinToString(", ") { it.name },
         )
 
-        WindowDialog(
+        InstallerMiuixDialog(
             show = showLicenseDialog,
             title = library.name,
             summary = licenseSummary,
@@ -103,12 +104,7 @@ fun LibrariesContainer(modifier: Modifier = Modifier, contentPadding: PaddingVal
                     ) {
                         items(library.licenses.toList()) { license ->
                             CompositionLocalProvider(LocalSquircleEnabled provides false) {
-                                Card(
-                                    modifier = Modifier.fillMaxWidth(),
-                                    colors = CardDefaults.defaultColors(
-                                        color = MiuixTheme.colorScheme.surfaceContainerHighest,
-                                    ),
-                                ) {
+                                InstallerMiuixDialogCard(modifier = Modifier.fillMaxWidth()) {
                                     Column(modifier = Modifier.padding(16.dp)) {
                                         Text(
                                             text = license.name,
@@ -138,18 +134,18 @@ fun LibrariesContainer(modifier: Modifier = Modifier, contentPadding: PaddingVal
                         horizontalArrangement = Arrangement.spacedBy(12.dp),
                     ) {
                         if (!library.website.isNullOrBlank()) {
-                            TextButton(
-                                modifier = Modifier.weight(1f),
-                                onClick = { uriHandler.openUri(library.website!!) },
+                            InstallerMiuixDialogButton(
                                 text = stringResource(R.string.visit_home_page),
+                                onClick = { uriHandler.openUri(library.website!!) },
+                                modifier = Modifier.weight(1f),
                             )
                         }
 
-                        TextButton(
-                            modifier = Modifier.weight(1f),
-                            onClick = { dismissState?.invoke() },
+                        InstallerMiuixDialogButton(
                             text = stringResource(R.string.close),
-                            colors = ButtonDefaults.textButtonColorsPrimary(),
+                            onClick = { dismissState?.invoke() },
+                            modifier = Modifier.weight(1f),
+                            role = GlassDialogButtonRole.Primary,
                         )
                     }
                 }

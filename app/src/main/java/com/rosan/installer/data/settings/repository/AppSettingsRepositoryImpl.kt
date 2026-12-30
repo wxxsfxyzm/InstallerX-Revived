@@ -156,6 +156,7 @@ class AppSettingsRepositoryImpl(
             labShowInstallInitiator = prefs[AppDataStore.LAB_SHOW_INSTALL_INITIATOR] ?: false,
             labInstallWithoutUserAction = prefs[AppDataStore.LAB_INSTALL_WITHOUT_USER_ACTION] ?: false,
             labShizukuNonAdbInstall = prefs[AppDataStore.LAB_SHIZUKU_NON_ADB_INSTALL] ?: false,
+            labTranslucentInstallSheet = prefs[AppDataStore.LAB_TRANSLUCENT_INSTALL_SHEET] ?: false,
             labEnableAbiOverride = prefs[AppDataStore.LAB_ENABLE_ABI_OVERRIDE] ?: false,
             labTryDifferentArchitecture = prefs[AppDataStore.LAB_TRY_DIFFERENT_ARCHITECTURE] ?: false,
             enableFileLogging = prefs[AppDataStore.ENABLE_FILE_LOGGING] ?: true,
@@ -169,14 +170,13 @@ class AppSettingsRepositoryImpl(
             useDynamicColor = prefs[AppDataStore.THEME_USE_DYNAMIC_COLOR] ?: true,
             miuixOptions = MiuixOptions(
                 useMonet = prefs[AppDataStore.UI_USE_MIUIX_MONET] ?: false,
-                useOs4 = prefs[AppDataStore.UI_USE_MIUIX_OS4] ?: false,
             ),
             useAppleFloatingBar = prefs[AppDataStore.UI_USE_APPLE_FLOATING_BAR] ?: false,
             seedColorInt = prefs[AppDataStore.THEME_SEED_COLOR] ?: DEFAULT_SEED_COLOR,
             wallpaperSeedColorInt = prefs[AppDataStore.THEME_WALLPAPER_SEED_COLOR] ?: 0,
             useDynColorFollowPkgIcon = prefs[AppDataStore.UI_DYN_COLOR_FOLLOW_PKG_ICON] ?: false,
             useDynColorFollowPkgIconForLiveActivity = prefs[AppDataStore.LIVE_ACTIVITY_DYN_COLOR_FOLLOW_PKG_ICON] ?: false,
-            // Every UI family follows the stored preference; OS4 glass falls back to solid surfaces without blur.
+            // Every UI family follows the stored preference; Miuix glass falls back to solid surfaces without blur.
             useBlur = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && (prefs[AppDataStore.UI_USE_BLUR] ?: true),
             predictiveBackAnimation = PredictiveBackAnimation.fromValueOrDefault(
                 prefs[AppDataStore.PREDICTIVE_BACK_ANIMATION] ?: PredictiveBackAnimation.MIUIX.value,
@@ -265,8 +265,6 @@ class AppSettingsRepositoryImpl(
         BooleanSetting.ThemeUseAmoled -> AppDataStore.THEME_USE_AMOLED
 
         BooleanSetting.ThemeUseDynamicColor -> AppDataStore.THEME_USE_DYNAMIC_COLOR
-
-        BooleanSetting.UiUseMiuixOs4 -> AppDataStore.UI_USE_MIUIX_OS4
 
         BooleanSetting.UiUseMiuixMonet -> AppDataStore.UI_USE_MIUIX_MONET
 
@@ -359,6 +357,8 @@ class AppSettingsRepositoryImpl(
         BooleanSetting.LabInstallWithoutUserAction -> AppDataStore.LAB_INSTALL_WITHOUT_USER_ACTION
 
         BooleanSetting.LabShizukuNonAdbInstall -> AppDataStore.LAB_SHIZUKU_NON_ADB_INSTALL
+
+        BooleanSetting.LabTranslucentInstallSheet -> AppDataStore.LAB_TRANSLUCENT_INSTALL_SHEET
 
         BooleanSetting.LabEnableAbiOverride -> AppDataStore.LAB_ENABLE_ABI_OVERRIDE
 

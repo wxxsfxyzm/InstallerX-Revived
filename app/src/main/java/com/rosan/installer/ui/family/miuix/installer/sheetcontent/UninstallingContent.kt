@@ -21,14 +21,11 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.rosan.installer.R
 import com.rosan.installer.ui.family.miuix.installer.components.AppInfoSlot
 import com.rosan.installer.ui.family.miuix.installer.components.AppInfoState
+import com.rosan.installer.ui.family.miuix.installer.components.InstallerSheetBusyButton
 import com.rosan.installer.ui.feature.installer.InstallerViewModel
 import com.rosan.installer.ui.util.isGestureNavigation
-import top.yukonga.miuix.kmp.basic.Button
-import top.yukonga.miuix.kmp.basic.ButtonDefaults
 import top.yukonga.miuix.kmp.basic.InfiniteProgressIndicator
 import top.yukonga.miuix.kmp.basic.Text
-import top.yukonga.miuix.kmp.theme.MiuixTheme
-import top.yukonga.miuix.kmp.theme.MiuixTheme.isDynamicColor
 
 @Composable
 fun UninstallingContent(
@@ -51,13 +48,7 @@ fun UninstallingContent(
         )
         Spacer(modifier = Modifier.height(32.dp))
 
-        Button(
-            enabled = false,
-            onClick = {},
-            colors = ButtonDefaults.buttonColors(
-                disabledColor = if (isDynamicColor) MiuixTheme.colorScheme.secondaryContainerVariant else MiuixTheme.colorScheme.secondaryVariant,
-                disabledContentColor = if (isDynamicColor) MiuixTheme.colorScheme.onSecondaryContainerVariant else MiuixTheme.colorScheme.onSecondaryVariant,
-            ),
+        InstallerSheetBusyButton(
             modifier = Modifier
                 .fillMaxWidth()
                 .navigationBarsPadding()

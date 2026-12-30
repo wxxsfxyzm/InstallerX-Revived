@@ -27,15 +27,14 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.rosan.installer.R
 import com.rosan.installer.domain.session.model.ConfirmationRequestType
+import com.rosan.installer.ui.family.miuix.installer.components.InstallerSheetButton
+import com.rosan.installer.ui.family.miuix.installer.components.InstallerSheetButtonRole
 import com.rosan.installer.ui.feature.installer.InstallerStage
 import com.rosan.installer.ui.feature.installer.InstallerViewModel
 import com.rosan.installer.ui.miuix.widgets.MiuixInstallerTipCard
 import com.rosan.installer.ui.util.isGestureNavigation
-import top.yukonga.miuix.kmp.basic.ButtonDefaults
 import top.yukonga.miuix.kmp.basic.Text
-import top.yukonga.miuix.kmp.basic.TextButton
 import top.yukonga.miuix.kmp.theme.MiuixTheme
-import top.yukonga.miuix.kmp.theme.MiuixTheme.isDynamicColor
 
 @Composable
 fun InstallConfirmContent(
@@ -119,14 +118,10 @@ fun InstallConfirmContent(
                 horizontalArrangement = Arrangement.spacedBy(16.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                TextButton(
+                InstallerSheetButton(
                     onClick = onCancel,
                     enabled = !uiState.isConfirmationSubmitting,
                     text = stringResource(R.string.cancel),
-                    colors = ButtonDefaults.textButtonColors(
-                        color = if (isDynamicColor) MiuixTheme.colorScheme.secondaryContainerVariant else MiuixTheme.colorScheme.secondaryVariant,
-                        textColor = if (isDynamicColor) MiuixTheme.colorScheme.onSecondaryContainerVariant else MiuixTheme.colorScheme.onSecondaryVariant,
-                    ),
                     modifier = Modifier.weight(1f),
                 )
 
@@ -138,11 +133,11 @@ fun InstallConfirmContent(
                     stringResource(R.string.confirm)
                 }
 
-                TextButton(
+                InstallerSheetButton(
                     onClick = onConfirm,
                     enabled = !uiState.isConfirmationSubmitting,
                     text = confirmText,
-                    colors = ButtonDefaults.textButtonColorsPrimary(),
+                    role = InstallerSheetButtonRole.Primary,
                     modifier = Modifier.weight(1f),
                 )
             }

@@ -51,7 +51,6 @@ class AppDataStore(private val dataStore: DataStore<Preferences>, private val js
 
         /** Legacy UI family key. Older versions only read this key, so it is still written alongside [UI_FAMILY]. */
         val UI_USE_MIUIX = register(booleanPreferencesKey("ui_use_miui_x"), PreferenceValueType.BOOLEAN)
-        val UI_USE_MIUIX_OS4 = register(booleanPreferencesKey("ui_use_miuix_os4"), PreferenceValueType.BOOLEAN)
         val UI_USE_MIUIX_MONET = register(booleanPreferencesKey("ui_use_miui_x_monet"), PreferenceValueType.BOOLEAN)
         val UI_USE_APPLE_FLOATING_BAR = register(booleanPreferencesKey("ui_use_apple_floating_bar"), PreferenceValueType.BOOLEAN)
         val UI_DYN_COLOR_FOLLOW_PKG_ICON =
@@ -194,6 +193,8 @@ class AppDataStore(private val dataStore: DataStore<Preferences>, private val js
             register(booleanPreferencesKey("lab_install_without_user_action"), PreferenceValueType.BOOLEAN)
         val LAB_SHIZUKU_NON_ADB_INSTALL =
             register(booleanPreferencesKey("lab_shizuku_non_adb_install"), PreferenceValueType.BOOLEAN)
+        val LAB_TRANSLUCENT_INSTALL_SHEET =
+            register(booleanPreferencesKey("lab_translucent_install_sheet"), PreferenceValueType.BOOLEAN)
         val LAB_ENABLE_ABI_OVERRIDE =
             register(booleanPreferencesKey("lab_enable_abi_override"), PreferenceValueType.BOOLEAN)
         val LAB_TRY_DIFFERENT_ARCHITECTURE =

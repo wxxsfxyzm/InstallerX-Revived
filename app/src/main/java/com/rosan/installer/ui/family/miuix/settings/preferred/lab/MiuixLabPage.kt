@@ -11,7 +11,6 @@ import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
@@ -48,6 +47,9 @@ import com.rosan.installer.domain.settings.model.config.Authorizer
 import com.rosan.installer.domain.settings.model.preferences.RootMode
 import com.rosan.installer.domain.settings.model.preferences.SmartAuthorizerCandidate
 import com.rosan.installer.ui.family.miuix.widgets.InstallerMiuixBackButton
+import com.rosan.installer.ui.family.miuix.widgets.InstallerMiuixBottomSheet
+import com.rosan.installer.ui.family.miuix.widgets.InstallerMiuixDialog
+import com.rosan.installer.ui.family.miuix.widgets.InstallerMiuixDialogActions
 import com.rosan.installer.ui.family.miuix.widgets.InstallerMiuixSpinnerPreference
 import com.rosan.installer.ui.family.miuix.widgets.InstallerMiuixTopAppBar
 import com.rosan.installer.ui.family.miuix.widgets.MiuixRootImplementationDialog
@@ -61,10 +63,10 @@ import com.rosan.installer.ui.miuix.widgets.MiuixInstallerTipCard
 import com.rosan.installer.ui.miuix.widgets.MiuixSettingsTipCard
 import com.rosan.installer.ui.miuix.widgets.MiuixSwitchWidget
 import com.rosan.installer.ui.navigation.LocalNavigator
+import com.rosan.installer.ui.util.isWindowBlurActive
 import org.koin.androidx.compose.koinViewModel
 import org.koin.compose.koinInject
 import top.yukonga.miuix.kmp.basic.BasicComponent
-import top.yukonga.miuix.kmp.basic.ButtonDefaults
 import top.yukonga.miuix.kmp.basic.Card
 import top.yukonga.miuix.kmp.basic.CardDefaults
 import top.yukonga.miuix.kmp.basic.Checkbox
@@ -73,12 +75,8 @@ import top.yukonga.miuix.kmp.basic.DropdownItem
 import top.yukonga.miuix.kmp.basic.MiuixScrollBehavior
 import top.yukonga.miuix.kmp.basic.Scaffold
 import top.yukonga.miuix.kmp.basic.SmallTitle
-import top.yukonga.miuix.kmp.basic.Text
-import top.yukonga.miuix.kmp.basic.TextButton
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 import top.yukonga.miuix.kmp.utils.scrollEndHaptic
-import top.yukonga.miuix.kmp.window.WindowBottomSheet
-import top.yukonga.miuix.kmp.window.WindowDialog
 
 @Composable
 fun MiuixLabPage(useBlur: Boolean, viewModel: LabSettingsViewModel = koinViewModel()) {
@@ -97,36 +95,20 @@ fun MiuixLabPage(useBlur: Boolean, viewModel: LabSettingsViewModel = koinViewMod
     val showSmartAuthorizerSheet = remember { mutableStateOf(false) }
     var showNonAdbConfirmation by rememberSaveable { mutableStateOf(false) }
 
-    WindowDialog(
+    InstallerMiuixDialog(
         show = showNonAdbConfirmation,
         onDismissRequest = { showNonAdbConfirmation = false },
         title = stringResource(R.string.lab_shizuku_non_adb_install),
-        content = {
-            Column {
-                Text(stringResource(R.string.lab_shizuku_non_adb_install_confirmation, context.packageName))
-                Spacer(modifier = Modifier.size(24.dp))
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    TextButton(
-                        modifier = Modifier.weight(1f),
-                        onClick = { showNonAdbConfirmation = false },
-                        text = stringResource(R.string.cancel),
-                    )
-                    TextButton(
-                        modifier = Modifier.weight(1f),
-                        onClick = {
-                            showNonAdbConfirmation = false
-                            viewModel.dispatch(LabSettingsAction.LabChangeShizukuNonAdbInstall(true))
-                        },
-                        text = stringResource(R.string.confirm),
-                        colors = ButtonDefaults.textButtonColorsPrimary(),
-                    )
-                }
-            }
-        },
-    )
+        summary = stringResource(R.string.lab_shizuku_non_adb_install_confirmation, context.packageName),
+    ) {
+        InstallerMiuixDialogActions(
+            onDismiss = { showNonAdbConfirmation = false },
+            onConfirm = {
+                showNonAdbConfirmation = false
+                viewModel.dispatch(LabSettingsAction.LabChangeShizukuNonAdbInstall(true))
+            },
+        )
+    }
 
     MiuixRootImplementationDialog(
         showState = showRootImplementationDialog,
@@ -280,6 +262,24 @@ fun MiuixLabPage(useBlur: Boolean, viewModel: LabSettingsViewModel = koinViewMod
                         }
                     }
                 }
+                item { SmallTitle(stringResource(R.string.lab_interface)) }
+                item {
+                    Card(
+                        modifier = Modifier
+                            .padding(horizontal = 12.dp)
+                            .padding(bottom = 12.dp),
+                    ) {
+                        MiuixSwitchWidget(
+                            title = stringResource(R.string.lab_translucent_install_sheet),
+                            description = stringResource(R.string.lab_translucent_install_sheet_desc),
+                            enabled = isWindowBlurActive(useBlur),
+                            checked = uiState.labTranslucentInstallSheet,
+                            onCheckedChange = {
+                                viewModel.dispatch(LabSettingsAction.LabChangeTranslucentInstallSheet(it))
+                            },
+                        )
+                    }
+                }
                 item { SmallTitle(stringResource(R.string.lab_compatibility)) }
                 item {
                     Card(
@@ -328,7 +328,7 @@ fun MiuixLabPage(useBlur: Boolean, viewModel: LabSettingsViewModel = koinViewMod
         }
     }
 
-    WindowBottomSheet(
+    InstallerMiuixBottomSheet(
         show = showSmartAuthorizerSheet.value,
         title = stringResource(R.string.config_try_multiple_authorizers_on_install),
         insideMargin = DpSize(16.dp, 0.dp),

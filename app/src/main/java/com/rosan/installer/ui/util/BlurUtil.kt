@@ -7,8 +7,11 @@ import android.view.Window
 import android.view.WindowManager
 import androidx.activity.compose.LocalActivity
 import androidx.annotation.RequiresApi
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.tween
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -17,33 +20,46 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.window.DialogWindowProvider
 import java.util.function.Consumer
+import kotlin.math.roundToInt
+
+private const val BLUR_ENTER_MILLIS = 300
+private const val BLUR_EXIT_MILLIS = 200
+
+/** The system usually clamps the radius to this value. */
+private const val MAX_BLUR_RADIUS = 150
 
 /**
  * Applies a window-level blur-behind effect (Android 12+).
  * Correctly handles Activity and Dialog windows, and respects system settings.
+ *
+ * Changes of the radius are animated. Set [useBlur] to false or [blurRadius] to 0 to fade the blur
+ * out; removing this composable drops it at once.
  */
 @Composable
-fun WindowBlurEffect(useBlur: Boolean, blurRadius: Int = 30) {
+fun WindowBlurEffect(useBlur: Boolean, blurRadius: Int = 30, exitMillis: Int = BLUR_EXIT_MILLIS) {
     // Window-level blur is only supported on Android 12 (API 31) and above.
     if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return
 
     val window = findCurrentWindow() ?: return
-    val blurEnabledBySystem = isCrossWindowBlurEnabled()
+    val targetRadius = if (useBlur && isCrossWindowBlurEnabled()) blurRadius.coerceIn(0, MAX_BLUR_RADIUS) else 0
+    val animatedRadius = remember(window) { Animatable(0f) }
 
-    // Trigger effect when any parameter or system state changes.
-    DisposableEffect(window, useBlur, blurRadius, blurEnabledBySystem) {
-        if (useBlur && blurEnabledBySystem) {
-            window.applyBlur(blurRadius)
-        } else {
-            window.clearBlur()
-        }
-
-        onDispose {
-            // Ensure blur is removed when the composable leaves the tree.
-            window.clearBlur()
+    LaunchedEffect(window, targetRadius) {
+        val duration = if (targetRadius > animatedRadius.value) BLUR_ENTER_MILLIS else exitMillis
+        animatedRadius.animateTo(targetRadius.toFloat(), tween(duration)) {
+            window.setBlurRadius(value.roundToInt())
         }
     }
+
+    DisposableEffect(window) {
+        // Ensure blur is removed when the composable leaves the tree.
+        onDispose { window.setBlurRadius(0) }
+    }
 }
+
+/** Whether window blur will really be drawn: enabled in the app, and supported and enabled by the system. */
+@Composable
+fun isWindowBlurActive(useBlur: Boolean): Boolean = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && isCrossWindowBlurEnabled() && useBlur
 
 /**
  * Finds the [Window] instance for the current composition.
@@ -88,18 +104,14 @@ private fun isCrossWindowBlurEnabled(): Boolean {
 }
 
 @RequiresApi(Build.VERSION_CODES.S)
-private fun Window.applyBlur(radius: Int) {
-    // FLAG_BLUR_BEHIND is required for window blur to work.
-    addFlags(WindowManager.LayoutParams.FLAG_BLUR_BEHIND)
-    attributes = attributes.apply {
-        blurBehindRadius = radius.coerceIn(0, 150) // System usually clamps to 150.
-    }
-}
+private fun Window.setBlurRadius(radius: Int) {
+    if (attributes.blurBehindRadius == radius) return
 
-@RequiresApi(Build.VERSION_CODES.S)
-private fun Window.clearBlur() {
-    clearFlags(WindowManager.LayoutParams.FLAG_BLUR_BEHIND)
-    attributes = attributes.apply {
-        blurBehindRadius = 0
+    // FLAG_BLUR_BEHIND is required for window blur to work.
+    if (radius > 0) {
+        addFlags(WindowManager.LayoutParams.FLAG_BLUR_BEHIND)
+    } else {
+        clearFlags(WindowManager.LayoutParams.FLAG_BLUR_BEHIND)
     }
+    attributes = attributes.apply { blurBehindRadius = radius }
 }

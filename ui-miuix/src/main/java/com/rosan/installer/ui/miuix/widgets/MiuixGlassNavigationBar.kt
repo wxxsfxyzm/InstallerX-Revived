@@ -7,13 +7,10 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Constraints
-import androidx.compose.ui.unit.constrainWidth
-import androidx.compose.ui.unit.dp
 import top.yukonga.miuix.kmp.basic.NavigationItem
 import top.yukonga.miuix.kmp.blur.Backdrop
 import top.yukonga.miuix.kmp.glass.GlassIconButton
@@ -45,36 +42,21 @@ fun MiuixGlassNavigationBar(
         if (fontScale >= 1.6f) GlassNavigationBarDefaults.LargeLabelSize.toSp() else GlassNavigationBarDefaults.LabelSize.toSp()
     }
     val labelStyle = MiuixTheme.textStyles.footnote2.copy(fontSize = labelSize)
+    val capsuleMaxWidth = GlassNavigationBarDefaults.maxWidth(items.size)
     // Match the space reserved by Miuix while its trailing button animates.
     val actionProgress = animateFloatAsState(
         targetValue = if (trailingAction != null) 1f else 0f,
         animationSpec = GlassMotion.navShowHide(),
         label = "glassNavigationLabelSpace",
     )
-    BoxWithConstraints(
-        modifier = modifier.layout { measurable, constraints ->
-            val barConstraints = if (constraints.hasBoundedWidth) {
-                val actionWidth = (GlassNavigationBarDefaults.Height + GlassNavigationBarDefaults.ActionSpacing).roundToPx()
-                val available = constraints.maxWidth - actionWidth + (10.dp * (items.size - 1) - 6.dp).roundToPx()
-                val width = if (available > 400.dp.roundToPx()) {
-                    constraints.constrainWidth(344.dp.roundToPx() + actionWidth)
-                } else {
-                    constraints.maxWidth
-                }
-                constraints.copy(minWidth = width, maxWidth = width)
-            } else {
-                constraints
-            }
-            val placeable = measurable.measure(barConstraints)
-            layout(placeable.width, placeable.height) { placeable.placeRelative(0, 0) }
-        },
-    ) {
+    BoxWithConstraints(modifier = modifier) {
         val labelWidth = if (constraints.hasBoundedWidth) {
             with(density) {
                 val fraction = actionProgress.value.coerceIn(0f, 1f)
                 val actionWidth = (GlassNavigationBarDefaults.Height.roundToPx() * fraction).toInt()
                 val actionGap = (GlassNavigationBarDefaults.ActionSpacing.toPx() * fraction).toInt()
-                val contentWidth = constraints.maxWidth - actionWidth - actionGap -
+                val capsuleWidth = minOf(constraints.maxWidth - actionWidth - actionGap, capsuleMaxWidth.roundToPx())
+                val contentWidth = capsuleWidth -
                     GlassNavigationBarDefaults.ContentPaddingHorizontal.roundToPx() * 2
                 // A weighted slot may be one pixel narrower after Miuix distributes rounding.
                 (contentWidth / items.size - GlassNavigationBarDefaults.IndicatorOverhang.roundToPx() * 2 - 1)
@@ -125,6 +107,7 @@ fun MiuixGlassNavigationBar(
             backdrop = backdrop,
             defaultWindowInsetsPadding = false,
             style = GlassDefaults.style(isDark),
+            capsuleMaxWidth = capsuleMaxWidth,
             trailingAction = trailingAction,
         )
     }
