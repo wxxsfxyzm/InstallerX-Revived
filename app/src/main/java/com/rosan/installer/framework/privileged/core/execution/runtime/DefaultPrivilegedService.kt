@@ -677,27 +677,30 @@ class DefaultPrivilegedService private constructor(private val runtime: Privileg
                     isOwnershipConflict = true
                 }
             }
+        }
 
-            // 3. Determine the appropriate source app label
-            runCatching {
-                val targetPkgToResolve = if (isOwnershipConflict) {
-                    updateOwnerPackageName
-                } else {
-                    sessionInfo.installerPackageName
-                }
-
-                if (!targetPkgToResolve.isNullOrEmpty()) {
-                    val appInfo = getApplicationInfo(targetPkgToResolve, 0L, targetUserId)
-                    if (appInfo != null) {
-                        sourceAppLabel = appInfo.loadLabel(context.packageManager)
-                        Timber.tag(TAG).d("Source app label resolved: $sourceAppLabel (Conflict: $isOwnershipConflict)")
-                    } else {
-                        Timber.tag(TAG).w("Source app info is null for $targetPkgToResolve, user $targetUserId")
-                    }
-                }
-            }.onFailure { error ->
-                Timber.tag(TAG).w(error, "Failed to resolve source app label for session $sessionId")
+        // 3. Determine the appropriate source app label. This must not be gated on
+        // packageName: some sessions (e.g. from Files by Google) have no package name
+        // yet, but the installer package is known and its label should still be shown
+        // instead of "Unknown".
+        runCatching {
+            val targetPkgToResolve = if (isOwnershipConflict) {
+                updateOwnerPackageName
+            } else {
+                sessionInfo.installerPackageName
             }
+
+            if (!targetPkgToResolve.isNullOrEmpty()) {
+                val appInfo = getApplicationInfo(targetPkgToResolve, 0L, targetUserId)
+                if (appInfo != null) {
+                    sourceAppLabel = appInfo.loadLabel(context.packageManager)
+                    Timber.tag(TAG).d("Source app label resolved: $sourceAppLabel (Conflict: $isOwnershipConflict)")
+                } else {
+                    Timber.tag(TAG).w("Source app info is null for $targetPkgToResolve, user $targetUserId")
+                }
+            }
+        }.onFailure { error ->
+            Timber.tag(TAG).w(error, "Failed to resolve source app label for session $sessionId")
         }
 
         // ---------------------------------------------------------
