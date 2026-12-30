@@ -127,7 +127,8 @@ class AnalyserRepositoryImpl(
 
             val signatureCheckPerformed = selectableEntities
                 .asSequence()
-                .filter { it.selected }
+                // Packages of a batch may be selected later, and need the check then.
+                .filter { it.selected || it.recommended }
                 .map { it.app }
                 .filter { it is AppEntity.BaseEntity || it is AppEntity.SplitEntity }
                 .any { entity ->

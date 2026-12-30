@@ -50,59 +50,42 @@ class SelectOptimalSplitsUseCase {
         // Extract bases early to determine the effective choice logic
         val bases = entities.filterIsInstance<AppEntity.BaseEntity>()
 
-        // Use isBatchMode to determine if we should respect apkChooseAll.
-        // If it's a single app session, we implicitly treat it as true to ensure the primary app is selected.
-        val effectiveApkChooseAll = if (isBatchMode) apkChooseAll else true
+        val isMixedModule = effectiveSessionType == DataType.MIXED_MODULE_APK || effectiveSessionType == DataType.MIXED_MODULE_ZIP
 
-        // 1. Mixed Modules (Now using the demoted effectiveSessionType)
-        if (effectiveSessionType == DataType.MIXED_MODULE_APK || effectiveSessionType == DataType.MIXED_MODULE_ZIP) {
-            return entities.map {
-                val isSelected = if (it is AppEntity.BaseEntity) effectiveApkChooseAll else false
-                SelectInstallEntity(it, selected = isSelected)
-            }
-        }
+        val recommended = findRecommendedEntities(entities, bases, splitChooseAll)
 
-        // 2. Multi-App Mode (Now using the demoted effectiveSessionType)
-        val isMultiAppMode = (effectiveSessionType == DataType.MULTI_APK || effectiveSessionType == DataType.MULTI_APK_ZIP)
-        if (isMultiAppMode && bases.size > 1) {
-            val bestBase = findBestBase(bases)
-            return entities.map { entity ->
-                val isSelected = if (entity is AppEntity.BaseEntity) {
-                    if (effectiveApkChooseAll) true else (entity == bestBase)
-                } else {
-                    false
-                }
-                SelectInstallEntity(entity, selected = isSelected)
-            }
-        }
-
-        // 3. Single Split Check
-        if (entities.size == 1 && entities.first() is AppEntity.SplitEntity) {
-            return listOf(SelectInstallEntity(entities.first(), selected = true))
-        }
-
-        // 4. Optimal Splits Calculation
-        // This is where downgraded APK/APKS will smoothly fall into.
-        val allSplits = entities.filterIsInstance<AppEntity.SplitEntity>()
-        val selectedSplits = if (splitChooseAll) {
-            allSplits.toSet()
-        } else {
-            selectOptimalSplits(allSplits)
+        // Packages of a batch start unselected unless the profile selects all of them. A single app is always
+        // selected, and so is the best version when a package comes in several.
+        val selectPackage = when {
+            isMixedModule -> apkChooseAll
+            bases.isEmpty() || bases.size > 1 -> true
+            else -> !isBatchMode || apkChooseAll
         }
 
         return entities.map { entity ->
-            val isSelected = when (entity) {
-                // Apply the corrected effective choice flag here as well
-                is AppEntity.BaseEntity -> if (isBatchMode) effectiveApkChooseAll else true
-
-                is AppEntity.DexMetadataEntity -> true
-
-                is AppEntity.SplitEntity -> entity in selectedSplits
-
-                is AppEntity.ModuleEntity -> true
-            }
-            SelectInstallEntity(entity, selected = isSelected)
+            val isRecommended = entity in recommended
+            SelectInstallEntity(
+                app = entity,
+                selected = if (entity is AppEntity.ModuleEntity) !isMixedModule else selectPackage && isRecommended,
+                recommended = isRecommended,
+            )
         }
+    }
+
+    /** The files to install for a package: one base, and the splits that suit this device. */
+    private fun findRecommendedEntities(
+        entities: List<AppEntity>,
+        bases: List<AppEntity.BaseEntity>,
+        splitChooseAll: Boolean,
+    ): Set<AppEntity> {
+        // Several bases are alternative versions, and it is unknown which of them the splits belong to.
+        if (bases.size > 1) return setOfNotNull(findBestBase(bases))
+        // A lone split is what the user asked for, even if it does not suit the device.
+        if (entities.size == 1) return entities.toSet()
+
+        val splits = entities.filterIsInstance<AppEntity.SplitEntity>()
+        val selectedSplits = if (splitChooseAll) splits.toSet() else selectOptimalSplits(splits)
+        return entities.filterTo(mutableSetOf()) { it !is AppEntity.SplitEntity || it in selectedSplits }
     }
 
     private fun selectOptimalSplits(splits: List<AppEntity.SplitEntity>): Set<AppEntity.SplitEntity> {
@@ -154,7 +137,7 @@ class SelectOptimalSplitsUseCase {
         if (bases.isEmpty()) return null
         if (bases.size == 1) return bases.first()
 
-        val deviceAbis = DeviceConfig.supportedArchitectures.map { it.arch }
+        val deviceAbis by lazy { DeviceConfig.supportedArchitectures.map { it.arch } }
         val sorted = bases.sortedWith(
             compareBy<AppEntity.BaseEntity> { base ->
                 val abiIndex = base.arch?.let { deviceAbis.indexOf(it.arch) } ?: -1
