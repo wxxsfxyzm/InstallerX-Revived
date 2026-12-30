@@ -47,7 +47,7 @@ import top.yukonga.miuix.kmp.glass.GlassDialog
 import top.yukonga.miuix.kmp.glass.GlassDialogButton
 import top.yukonga.miuix.kmp.glass.GlassDialogButtonRole
 import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.symbol.Close1
+import top.yukonga.miuix.kmp.icon.symbol.Close
 import top.yukonga.miuix.kmp.icon.symbol.Ok
 import top.yukonga.miuix.kmp.symbol.SymbolWeights
 import top.yukonga.miuix.kmp.symbol.toImageVector
@@ -254,7 +254,7 @@ fun ErrorDisplaySheet(
     MiuixErrorMessageSheet(
         show = showState.value,
         title = title,
-        closeIcon = MiuixIcons.Symbol.Close1.toImageVector(),
+        closeIcon = MiuixIcons.Symbol.Close.toImageVector(),
         closeLabel = stringResource(R.string.close),
         closeContentDescription = stringResource(R.string.back),
         cancelLabel = stringResource(R.string.cancel),

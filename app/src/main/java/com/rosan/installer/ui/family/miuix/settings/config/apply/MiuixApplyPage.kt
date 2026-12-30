@@ -125,7 +125,7 @@ import top.yukonga.miuix.kmp.glass.glassPopupAnchorValue
 import top.yukonga.miuix.kmp.glass.rememberGlassPopupAnchor
 import top.yukonga.miuix.kmp.icon.MiuixIcons
 import top.yukonga.miuix.kmp.icon.symbol.CallOutMenu
-import top.yukonga.miuix.kmp.icon.symbol.Close1
+import top.yukonga.miuix.kmp.icon.symbol.Close
 import top.yukonga.miuix.kmp.icon.symbol.More
 import top.yukonga.miuix.kmp.icon.symbol.Search
 import top.yukonga.miuix.kmp.material.GlassDefaults
@@ -205,7 +205,7 @@ fun MiuixApplyPage(id: Long, useBlur: Boolean, viewModel: ApplyViewModel = koinV
                     title = stringResource(R.string.config_scope),
                     navigationIcon = {
                         InstallerMiuixBackButton(
-                            icon = MiuixIcons.Symbol.Close1.toImageVector(),
+                            icon = MiuixIcons.Symbol.Close.toImageVector(),
                             onClick = { navigator.pop() },
                         )
                     },

@@ -206,13 +206,8 @@ internal fun InstallerSheetIconButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    GlassIconButton(
-        onClick = onClick,
-        modifier = modifier,
-        size = GlassBottomSheetDefaults.ButtonSize,
-        fill = GlassBottomSheetDefaults.buttonFill(),
-        stroke = GlassBottomSheetDefaults.buttonStroke(),
-    ) {
+    // The sheet header supplies the size and the flat resting style.
+    GlassIconButton(onClick = onClick, modifier = modifier) {
         Icon(
             imageVector = icon,
             contentDescription = contentDescription,

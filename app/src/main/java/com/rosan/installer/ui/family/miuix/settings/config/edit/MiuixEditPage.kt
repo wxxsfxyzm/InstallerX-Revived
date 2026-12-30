@@ -66,7 +66,7 @@ import top.yukonga.miuix.kmp.basic.SnackbarHostState
 import top.yukonga.miuix.kmp.basic.Text
 import top.yukonga.miuix.kmp.basic.TextButton
 import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.symbol.Close1
+import top.yukonga.miuix.kmp.icon.symbol.Close
 import top.yukonga.miuix.kmp.icon.symbol.Ok
 import top.yukonga.miuix.kmp.symbol.toImageVector
 import top.yukonga.miuix.kmp.theme.MiuixTheme
@@ -191,7 +191,7 @@ fun MiuixEditPage(id: Long? = null, viewModel: EditViewModel = koinViewModel { p
                 title = stringResource(id?.let { R.string.update } ?: R.string.add),
                 navigationIcon = {
                     InstallerMiuixBackButton(
-                        icon = MiuixIcons.Symbol.Close1.toImageVector(),
+                        icon = MiuixIcons.Symbol.Close.toImageVector(),
                         onClick = { navigator.pop() },
                     )
                 },
