@@ -2,7 +2,6 @@
 // Copyright (C) 2023-2026 iamr0s, InstallerX Revived contributors
 package com.rosan.installer.ui.family.md3.installer.dialog
 
-import androidx.compose.animation.AnimatedContent
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.SheetValue
@@ -98,9 +97,7 @@ fun DialogPage(session: InstallerSessionRepository, viewModel: InstallerViewMode
                 ) {
                     WindowNavigationEventBridge()
                     val blurRadius = if (sheetState.targetValue == SheetValue.Expanded) 30 else 0
-                    AnimatedContent(targetState = blurRadius) { targetState ->
-                        WindowBlurEffect(useBlur = useBlur, blurRadius = targetState)
-                    }
+                    WindowBlurEffect(useBlur = useBlur, blurRadius = blurRadius)
 
                     ModuleInstallSheetContent(
                         rootMode = uiState.rootMode,

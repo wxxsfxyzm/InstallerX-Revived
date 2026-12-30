@@ -100,7 +100,7 @@ internal fun InstallerSheet(
     val currentEndAction by rememberUpdatedState(endAction)
     val currentContent by rememberUpdatedState(content)
     val opaqueColor = GlassBottomSheetDefaults.containerColor()
-    // The system applies window blur asynchronously. Start solid so sharp content never shows through first.
+    // Stay solid while the window blur fades in and out, so sharp content never shows through.
     val translucentAlpha = remember { Animatable(1f) }
     LaunchedEffect(translucent, show) {
         when {
@@ -110,6 +110,8 @@ internal fun InstallerSheet(
                 targetValue = TRANSLUCENT_SHEET_ALPHA,
                 animationSpec = tween(durationMillis = 250, delayMillis = 200),
             )
+
+            else -> translucentAlpha.animateTo(targetValue = 1f, animationSpec = tween(durationMillis = 100))
         }
     }
     val containerColor by rememberUpdatedState(

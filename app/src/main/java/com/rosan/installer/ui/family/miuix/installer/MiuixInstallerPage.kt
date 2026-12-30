@@ -88,7 +88,6 @@ fun MiuixInstallerPage(
 ) {
     val context = LocalContext.current
     val showBottomSheet = remember { mutableStateOf(true) }
-    val sheetGone = remember { mutableStateOf(false) }
     val pendingDismissAction = remember { mutableStateOf<(() -> Unit)?>(null) }
 
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -250,18 +249,15 @@ fun MiuixInstallerPage(
         ) {
             val translucentSheet = settings.labTranslucentInstallSheet && isWindowBlurActive(settings.useBlur)
             val blurRadius = when {
-                !settings.isLoaded || sheetGone.value -> 0
+                !settings.isLoaded || !showBottomSheet.value -> 0
 
-                // Keep the blur until the sheet is gone, or sharp content shows through while it slides out.
                 // Same radius as the Miuix popup material; the system caps it at 150 px.
                 translucentSheet -> with(LocalDensity.current) { 60.dp.roundToPx() }
 
-                showBottomSheet.value -> 30
-
-                else -> 0
+                else -> 30
             }
             // Outside the sheet, whose content is composed only after it starts to show.
-            WindowBlurEffect(useBlur = settings.useBlur && blurRadius > 0, blurRadius = blurRadius)
+            WindowBlurEffect(useBlur = settings.useBlur, blurRadius = blurRadius)
             InstallerSheet(
                 // Wait for the stored settings, or the sheet starts with the default fill and blur.
                 show = showBottomSheet.value && settings.isLoaded,
@@ -427,7 +423,6 @@ fun MiuixInstallerPage(
                 allowDismiss = uiState.isDismissible,
                 translucent = translucentSheet,
                 onDismissFinished = {
-                    sheetGone.value = true
                     val action = pendingDismissAction.value
                     pendingDismissAction.value = null
                     action?.invoke()
