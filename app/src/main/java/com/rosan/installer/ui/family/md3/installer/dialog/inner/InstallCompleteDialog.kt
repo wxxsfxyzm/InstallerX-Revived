@@ -35,6 +35,7 @@ import com.rosan.installer.ui.family.md3.installer.dialog.DialogButton
 import com.rosan.installer.ui.family.md3.installer.dialog.DialogInnerParams
 import com.rosan.installer.ui.family.md3.installer.dialog.DialogParams
 import com.rosan.installer.ui.family.md3.installer.dialog.DialogParamsType
+import com.rosan.installer.ui.family.md3.installer.dialog.LocalDialogDismiss
 import com.rosan.installer.ui.family.md3.installer.dialog.dialogButtons
 import com.rosan.installer.ui.feature.installer.InstallerViewAction
 import com.rosan.installer.ui.feature.installer.InstallerViewModel
@@ -80,9 +81,10 @@ fun installCompletedDialog(viewModel: InstallerViewModel, results: List<InstallR
             }
         },
         buttons = dialogButtons(DialogParamsType.InstallerInstallCompleted.id) {
+            val dismiss = LocalDialogDismiss.current
             listOf(
                 DialogButton(stringResource(R.string.finish)) {
-                    viewModel.dispatch(InstallerViewAction.Close)
+                    dismiss(InstallerViewAction.Close)
                 },
             )
         },

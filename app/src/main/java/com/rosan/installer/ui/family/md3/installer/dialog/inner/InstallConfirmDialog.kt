@@ -23,6 +23,7 @@ import com.rosan.installer.ui.family.md3.installer.dialog.DialogButton
 import com.rosan.installer.ui.family.md3.installer.dialog.DialogInnerParams
 import com.rosan.installer.ui.family.md3.installer.dialog.DialogParams
 import com.rosan.installer.ui.family.md3.installer.dialog.DialogParamsType
+import com.rosan.installer.ui.family.md3.installer.dialog.LocalDialogDismiss
 import com.rosan.installer.ui.family.md3.installer.dialog.dialogButtons
 import com.rosan.installer.ui.feature.installer.InstallerStage
 import com.rosan.installer.ui.feature.installer.InstallerViewAction
@@ -87,6 +88,7 @@ fun installConfirmDialog(viewModel: InstallerViewModel): DialogParams {
             )
         },
         buttons = dialogButtons(DialogParamsType.InstallerConfirm.id) {
+            val dismiss = LocalDialogDismiss.current
             // Change the confirm button text to "Update Anyway" if it's an ownership conflict
             val confirmText = if (sessionInfo.isOwnershipConflict) {
                 stringResource(R.string.install_anyway)
@@ -107,7 +109,9 @@ fun installConfirmDialog(viewModel: InstallerViewModel): DialogParams {
                     text = stringResource(R.string.cancel),
                     enabled = !viewModel.uiState.value.isConfirmationSubmitting,
                 ) {
-                    viewModel.dispatch(InstallerViewAction.ApproveSession(sessionInfo.sessionId, false))
+                    val reject = InstallerViewAction.ApproveSession(sessionInfo.sessionId, false)
+                    // A rejected install of our own stays open to show the failure.
+                    if (sessionInfo.isSelfSession) viewModel.dispatch(reject) else dismiss(reject)
                 },
             )
         },

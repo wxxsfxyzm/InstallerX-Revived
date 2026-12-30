@@ -24,6 +24,7 @@ import com.rosan.installer.R
 import com.rosan.installer.domain.engine.model.install.InstallPhase
 import com.rosan.installer.ui.family.miuix.installer.components.AppInfoSlot
 import com.rosan.installer.ui.family.miuix.installer.components.AppInfoState
+import com.rosan.installer.ui.family.miuix.installer.components.InstallerSheetDefaults
 import com.rosan.installer.ui.feature.installer.InstallerStage
 import com.rosan.installer.ui.miuix.widgets.ProgressButton
 import com.rosan.installer.ui.miuix.widgets.ProgressButtonDefaults
@@ -31,7 +32,6 @@ import com.rosan.installer.ui.util.isGestureNavigation
 import top.yukonga.miuix.kmp.basic.InfiniteProgressIndicator
 import top.yukonga.miuix.kmp.basic.Text
 import top.yukonga.miuix.kmp.theme.MiuixTheme
-import top.yukonga.miuix.kmp.theme.MiuixTheme.isDynamicColor
 
 @Composable
 fun InstallingContent(
@@ -82,8 +82,9 @@ fun InstallingContent(
         )
 
         // Dynamic content color based on progress fill
+        val tonalColors = InstallerSheetDefaults.buttonColors()
         val contentColor = if (animatedProgress < 0.45f) {
-            if (isDynamicColor) MiuixTheme.colorScheme.onSecondaryContainerVariant else MiuixTheme.colorScheme.onSecondaryVariant
+            tonalColors.contentColor
         } else {
             MiuixTheme.colorScheme.onPrimary
         }
@@ -96,7 +97,7 @@ fun InstallingContent(
                 .navigationBarsPadding()
                 .padding(top = 24.dp, bottom = if (isGestureNavigation()) 24.dp else 0.dp),
             colors = ProgressButtonDefaults.progressButtonColors(
-                trackColor = if (isDynamicColor) MiuixTheme.colorScheme.secondaryContainerVariant else MiuixTheme.colorScheme.secondaryVariant,
+                trackColor = tonalColors.color,
                 progressColor = MiuixTheme.colorScheme.primary,
                 contentColor = contentColor,
             ),

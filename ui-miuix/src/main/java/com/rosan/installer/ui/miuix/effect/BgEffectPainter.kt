@@ -12,11 +12,10 @@ import top.yukonga.miuix.kmp.material.RuntimeShader
 import top.yukonga.miuix.kmp.material.asBrush
 
 @RequiresApi(Build.VERSION_CODES.TIRAMISU)
-class BgEffectPainter(private val isOs3: Boolean = true) {
+class BgEffectPainter {
 
     val runtimeShader by lazy {
-        val shaderCode = if (isOs3) OS3_BG_FRAG else OS2_BG_FRAG
-        RuntimeShader(shaderCode).also {
+        RuntimeShader(OS3_BG_FRAG).also {
             initStaticUniforms(it)
         }
     }
@@ -141,7 +140,7 @@ class BgEffectPainter(private val isOs3: Boolean = true) {
     }
 
     private fun applyPreset(deviceType: DeviceType, isDark: Boolean) {
-        val preset = BgEffectConfig.get(deviceType, isDark, isOs3)
+        val preset = BgEffectConfig.get(deviceType, isDark)
 
         runtimeShader.setFloatUniform("uPoints", preset.points)
         runtimeShader.setFloatUniform("uLightOffset", preset.lightOffset)

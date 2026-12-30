@@ -114,9 +114,6 @@
     <string name="theme_settings_miuix_custom_colors_desc">在 Miuix 主题风格下自定义主题颜色</string>
     <string name="theme_settings_google_ui">Google Material 3</string>
     <string name="theme_settings_google_ui_desc">标准 Material Design 界面</string>
-    <string name="theme_settings_miuix_os_version">Miuix UI 版本</string>
-    <string name="theme_settings_miuix_os3">OS3</string>
-    <string name="theme_settings_miuix_os4">OS4</string>
     <string name="theme_settings_ui_engine">UI 引擎</string>
     <string name="theme_settings_use_apple_floating_bar">启用悬浮底栏</string>
     <string name="theme_settings_use_apple_floating_bar_desc">在屏幕底部使用悬浮样式的导航栏</string>
@@ -965,6 +962,9 @@
     <string name="lab_update_github_proxy_7ed">7ED 代理</string>
     <string name="lab_update_github_proxy_custom">自定义 GHProxy</string>
     <string name="lab_update_github_proxy_url">自定义 URL</string>
+    <string name="lab_interface">界面</string>
+    <string name="lab_translucent_install_sheet">安装界面透明模糊</string>
+    <string name="lab_translucent_install_sheet_desc">透出背后模糊的画面，需开启模糊且系统支持</string>
     <string name="lab_compatibility">兼容性</string>
     <string name="lab_enable_abi_override">尝试转译</string>
     <string name="lab_enable_abi_override_desc">尝试安装同系列架构的二进制库，需系统支持</string>

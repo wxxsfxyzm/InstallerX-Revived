@@ -137,10 +137,24 @@ android {
                 "lib/*/libdatastore_shared_counter.so",
             )
         }
+        resources {
+            // Files bundled by dependencies that the app never reads at runtime
+            excludes += setOf(
+                "org/apache/commons/codec/**",
+                "com/android/apksigner/*.txt",
+                "META-INF/**/LICENSE*",
+                "META-INF/**/NOTICE*",
+                "**/*.kotlin_builtins",
+                "DebugProbesKt.bin",
+            )
+        }
     }
 
     androidResources {
         generateLocaleConfig = true
+        // Drop dependency translations for languages the app itself is not translated into.
+        // Derived from the values-* directories, so new translations are included automatically.
+        localeFilters += project.getTranslatedLocales()
     }
 }
 

@@ -20,7 +20,7 @@ import top.yukonga.miuix.kmp.basic.Icon
 import top.yukonga.miuix.kmp.basic.IconButton
 import top.yukonga.miuix.kmp.basic.Text
 import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.symbol.Close1
+import top.yukonga.miuix.kmp.icon.symbol.Close
 import top.yukonga.miuix.kmp.symbol.toImageVector
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
@@ -43,7 +43,7 @@ fun MiuixScopeTipCard(viewModel: AllViewModel) {
             onClick = { viewModel.dispatch(AllViewAction.UserReadScopeTips) },
         ) {
             Icon(
-                imageVector = MiuixIcons.Symbol.Close1.toImageVector(),
+                imageVector = MiuixIcons.Symbol.Close.toImageVector(),
                 contentDescription = null,
                 tint = MiuixTheme.colorScheme.primary,
             )

@@ -4,7 +4,7 @@ InstallerX keeps application screens, navigation, theme switching, and ViewModel
 
 | Artifact | Components |
 | --- | --- |
-| `ui-core` | Shared base for every UI family: dynamic Material color schemes and the shared color input (`ui.core.color`), the floating navigation bar and glass and blur effects (`ui.core.effects`), icons, shapes, and reusable primitives |
+| `ui-core` | Shared base for every UI family: dynamic Material color schemes and the shared color input (`ui.core.color`), the floating navigation bar with optional blur (`ui.core.effects`), icons, shapes, and reusable primitives |
 | `ui-md3` | Material 3 Expressive widgets and the `Material3InstallerTheme` entry point |
 | `ui-miuix` | Miuix widgets, OS4 glass navigation, and the Miuix theme controller built from `ui-core` color input |
 
@@ -32,7 +32,7 @@ dependencies {
 }
 ```
 
-Use `com.rosan.installer:ui-miuix:0.1.0-SNAPSHOT` for Miuix, or declare `ui-core` alone to use the colors, primitives, or floating navigation bar with your own theme. Its icon and label slots receive the current content color, and you can pass your own `FloatingBottomBarColors` or use the theme defaults provided by either UI library.
+Use `com.rosan.installer:ui-miuix:0.1.0-SNAPSHOT` for Miuix, or declare `ui-core` alone to use the colors, primitives, or floating navigation bar with your own theme. Its icon and label slots receive the current content color, and you can pass your own `FloatingBottomBarColors` or use the theme defaults provided by `ui-md3`.
 
 To migrate from the former `ui-components` artifact, replace it with the selected library or declare both if the project uses both families. Use `-PUI_COMPONENTS_VERSION=<version>` to publish the libraries with a different version.
 

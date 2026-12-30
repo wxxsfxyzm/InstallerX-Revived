@@ -121,10 +121,6 @@ class ThemeSettingsViewModel(
                 updateSetting(BooleanSetting.ThemeUseDynamicColor, action.use)
             }
 
-            is ThemeSettingsAction.SetUseMiuixOs4 -> viewModelScope.launch {
-                updateSetting(BooleanSetting.UiUseMiuixOs4, action.use)
-            }
-
             is ThemeSettingsAction.SetUseMiuixMonet -> viewModelScope.launch {
                 updateSetting(BooleanSetting.UiUseMiuixMonet, action.use)
             }

@@ -995,9 +995,6 @@
     <string name="network_app_name_resources">Recursos do APK</string>
     <string name="network_app_name_server_desc">Usar o nome do arquivo do servidor para uma análise mais rápida.</string>
     <string name="network_app_name_resources_desc">Ler o nome do app a partir dos recursos do APK. A análise pode demorar um pouco mais.</string>
-    <string name="theme_settings_miuix_os_version">Interface MIUIX</string>
-    <string name="theme_settings_miuix_os3">OS3</string>
-    <string name="theme_settings_miuix_os4">OS4</string>
     <string name="uninstall_authorizer">Autorizador de desinstalador</string>
     <string name="uninstall_authorizer_default">Seguir o padrão do perfil</string>
     <string name="exception_uninstall_failed_user_restricted">O sistema bloqueou a desinstalação deste app</string>

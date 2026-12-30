@@ -5,20 +5,16 @@
 package com.rosan.installer.ui.family.miuix.settings.preferred.about
 
 import android.content.Context
-import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.Image
-import androidx.compose.foundation.gestures.detectTapGestures
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
@@ -29,13 +25,11 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -45,7 +39,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.computedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
-import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -56,12 +49,9 @@ import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.BlendMode as ComposeBlendMode
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.hapticfeedback.HapticFeedbackType
-import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.UriHandler
@@ -69,7 +59,6 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -79,8 +68,7 @@ import com.rosan.installer.core.device.model.Level
 import com.rosan.installer.core.env.AppConfig
 import com.rosan.installer.ui.family.miuix.widgets.ErrorDisplaySheet
 import com.rosan.installer.ui.family.miuix.widgets.InstallerMiuixBackButton
-import com.rosan.installer.ui.family.miuix.widgets.InstallerMiuixComponentHost
-import com.rosan.installer.ui.family.miuix.widgets.InstallerMiuixSpinnerPreference
+import com.rosan.installer.ui.family.miuix.widgets.InstallerMiuixLoadingDialog
 import com.rosan.installer.ui.family.miuix.widgets.MiuixUpdateDialog
 import com.rosan.installer.ui.family.miuix.widgets.installerMiuixTopBarScroll
 import com.rosan.installer.ui.feature.common.LogEventCollector
@@ -88,10 +76,8 @@ import com.rosan.installer.ui.feature.settings.preferred.about.AboutAction
 import com.rosan.installer.ui.feature.settings.preferred.about.AboutEvent
 import com.rosan.installer.ui.feature.settings.preferred.about.AboutState
 import com.rosan.installer.ui.feature.settings.preferred.about.AboutViewModel
-import com.rosan.installer.ui.miuix.blend.ColorBlendToken
 import com.rosan.installer.ui.miuix.effect.BgEffectBackground
 import com.rosan.installer.ui.miuix.effect.DeviceType
-import com.rosan.installer.ui.miuix.theme.installerMiuixBlurEffect
 import com.rosan.installer.ui.miuix.theme.rememberMiuixBlurBackdrop
 import com.rosan.installer.ui.miuix.widgets.MiuixNavigationItemWidget
 import com.rosan.installer.ui.miuix.widgets.MiuixSwitchWidget
@@ -101,24 +87,11 @@ import com.rosan.installer.ui.theme.InstallerTheme
 import com.rosan.installer.ui.theme.LocalWindowLayoutInfo
 import org.koin.androidx.compose.koinViewModel
 import top.yukonga.miuix.kmp.basic.BasicComponent
-import top.yukonga.miuix.kmp.basic.Card
-import top.yukonga.miuix.kmp.basic.CardColors
-import top.yukonga.miuix.kmp.basic.CardDefaults
-import top.yukonga.miuix.kmp.basic.DropdownArrowEndAction
-import top.yukonga.miuix.kmp.basic.DropdownDefaults
-import top.yukonga.miuix.kmp.basic.DropdownImpl
-import top.yukonga.miuix.kmp.basic.InfiniteProgressIndicator
-import top.yukonga.miuix.kmp.basic.ListPopupColumn
 import top.yukonga.miuix.kmp.basic.MiuixScrollBehavior
-import top.yukonga.miuix.kmp.basic.PopupPositionProvider
 import top.yukonga.miuix.kmp.basic.Scaffold
 import top.yukonga.miuix.kmp.basic.ScrollBehavior
-import top.yukonga.miuix.kmp.basic.Slider
 import top.yukonga.miuix.kmp.basic.SmallTitle
-import top.yukonga.miuix.kmp.basic.SmallTopAppBar
-import top.yukonga.miuix.kmp.basic.Switch
 import top.yukonga.miuix.kmp.basic.Text
-import top.yukonga.miuix.kmp.basic.TextButton
 import top.yukonga.miuix.kmp.basic.VerticalScrollBar
 import top.yukonga.miuix.kmp.basic.rememberScrollBarAdapter
 import top.yukonga.miuix.kmp.blur.BlendColorEntry
@@ -132,12 +105,8 @@ import top.yukonga.miuix.kmp.glass.GlassTopAppBar
 import top.yukonga.miuix.kmp.interfaces.ExperimentalScrollBarApi
 import top.yukonga.miuix.kmp.material.GlassDefaults
 import top.yukonga.miuix.kmp.material.isRuntimeShaderSupported
-import top.yukonga.miuix.kmp.theme.LocalDismissState
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 import top.yukonga.miuix.kmp.utils.scrollEndHaptic
-import top.yukonga.miuix.kmp.window.WindowBottomSheet
-import top.yukonga.miuix.kmp.window.WindowDialog
-import top.yukonga.miuix.kmp.window.WindowListPopup
 
 // Unified entry point
 @Composable
@@ -184,17 +153,7 @@ fun MiuixAboutPage(
         onDismiss = { showUpdateDialog.value = false },
     )
 
-    WindowDialog(show = showLoadingDialog.value) {
-        BackHandler { /* Block Input */ }
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            InfiniteProgressIndicator()
-            Spacer(modifier = Modifier.width(16.dp))
-            Text(text = stringResource(R.string.updating))
-        }
-    }
+    InstallerMiuixLoadingDialog(visible = showLoadingDialog.value, text = stringResource(R.string.updating))
 
     updateErrorInfo?.let { sheetInfo ->
         ErrorDisplaySheet(
@@ -233,12 +192,11 @@ private fun MiuixAboutPageInternal(
         AppConfig.VERSION_CODE,
     )
     val blurSupported = useBlur && isRuntimeShaderSupported()
-    val useOs4 = InstallerTheme.useMiuixOs4
     val topBarBackdrop = rememberMiuixBlurBackdrop(blurSupported)
 
     // Scroll state and progress calculations for animations
     val lazyListState = rememberLazyListState()
-    val topAppBarScrollBehavior = MiuixScrollBehavior(canScroll = { !useOs4 })
+    val topAppBarScrollBehavior = MiuixScrollBehavior(canScroll = { false })
     var logoHeightPx by remember { mutableIntStateOf(0) }
 
     val scrollProgress by remember {
@@ -255,38 +213,19 @@ private fun MiuixAboutPageInternal(
 
     Scaffold(
         topBar = {
-            if (useOs4) {
-                GlassTopAppBar(
-                    title = stringResource(R.string.about),
-                    isContentScrolled = lazyListState.canScrollBackward,
-                    expandable = false,
-                    progressiveBlur = true,
-                    backdrop = topBarBackdrop,
-                    scrollBehavior = topAppBarScrollBehavior,
-                    style = GlassDefaults.style(InstallerTheme.isDark),
-                    titleAlpha = { scrollProgress },
-                    navigationIcon = {
-                        InstallerMiuixBackButton(onClick = { navigator.pop() }, surfaceAlpha = scrollProgress)
-                    },
-                )
-            } else {
-                SmallTopAppBar(
-                    modifier = Modifier.installerMiuixBlurEffect(
-                        backdrop = topBarBackdrop,
-                        enabled = scrollProgress == 1f,
-                    ),
-                    title = stringResource(id = R.string.about),
-                    scrollBehavior = topAppBarScrollBehavior,
-                    color = if (topBarBackdrop != null && scrollProgress == 1f) {
-                        Color.Transparent
-                    } else {
-                        MiuixTheme.colorScheme.surface.copy(alpha = if (scrollProgress == 1f) 1f else 0f)
-                    },
-                    titleColor = MiuixTheme.colorScheme.onSurface.copy(alpha = scrollProgress),
-                    defaultWindowInsetsPadding = false,
-                    navigationIcon = { InstallerMiuixBackButton(onClick = { navigator.pop() }) },
-                )
-            }
+            GlassTopAppBar(
+                title = stringResource(R.string.about),
+                isContentScrolled = lazyListState.canScrollBackward,
+                expandable = false,
+                progressiveBlur = true,
+                backdrop = topBarBackdrop,
+                scrollBehavior = topAppBarScrollBehavior,
+                style = GlassDefaults.style(InstallerTheme.isDark),
+                titleAlpha = { scrollProgress },
+                navigationIcon = {
+                    InstallerMiuixBackButton(onClick = { navigator.pop() }, surfaceAlpha = scrollProgress)
+                },
+            )
         },
     ) { innerPadding ->
         Box(modifier = topBarBackdrop?.let { Modifier.layerBackdrop(it) } ?: Modifier) {
@@ -332,49 +271,7 @@ private fun AboutContentBody(
     val layoutDirection = LocalLayoutDirection.current
     val isDark = InstallerTheme.isDark
 
-    // Texture set states
-    var showTextureSet by remember { mutableStateOf(false) }
-    var blurEnable by remember(useBlur) { mutableStateOf(useBlur) }
-    val dynamicBackground = remember { mutableStateOf(isRuntimeShaderSupported()) }
-    val effectBackground = remember { mutableStateOf(isRuntimeShaderSupported()) }
-    var isOs3Effect by remember { mutableStateOf(true) }
-
-    var blurRadius by remember { mutableFloatStateOf(60f) }
-    var noiseCoefficient by remember { mutableFloatStateOf(BlurDefaults.NoiseCoefficient) }
-    var brightness by remember { mutableFloatStateOf(0f) }
-    var contrast by remember { mutableFloatStateOf(1f) }
-    var saturation by remember { mutableFloatStateOf(1f) }
-
     val backdrop = rememberMiuixBlurBackdrop(useBlur)
-    val surface = MiuixTheme.colorScheme.surface.copy(alpha = 0.6f)
-
-    // Blend configurations map
-    val blendConfigs = remember(isDark) {
-        mapOf(
-            "Default" to if (isDark) ColorBlendToken.Overlay_Extra_Thin_Dark else ColorBlendToken.Pured_Regular_Light,
-            "None" to emptyList(),
-            "SrcOver" to listOf(BlendColorEntry(surface, BlurBlendMode.SrcOver)),
-            "Screen" to listOf(BlendColorEntry(surface, BlurBlendMode.Screen)),
-            "Multiply" to listOf(BlendColorEntry(surface, BlurBlendMode.Multiply)),
-            "Overlay" to listOf(BlendColorEntry(surface, BlurBlendMode.Overlay)),
-            "Soft Light" to listOf(BlendColorEntry(surface, BlurBlendMode.SoftLight)),
-            "Linear Light" to listOf(BlendColorEntry(surface, BlurBlendMode.LinearLight)),
-            "Linear Light Grey" to listOf(BlendColorEntry(surface, BlurBlendMode.LinearLightWithGreyscale)),
-            "Linear Light Lab" to listOf(BlendColorEntry(surface, BlurBlendMode.LinearLightLab)),
-            "Lab Lighten" to listOf(BlendColorEntry(surface, BlurBlendMode.LabLightenWithGreyscale)),
-            "Lab Darken" to listOf(BlendColorEntry(surface, BlurBlendMode.LabDarkenWithGreyscale)),
-            "MI Difference" to listOf(BlendColorEntry(surface, BlurBlendMode.MiDifference)),
-            "MI Color Dodge" to listOf(BlendColorEntry(surface, BlurBlendMode.MiColorDodge)),
-            "MI Color Burn" to listOf(BlendColorEntry(surface, BlurBlendMode.MiColorBurn)),
-            "Plus Lighter" to listOf(BlendColorEntry(surface, BlurBlendMode.PlusLighter)),
-            "Plus Darker" to listOf(BlendColorEntry(surface, BlurBlendMode.PlusDarker)),
-        )
-    }
-
-    val configEntries = blendConfigs.entries.toList()
-    var blendModeIndex by remember { mutableIntStateOf(0) }
-    val currentConfigValue = configEntries.getOrNull(blendModeIndex)?.value ?: emptyList()
-
     val logoBlend = remember(isDark) {
         if (isDark) {
             listOf(
@@ -410,13 +307,10 @@ private fun AboutContentBody(
     )
 
     BgEffectBackground(
-        dynamicBackground = dynamicBackground.value,
         deviceType = if (LocalWindowLayoutInfo.current.showNavigationRail) DeviceType.PAD else DeviceType.PHONE,
         isDarkTheme = isDark,
-        isOs3Effect = isOs3Effect,
         modifier = Modifier.fillMaxSize(),
         bgModifier = backdrop?.let { Modifier.layerBackdrop(it) } ?: Modifier,
-        effectBackground = effectBackground.value,
         alpha = { 1f - scrollProgressProvider() },
     ) {
         // Sticky animated header section
@@ -456,7 +350,6 @@ private fun AboutContentBody(
                                 noiseCoefficient = BlurDefaults.NoiseCoefficient,
                                 colors = BlurColors(blendColors = logoBlend),
                                 contentBlendMode = BlendMode.DstIn,
-                                enabled = blurEnable,
                             ),
                         contentDescription = null,
                     )
@@ -484,10 +377,9 @@ private fun AboutContentBody(
                                 backdrop = backdrop,
                                 shape = RoundedCornerShape(16.dp),
                                 blurRadius = 150f,
-                                noiseCoefficient = noiseCoefficient,
+                                noiseCoefficient = BlurDefaults.NoiseCoefficient,
                                 colors = BlurColors(blendColors = logoBlend),
                                 contentBlendMode = ComposeBlendMode.DstIn,
-                                enabled = blurEnable,
                             )
                         } else {
                             Modifier
@@ -547,13 +439,6 @@ private fun AboutContentBody(
                         )
                         .onSizeChanged { size ->
                             onLogoHeightChanged(size.height)
-                        }
-                        .pointerInput(Unit) {
-                            detectTapGestures {
-                                if (AppConfig.LEVEL != Level.STABLE) {
-                                    showTextureSet = true
-                                }
-                            }
                         },
                     contentAlignment = Alignment.TopCenter,
                     content = { },
@@ -561,28 +446,6 @@ private fun AboutContentBody(
             }
 
             item(key = "about_content") {
-                val useOs4 = InstallerTheme.useMiuixOs4
-                val cardBlur = if (!useOs4 && backdrop != null) {
-                    Modifier.textureBlur(
-                        backdrop = backdrop,
-                        shape = RoundedCornerShape(16.dp),
-                        blurRadius = blurRadius,
-                        noiseCoefficient = noiseCoefficient,
-                        colors = BlurColors(
-                            blendColors = currentConfigValue,
-                            brightness = brightness,
-                            contrast = contrast,
-                            saturation = saturation,
-                        ),
-                        enabled = blurEnable,
-                    )
-                } else {
-                    Modifier
-                }
-                val cardColors = CardDefaults.defaultColors(
-                    if (backdrop != null && blurEnable) Color.Transparent else MiuixTheme.colorScheme.surfaceContainer,
-                    Color.Transparent,
-                )
                 Column(
                     modifier = Modifier
                         .fillParentMaxHeight()
@@ -590,11 +453,7 @@ private fun AboutContentBody(
                 ) {
                     SmallTitle(stringResource(R.string.about))
 
-                    AboutContentCard(
-                        useOs4 = useOs4,
-                        legacyBlur = cardBlur,
-                        legacyColors = cardColors,
-                    ) {
+                    AboutContentCard {
                         MiuixNavigationItemWidget(
                             title = stringResource(R.string.get_source_code),
                             description = stringResource(R.string.get_source_code_detail),
@@ -621,11 +480,7 @@ private fun AboutContentBody(
 
                     if (AppConfig.isLogEnabled && context.packageName == BuildConfig.APPLICATION_ID) {
                         SmallTitle(stringResource(R.string.debug))
-                        AboutContentCard(
-                            useOs4 = useOs4,
-                            legacyBlur = cardBlur,
-                            legacyColors = cardColors,
-                        ) {
+                        AboutContentCard {
                             MiuixSwitchWidget(
                                 title = stringResource(R.string.save_logs),
                                 description = stringResource(R.string.save_logs_desc),
@@ -658,271 +513,14 @@ private fun AboutContentBody(
             trackPadding = listContentPadding,
         )
     }
-
-    // Dev mode texture settings bottom sheet
-    if (AppConfig.LEVEL != Level.STABLE) {
-        WindowBottomSheet(
-            show = showTextureSet,
-            title = "Texture Set",
-            onDismissRequest = {
-                showTextureSet = false
-            },
-            insideMargin = DpSize(0.dp, 0.dp),
-        ) {
-            InstallerMiuixComponentHost(
-                useOs4 = InstallerTheme.useMiuixOs4,
-                useBlur = useBlur,
-                popupInRootScaffold = false,
-            ) { scope ->
-                Box(modifier = Modifier.fillMaxSize().then(scope.pageBackdropModifier)) {
-                    LazyColumn {
-                        item {
-                            val effectVariantOptions = listOf("OS2", "OS3")
-                            val selectedIndex = if (isOs3Effect) 1 else 0
-                            var isDropdownExpanded by remember { mutableStateOf(false) }
-                            var isHoldDown by remember { mutableStateOf(false) }
-                            val hapticFeedback = LocalHapticFeedback.current
-
-                            if (InstallerTheme.useMiuixOs4) {
-                                InstallerMiuixSpinnerPreference(
-                                    title = "Effect Variant",
-                                    items = effectVariantOptions.map { top.yukonga.miuix.kmp.basic.DropdownItem(text = it) },
-                                    selectedIndex = selectedIndex,
-                                    onSelectedIndexChange = { isOs3Effect = it == 1 },
-                                    insideMargin = PaddingValues(16.dp, 0.dp, 16.dp, 0.dp),
-                                )
-                            } else {
-                                BasicComponent(
-                                    title = "Effect Variant",
-                                    insideMargin = PaddingValues(16.dp, 0.dp, 16.dp, 0.dp),
-                                    onClick = {
-                                        isDropdownExpanded = !isDropdownExpanded
-                                        if (isDropdownExpanded) {
-                                            isHoldDown = true
-                                            hapticFeedback.performHapticFeedback(HapticFeedbackType.ContextClick)
-                                        }
-                                    },
-                                    holdDownState = isHoldDown,
-                                    endActions = {
-                                        Text(
-                                            text = effectVariantOptions[selectedIndex],
-                                            modifier = Modifier
-                                                .padding(end = 8.dp)
-                                                .align(Alignment.CenterVertically),
-                                            fontSize = MiuixTheme.textStyles.body2.fontSize,
-                                            color = MiuixTheme.colorScheme.onSurfaceVariantActions,
-                                            textAlign = TextAlign.End,
-                                        )
-
-                                        DropdownArrowEndAction(
-                                            actionColor = MiuixTheme.colorScheme.onSurfaceVariantActions,
-                                        )
-
-                                        WindowListPopup(
-                                            show = isDropdownExpanded,
-                                            alignment = PopupPositionProvider.Align.End,
-                                            onDismissRequest = { isDropdownExpanded = false },
-                                            onDismissFinished = { isHoldDown = false },
-                                        ) {
-                                            val dismiss = LocalDismissState.current
-                                            ListPopupColumn {
-                                                effectVariantOptions.forEachIndexed { index, text ->
-                                                    key(index) {
-                                                        DropdownImpl(
-                                                            text = text,
-                                                            optionSize = effectVariantOptions.size,
-                                                            isSelected = selectedIndex == index,
-                                                            dropdownColors = DropdownDefaults.dropdownColors(),
-                                                            index = index,
-                                                            onSelectedIndexChange = { selectedIdx ->
-                                                                hapticFeedback.performHapticFeedback(HapticFeedbackType.Confirm)
-                                                                isOs3Effect = (selectedIdx == 1)
-                                                                dismiss?.invoke()
-                                                            },
-                                                        )
-                                                    }
-                                                }
-                                            }
-                                        }
-                                    },
-                                )
-                            }
-                        }
-                        item {
-                            BasicComponent(
-                                title = "Effect Background Enabled",
-                                endActions = {
-                                    Switch(
-                                        effectBackground.value,
-                                        {
-                                            effectBackground.value = it
-                                        },
-                                    )
-                                },
-                                insideMargin = PaddingValues(16.dp, 16.dp, 16.dp, 0.dp),
-                            )
-                        }
-                        item {
-                            BasicComponent(
-                                title = "Dynamic Background Enabled",
-                                endActions = {
-                                    Switch(
-                                        dynamicBackground.value,
-                                        {
-                                            dynamicBackground.value = it
-                                        },
-                                    )
-                                },
-                                insideMargin = PaddingValues(16.dp, 16.dp, 16.dp, 0.dp),
-                            )
-                        }
-                        item {
-                            BasicComponent(
-                                title = "Blur Enable",
-                                endActions = {
-                                    Switch(
-                                        blurEnable,
-                                        {
-                                            blurEnable = it
-                                        },
-                                    )
-                                },
-                                insideMargin = PaddingValues(16.dp, 16.dp, 16.dp, 0.dp),
-                            )
-                        }
-                        item {
-                            // Blur radius setting
-                            BasicComponent(
-                                title = "Blur Radius",
-                                endActions = { ValueText("${blurRadius.toInt()}") },
-                                bottomAction = {
-                                    Slider(
-                                        value = blurRadius / 200f,
-                                        onValueChange = { blurRadius = it * 200f },
-                                    )
-                                },
-                                insideMargin = PaddingValues(16.dp, 16.dp, 16.dp, 0.dp),
-                            )
-                        }
-                        item {
-                            // Noise setting
-                            BasicComponent(
-                                title = "Noise",
-                                endActions = { ValueText("${(noiseCoefficient * 10000).toInt() / 10000f}") },
-                                bottomAction = {
-                                    Slider(
-                                        value = noiseCoefficient / 0.1f,
-                                        onValueChange = { noiseCoefficient = it * 0.1f },
-                                    )
-                                },
-                                insideMargin = PaddingValues(16.dp, 16.dp, 16.dp, 0.dp),
-                            )
-                        }
-                        item {
-                            // Brightness setting
-                            BasicComponent(
-                                title = "Brightness",
-                                endActions = { ValueText("${(brightness * 100).toInt() / 100f}") },
-                                bottomAction = {
-                                    Slider(
-                                        value = (brightness + 1f) / 2f,
-                                        onValueChange = { brightness = it * 2f - 1f },
-                                    )
-                                },
-                                insideMargin = PaddingValues(16.dp, 16.dp, 16.dp, 0.dp),
-                            )
-                        }
-                        item {
-                            // Contrast setting
-                            BasicComponent(
-                                title = "Contrast",
-                                endActions = { ValueText("${(contrast * 100).toInt() / 100f}") },
-                                bottomAction = {
-                                    Slider(
-                                        value = contrast / 3f,
-                                        onValueChange = { contrast = it * 3f },
-                                    )
-                                },
-                                insideMargin = PaddingValues(16.dp, 16.dp, 16.dp, 0.dp),
-                            )
-                        }
-                        item {
-                            // Saturation setting
-                            BasicComponent(
-                                title = "Saturation",
-                                endActions = { ValueText("${(saturation * 100).toInt() / 100f}") },
-                                bottomAction = {
-                                    Slider(
-                                        value = saturation / 3f,
-                                        onValueChange = { saturation = it * 3f },
-                                    )
-                                },
-                                insideMargin = PaddingValues(16.dp, 16.dp, 16.dp, 0.dp),
-                            )
-                        }
-                        item {
-                            // Blend mode setting
-                            val currentConfigName = configEntries.getOrNull(blendModeIndex)?.key ?: "Default"
-                            val modeId = blendConfigs[currentConfigName]
-                            BasicComponent(
-                                title = "Blend Mode",
-                                endActions = {
-                                    ValueText(currentConfigName + if (modeId != null) " ($modeId)" else "")
-                                },
-                                bottomAction = {
-                                    Row(
-                                        modifier = Modifier.fillMaxWidth(),
-                                        horizontalArrangement = Arrangement.spacedBy(16.dp),
-                                    ) {
-                                        TextButton(
-                                            text = "Prev",
-                                            onClick = {
-                                                blendModeIndex = (blendModeIndex - 1 + blendConfigs.size) % blendConfigs.size
-                                            },
-                                            modifier = Modifier.weight(1f),
-                                        )
-                                        TextButton(
-                                            text = "Next",
-                                            onClick = {
-                                                blendModeIndex = (blendModeIndex + 1) % blendConfigs.size
-                                            },
-                                            modifier = Modifier.weight(1f),
-                                        )
-                                    }
-                                },
-                            )
-                        }
-                        item { Spacer(modifier = Modifier.height(WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding())) }
-                    }
-                }
-            }
-        }
-    }
-}
-
-@Suppress("FunctionName")
-@Composable
-private fun ValueText(text: String) {
-    Text(
-        text = text,
-        fontSize = MiuixTheme.textStyles.body2.fontSize,
-        color = MiuixTheme.colorScheme.onSurfaceVariantActions,
-    )
 }
 
 @Composable
 private fun AboutContentCard(
-    useOs4: Boolean,
-    legacyBlur: Modifier = Modifier,
-    legacyColors: CardColors,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val modifier = Modifier
         .padding(horizontal = 12.dp)
         .padding(bottom = 12.dp)
-    if (useOs4) {
-        GlassCard(modifier = modifier, content = content)
-    } else {
-        Card(modifier = modifier.then(legacyBlur), colors = legacyColors, content = content)
-    }
+    GlassCard(modifier = modifier, content = content)
 }

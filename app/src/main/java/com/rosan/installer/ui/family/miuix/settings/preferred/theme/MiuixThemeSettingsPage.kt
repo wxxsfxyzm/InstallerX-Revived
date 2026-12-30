@@ -82,14 +82,11 @@ fun MiuixThemeSettingsPage(
     val scrollBehavior = MiuixScrollBehavior()
     val listState = rememberLazyListState()
     val isContentScrolled by remember { computedStateOf { listState.canScrollBackward } }
-    val supportsOs4 = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU
-    val useOs4 = supportsOs4 && uiState.miuixOptions.useOs4
 
     val layoutDirection = LocalLayoutDirection.current
     val horizontalSafeInsets = WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal).asPaddingValues()
 
     InstallerMiuixComponentHost(
-        useOs4 = useOs4,
         useBlur = uiState.useBlur,
         modifier = Modifier.fillMaxSize(),
     ) { scope ->
@@ -99,7 +96,6 @@ fun MiuixThemeSettingsPage(
                 InstallerMiuixTopAppBar(
                     title = stringResource(R.string.theme_settings),
                     isContentScrolled = isContentScrolled,
-                    useOs4 = scope.useOs4,
                     backdrop = scope.contentBackdrop,
                     navigationIcon = {
                         InstallerMiuixBackButton(onClick = { navigator.pop() })
@@ -140,22 +136,6 @@ fun MiuixThemeSettingsPage(
                                     viewModel.dispatch(ThemeSettingsAction.SetUiFamily(family))
                                 },
                             )
-                            if (supportsOs4) {
-                                MiuixOsVersionWidget(
-                                    useOs4 = uiState.miuixOptions.useOs4,
-                                    onUseOs4Change = { viewModel.dispatch(ThemeSettingsAction.SetUseMiuixOs4(it)) },
-                                )
-                            }
-                            if (!useOs4) {
-                                MiuixSwitchWidget(
-                                    title = stringResource(R.string.theme_settings_use_apple_floating_bar),
-                                    description = stringResource(R.string.theme_settings_use_apple_floating_bar_desc),
-                                    checked = uiState.useAppleFloatingBar,
-                                    onCheckedChange = {
-                                        viewModel.dispatch(ThemeSettingsAction.SetUseAppleFloatingBar(it))
-                                    },
-                                )
-                            }
                         }
                     }
                     item { SmallTitle(stringResource(R.string.theme_settings_miuix_ui)) }
@@ -170,12 +150,6 @@ fun MiuixThemeSettingsPage(
                                 onThemeModeChange = { newMode ->
                                     viewModel.dispatch(ThemeSettingsAction.SetThemeMode(newMode))
                                 },
-                            )
-                            MiuixSwitchWidget(
-                                title = stringResource(R.string.theme_settings_use_amoled),
-                                description = stringResource(R.string.theme_settings_use_amoled_desc),
-                                checked = uiState.useAmoled,
-                                onCheckedChange = { viewModel.dispatch(ThemeSettingsAction.SetUseAmoled(it)) },
                             )
                             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
                                 MiuixSwitchWidget(
@@ -193,6 +167,19 @@ fun MiuixThemeSettingsPage(
                                     viewModel.dispatch(ThemeSettingsAction.SetUseMiuixMonet(it))
                                 },
                             )
+                            // The default Miuix palette already uses a pure black background in dark mode.
+                            AnimatedVisibility(
+                                visible = uiState.miuixOptions.useMonet,
+                                enter = fadeIn() + expandVertically(),
+                                exit = fadeOut() + shrinkVertically(),
+                            ) {
+                                MiuixSwitchWidget(
+                                    title = stringResource(R.string.theme_settings_use_amoled),
+                                    description = stringResource(R.string.theme_settings_use_amoled_desc),
+                                    checked = uiState.useAmoled,
+                                    onCheckedChange = { viewModel.dispatch(ThemeSettingsAction.SetUseAmoled(it)) },
+                                )
+                            }
                             AnimatedVisibility(
                                 visible = uiState.miuixOptions.useMonet,
                                 enter = fadeIn() + expandVertically(),
@@ -468,27 +455,6 @@ private fun MiuixPredictiveBackExitDirectionWidget(
             val newDir = options[newIndex]
             if (currentDirection != newDir) {
                 onDirectionChange(newDir)
-            }
-        },
-    )
-}
-
-@Composable
-private fun MiuixOsVersionWidget(
-    useOs4: Boolean,
-    onUseOs4Change: (Boolean) -> Unit,
-) {
-    InstallerMiuixSpinnerPreference(
-        title = stringResource(R.string.theme_settings_miuix_os_version),
-        items = listOf(
-            DropdownItem(title = stringResource(R.string.theme_settings_miuix_os3)),
-            DropdownItem(title = stringResource(R.string.theme_settings_miuix_os4)),
-        ),
-        selectedIndex = if (useOs4) 1 else 0,
-        onSelectedIndexChange = { index ->
-            val newUseOs4 = index == 1
-            if (useOs4 != newUseOs4) {
-                onUseOs4Change(newUseOs4)
             }
         },
     )

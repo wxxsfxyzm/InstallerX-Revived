@@ -35,6 +35,9 @@ import com.rosan.installer.domain.engine.model.install.SessionMode
 import com.rosan.installer.domain.engine.model.packageinfo.AppEntity
 import com.rosan.installer.domain.engine.model.packageinfo.PackageAnalysisResult
 import com.rosan.installer.domain.engine.model.source.DataType
+import com.rosan.installer.ui.family.miuix.installer.components.InstallerSheetButton
+import com.rosan.installer.ui.family.miuix.installer.components.InstallerSheetButtonRole
+import com.rosan.installer.ui.family.miuix.installer.components.InstallerSheetCard
 import com.rosan.installer.ui.feature.installer.InstallerViewAction
 import com.rosan.installer.ui.feature.installer.InstallerViewModel
 import com.rosan.installer.ui.miuix.widgets.MiuixCheckboxWidget
@@ -43,17 +46,11 @@ import com.rosan.installer.ui.miuix.widgets.MiuixMultiApkCheckboxWidget
 import com.rosan.installer.ui.miuix.widgets.MiuixNavigationItemWidget
 import com.rosan.installer.ui.miuix.widgets.WarningCard
 import com.rosan.installer.ui.theme.InstallerTheme
-import com.rosan.installer.ui.theme.miuixSheetCardColors
 import com.rosan.installer.ui.util.getSupportSubtitle
 import com.rosan.installer.ui.util.isGestureNavigation
 import top.yukonga.miuix.kmp.basic.BasicComponent
-import top.yukonga.miuix.kmp.basic.ButtonDefaults
-import top.yukonga.miuix.kmp.basic.Card
 import top.yukonga.miuix.kmp.basic.HorizontalDivider
 import top.yukonga.miuix.kmp.basic.SmallTitle
-import top.yukonga.miuix.kmp.basic.TextButton
-import top.yukonga.miuix.kmp.theme.MiuixTheme
-import top.yukonga.miuix.kmp.theme.MiuixTheme.isDynamicColor
 import top.yukonga.miuix.kmp.utils.PressFeedbackType
 import top.yukonga.miuix.kmp.utils.overScrollVertical
 import top.yukonga.miuix.kmp.utils.scrollEndHaptic
@@ -172,7 +169,7 @@ fun InstallChoiceContent(
             ) {
                 if (isMultiApk || isMixedModuleZip) {
                     val isBack = isMixedModuleZip && selectionMode == MmzSelectionMode.APK_CHOICE
-                    TextButton(
+                    InstallerSheetButton(
                         onClick = {
                             if (isBack) {
                                 onBackToTypeChoice()
@@ -181,10 +178,6 @@ fun InstallChoiceContent(
                             }
                         },
                         text = stringResource(if (isBack) R.string.back else R.string.cancel),
-                        colors = ButtonDefaults.textButtonColors(
-                            color = if (isDynamicColor) MiuixTheme.colorScheme.secondaryContainerVariant else MiuixTheme.colorScheme.secondaryVariant,
-                            textColor = if (isDynamicColor) MiuixTheme.colorScheme.onSecondaryContainerVariant else MiuixTheme.colorScheme.onSecondaryVariant,
-                        ),
                         modifier = Modifier.weight(1f),
                     )
                 }
@@ -205,10 +198,10 @@ fun InstallChoiceContent(
                             primaryButtonTextRes to primaryButtonAction
                         }
 
-                    TextButton(
+                    InstallerSheetButton(
                         onClick = currentPrimaryAction,
                         text = stringResource(currentPrimaryTextRes),
-                        colors = ButtonDefaults.textButtonColorsPrimary(),
+                        role = InstallerSheetButtonRole.Primary,
                         enabled = isPrimaryActionEnabled,
                         modifier = Modifier.weight(1f),
                     )
@@ -240,9 +233,8 @@ private fun ChoiceLazyList(
             contentPadding = PaddingValues(vertical = 8.dp),
         ) {
             item {
-                Card(
+                InstallerSheetCard(
                     modifier = Modifier.fillMaxWidth(),
-                    colors = miuixSheetCardColors(),
                 ) {
                     if (baseSelectableEntity != null) {
                         val baseEntityInfo = baseSelectableEntity.app as AppEntity.BaseEntity
@@ -296,9 +288,8 @@ private fun ChoiceLazyList(
                 }
                 val appLabel = baseInfo?.label ?: moduleInfo?.name ?: packageResult.packageName
 
-                Card(
+                InstallerSheetCard(
                     modifier = Modifier.fillMaxWidth(),
-                    colors = miuixSheetCardColors(),
                 ) {
                     if (isTreatAsSingle) {
                         // --- Single Base (possibly with Splits) - Use MiuixCheckboxWidget inside Card ---
@@ -419,9 +410,8 @@ private fun ChoiceLazyList(
                         else -> item.app.name to item.app.packageName
                     }
 
-                    Card(
+                    InstallerSheetCard(
                         modifier = Modifier.fillMaxWidth(),
-                        colors = miuixSheetCardColors(),
                         pressFeedbackType = PressFeedbackType.Sink,
                     ) {
                         MiuixCheckboxWidget(
@@ -454,9 +444,8 @@ private fun ChoiceLazyList(
                 }
 
                 item {
-                    Card(
+                    InstallerSheetCard(
                         modifier = Modifier.fillMaxWidth(),
-                        colors = miuixSheetCardColors(),
                     ) {
                         Column {
                             entitiesInGroup.forEach { item ->
@@ -512,9 +501,8 @@ private fun MixedModuleZip_InitialChoice(
         contentPadding = PaddingValues(vertical = 8.dp),
     ) {
         item {
-            Card(
+            InstallerSheetCard(
                 modifier = Modifier.fillMaxWidth(),
-                colors = miuixSheetCardColors(),
             ) {
                 if (moduleSelectableEntity != null) {
                     val moduleEntityInfo = moduleSelectableEntity.app as AppEntity.ModuleEntity

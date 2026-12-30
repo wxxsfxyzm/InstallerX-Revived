@@ -14,7 +14,6 @@ import androidx.compose.animation.scaleOut
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -45,7 +44,6 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.computedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -59,14 +57,12 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.geometry.Rect
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
-import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.boundsInWindow
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalDensity
@@ -83,7 +79,6 @@ import androidx.compose.ui.zIndex
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.rosan.installer.R
 import com.rosan.installer.ui.core.icons.AppIcons
-import com.rosan.installer.ui.family.miuix.widgets.AppMiuixBackButton
 import com.rosan.installer.ui.family.miuix.widgets.InstallerMiuixBackButton
 import com.rosan.installer.ui.family.miuix.widgets.InstallerMiuixTopAppBar
 import com.rosan.installer.ui.family.miuix.widgets.InstallerMiuixTopBarIconButton
@@ -94,10 +89,7 @@ import com.rosan.installer.ui.feature.settings.config.apply.ApplyViewModel
 import com.rosan.installer.ui.feature.settings.config.apply.ApplyViewState
 import com.rosan.installer.ui.feature.settings.config.apply.ViewContent
 import com.rosan.installer.ui.feature.settings.config.apply.rememberApplyAppIcon
-import com.rosan.installer.ui.miuix.theme.getMiuixAppBarColor
-import com.rosan.installer.ui.miuix.theme.installerMiuixBlurEffect
 import com.rosan.installer.ui.miuix.theme.rememberMiuixBlurBackdrop
-import com.rosan.installer.ui.miuix.widgets.MiuixDropdown
 import com.rosan.installer.ui.miuix.widgets.rememberMiuixPopupBackdropActive
 import com.rosan.installer.ui.navigation.LocalNavigator
 import com.rosan.installer.ui.theme.InstallerTheme
@@ -108,17 +100,14 @@ import org.koin.core.parameter.parametersOf
 import top.yukonga.miuix.kmp.basic.CardDefaults
 import top.yukonga.miuix.kmp.basic.DropdownEntry
 import top.yukonga.miuix.kmp.basic.DropdownItem
-import top.yukonga.miuix.kmp.basic.FloatingActionButton
 import top.yukonga.miuix.kmp.basic.Icon
 import top.yukonga.miuix.kmp.basic.InfiniteProgressIndicator
-import top.yukonga.miuix.kmp.basic.InputField
 import top.yukonga.miuix.kmp.basic.MiuixScrollBehavior
 import top.yukonga.miuix.kmp.basic.PullToRefresh
 import top.yukonga.miuix.kmp.basic.Scaffold
 import top.yukonga.miuix.kmp.basic.SearchClearButton
 import top.yukonga.miuix.kmp.basic.Switch
 import top.yukonga.miuix.kmp.basic.Text
-import top.yukonga.miuix.kmp.basic.TopAppBar
 import top.yukonga.miuix.kmp.blur.LayerBackdrop
 import top.yukonga.miuix.kmp.blur.layerBackdrop
 import top.yukonga.miuix.kmp.glass.GlassDropdownPopup
@@ -136,7 +125,7 @@ import top.yukonga.miuix.kmp.glass.glassPopupAnchorValue
 import top.yukonga.miuix.kmp.glass.rememberGlassPopupAnchor
 import top.yukonga.miuix.kmp.icon.MiuixIcons
 import top.yukonga.miuix.kmp.icon.symbol.CallOutMenu
-import top.yukonga.miuix.kmp.icon.symbol.Close1
+import top.yukonga.miuix.kmp.icon.symbol.Close
 import top.yukonga.miuix.kmp.icon.symbol.More
 import top.yukonga.miuix.kmp.icon.symbol.Search
 import top.yukonga.miuix.kmp.material.GlassDefaults
@@ -166,7 +155,6 @@ fun MiuixApplyPage(id: Long, useBlur: Boolean, viewModel: ApplyViewModel = koinV
     val lazyListState = rememberLazyListState()
     val scrollBehavior = MiuixScrollBehavior()
     val hapticFeedback = LocalHapticFeedback.current
-    val useOs4 = InstallerTheme.useMiuixOs4
 
     val showFloating by remember {
         computedStateOf {
@@ -188,8 +176,8 @@ fun MiuixApplyPage(id: Long, useBlur: Boolean, viewModel: ApplyViewModel = koinV
     val horizontalSafeInsets = WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal).asPaddingValues()
 
     val topBarBackdrop = rememberMiuixBlurBackdrop(useBlur)
-    // OS4 popups sample the whole page, bars included, so they are hosted outside the Scaffold.
-    val menuBackdrop = rememberMiuixBlurBackdrop(useOs4 && useBlur)
+    // Glass popups sample the whole page, bars included, so they are hosted outside the Scaffold.
+    val menuBackdrop = rememberMiuixBlurBackdrop(useBlur)
     val moreMenuAnchor = rememberGlassPopupAnchor()
     var showMoreMenu by remember { mutableStateOf(false) }
     val orderMenuAnchor = rememberGlassPopupAnchor()
@@ -210,111 +198,54 @@ fun MiuixApplyPage(id: Long, useBlur: Boolean, viewModel: ApplyViewModel = koinV
                 .fillMaxSize()
                 .then(if (menuBackdrop != null && menuBackdropActive) Modifier.layerBackdrop(menuBackdrop) else Modifier),
             topBar = {
-                if (useOs4) {
-                    InstallerMiuixTopAppBar(
-                        useOs4 = true,
-                        backdrop = topBarBackdrop,
-                        isContentScrolled = isContentScrolled,
-                        scrollBehavior = scrollBehavior,
-                        title = stringResource(R.string.config_scope),
-                        navigationIcon = {
-                            InstallerMiuixBackButton(
-                                icon = MiuixIcons.Symbol.Close1.toImageVector(),
-                                onClick = { navigator.pop() },
-                            )
-                        },
-                        actions = {
-                            InstallerMiuixTopBarIconButton(
-                                onClick = { showMoreMenu = !showMoreMenu },
-                                modifier = Modifier.glassPopupAnchor(
-                                    anchor = moreMenuAnchor,
-                                    cornerRadius = GlassTopAppBarDefaults.ButtonSize / 2,
-                                    floating = isContentScrolled,
-                                ),
-                            ) {
-                                Icon(
-                                    imageVector = MiuixIcons.Symbol.More.toImageVector(),
-                                    contentDescription = stringResource(R.string.menu),
-                                    modifier = Modifier
-                                        .size(24.dp)
-                                        .glassPopupAnchorContent(moreMenuAnchor),
-                                    tint = MiuixTheme.colorScheme.onSurface,
-                                )
-                            }
-                        },
-                        bottomContent = {
-                            GlassSearchBar(
-                                query = uiState.search,
-                                onQueryChange = { viewModel.dispatch(ApplyViewAction.Search(it)) },
-                                label = stringResource(R.string.search),
-                                backdrop = topBarBackdrop,
-                                hasOverlap = searchHasOverlap,
-                                modifier = Modifier
-                                    .padding(
-                                        start = GlassSearchOverlayDefaults.HorizontalPadding +
-                                            horizontalSafeInsets.calculateStartPadding(layoutDirection),
-                                        end = GlassSearchOverlayDefaults.HorizontalPadding +
-                                            horizontalSafeInsets.calculateEndPadding(layoutDirection),
-                                    )
-                                    .padding(top = 6.dp, bottom = 8.dp),
-                            )
-                        },
-                    )
-                } else {
-                    Column(
-                        modifier = Modifier
-                            .installerMiuixBlurEffect(topBarBackdrop)
-                            .background(topBarBackdrop.getMiuixAppBarColor())
-                            .pointerInput(Unit) { detectTapGestures(onTap = {}) },
-                    ) {
-                        TopAppBar(
-                            color = Color.Transparent,
-                            scrollBehavior = scrollBehavior,
-                            title = stringResource(R.string.config_scope),
-                            navigationIcon = {
-                                AppMiuixBackButton(
-                                    icon = MiuixIcons.Symbol.Close1.toImageVector(),
-                                    onClick = { navigator.pop() },
-                                )
-                            },
-                            actions = { TopAppBarActions(menuEntries = menuEntries) },
+                InstallerMiuixTopAppBar(
+                    backdrop = topBarBackdrop,
+                    isContentScrolled = isContentScrolled,
+                    scrollBehavior = scrollBehavior,
+                    title = stringResource(R.string.config_scope),
+                    navigationIcon = {
+                        InstallerMiuixBackButton(
+                            icon = MiuixIcons.Symbol.Close.toImageVector(),
+                            onClick = { navigator.pop() },
                         )
-                        Spacer(modifier = Modifier.size(6.dp))
-                        InputField(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(
-                                    start = 16.dp + horizontalSafeInsets.calculateStartPadding(
-                                        layoutDirection,
-                                    ),
-                                    end = 16.dp + horizontalSafeInsets.calculateEndPadding(layoutDirection),
-                                )
-                                .padding(bottom = 8.dp),
+                    },
+                    actions = {
+                        InstallerMiuixTopBarIconButton(
+                            onClick = { showMoreMenu = !showMoreMenu },
+                            modifier = Modifier.glassPopupAnchor(
+                                anchor = moreMenuAnchor,
+                                cornerRadius = GlassTopAppBarDefaults.ButtonSize / 2,
+                                floating = isContentScrolled,
+                            ),
+                        ) {
+                            Icon(
+                                imageVector = MiuixIcons.Symbol.More.toImageVector(),
+                                contentDescription = stringResource(R.string.menu),
+                                modifier = Modifier
+                                    .size(24.dp)
+                                    .glassPopupAnchorContent(moreMenuAnchor),
+                                tint = MiuixTheme.colorScheme.onSurface,
+                            )
+                        }
+                    },
+                    bottomContent = {
+                        GlassSearchBar(
                             query = uiState.search,
                             onQueryChange = { viewModel.dispatch(ApplyViewAction.Search(it)) },
                             label = stringResource(R.string.search),
-                            expanded = false,
-                            onExpandedChange = {},
-                            onSearch = {},
-                        )
-                        Box(
+                            backdrop = topBarBackdrop,
+                            hasOverlap = searchHasOverlap,
                             modifier = Modifier
                                 .padding(
-                                    start = 6.dp + horizontalSafeInsets.calculateStartPadding(
-                                        layoutDirection,
-                                    ),
-                                    end = 6.dp + horizontalSafeInsets.calculateEndPadding(layoutDirection),
+                                    start = GlassSearchOverlayDefaults.HorizontalPadding +
+                                        horizontalSafeInsets.calculateStartPadding(layoutDirection),
+                                    end = GlassSearchOverlayDefaults.HorizontalPadding +
+                                        horizontalSafeInsets.calculateEndPadding(layoutDirection),
                                 )
-                                .padding(bottom = 6.dp),
-                        ) {
-                            MiuixDropdown(
-                                items = orderItems,
-                                selectedIndex = selectedOrderIndex,
-                                onSelectedIndexChange = onOrderIndexChange,
-                            )
-                        }
-                    }
-                }
+                                .padding(top = 6.dp, bottom = 8.dp),
+                        )
+                    },
+                )
             },
             floatingActionButton = {
                 AnimatedVisibility(
@@ -326,37 +257,21 @@ fun MiuixApplyPage(id: Long, useBlur: Boolean, viewModel: ApplyViewModel = koinV
                     val scrollToTop: () -> Unit = {
                         coroutineScope.launch {
                             lazyListState.animateScrollToItem(0)
-                            if (useOs4) {
-                                scrollBehavior.state.heightOffset = 0f
-                                scrollBehavior.state.contentOffset = 0f
-                            }
+                            scrollBehavior.state.heightOffset = 0f
+                            scrollBehavior.state.contentOffset = 0f
                         }
                     }
-                    if (useOs4) {
-                        GlassFloatingActionButton(
-                            modifier = Modifier.padding(end = 16.dp),
-                            onClick = scrollToTop,
-                            backdrop = topBarBackdrop,
-                            style = GlassDefaults.style(InstallerTheme.isDark),
-                        ) {
-                            Icon(
-                                imageVector = AppIcons.ArrowUp,
-                                contentDescription = null,
-                                tint = MiuixTheme.colorScheme.onPrimary,
-                            )
-                        }
-                    } else {
-                        FloatingActionButton(
-                            modifier = Modifier.padding(end = 16.dp),
-                            containerColor = MiuixTheme.colorScheme.surface,
-                            onClick = scrollToTop,
-                        ) {
-                            Icon(
-                                imageVector = AppIcons.ArrowUp,
-                                contentDescription = null,
-                                tint = MiuixTheme.colorScheme.primary,
-                            )
-                        }
+                    GlassFloatingActionButton(
+                        modifier = Modifier.padding(end = 16.dp),
+                        onClick = scrollToTop,
+                        backdrop = topBarBackdrop,
+                        style = GlassDefaults.style(InstallerTheme.isDark),
+                    ) {
+                        Icon(
+                            imageVector = AppIcons.ArrowUp,
+                            contentDescription = null,
+                            tint = MiuixTheme.colorScheme.onPrimary,
+                        )
                     }
                 }
             },
@@ -425,27 +340,25 @@ fun MiuixApplyPage(id: Long, useBlur: Boolean, viewModel: ApplyViewModel = koinV
                                 val showUnknown = uiState.showUnknownScope &&
                                     (uiState.search.isBlank() || unknownLabel.contains(uiState.search, ignoreCase = true))
 
-                                // OS4 moves the order selector out of the pinned bar so it scrolls with the list.
-                                if (useOs4) {
-                                    item(
-                                        key = "order_selector",
-                                        contentType = "order_selector",
-                                    ) {
-                                        GlassOrderSelector(
-                                            text = orderItems[selectedOrderIndex],
-                                            anchor = orderMenuAnchor,
-                                            onClick = {
-                                                if (!showOrderMenu) {
-                                                    hapticFeedback.performHapticFeedback(HapticFeedbackType.ContextClick)
-                                                }
-                                                showOrderMenu = !showOrderMenu
-                                            },
-                                            modifier = Modifier
-                                                .padding(horizontal = 6.dp)
-                                                .padding(bottom = 6.dp),
-                                            onBoundsChange = { orderSelectorBounds = it },
-                                        )
-                                    }
+                                // The order selector scrolls with the list instead of staying in the pinned bar.
+                                item(
+                                    key = "order_selector",
+                                    contentType = "order_selector",
+                                ) {
+                                    GlassOrderSelector(
+                                        text = orderItems[selectedOrderIndex],
+                                        anchor = orderMenuAnchor,
+                                        onClick = {
+                                            if (!showOrderMenu) {
+                                                hapticFeedback.performHapticFeedback(HapticFeedbackType.ContextClick)
+                                            }
+                                            showOrderMenu = !showOrderMenu
+                                        },
+                                        modifier = Modifier
+                                            .padding(horizontal = 6.dp)
+                                            .padding(bottom = 6.dp),
+                                        onBoundsChange = { orderSelectorBounds = it },
+                                    )
                                 }
 
                                 if (showUnknown) {
@@ -524,51 +437,49 @@ fun MiuixApplyPage(id: Long, useBlur: Boolean, viewModel: ApplyViewModel = koinV
                 }
             }
         }
-        if (useOs4) {
-            val glassVisuals = GlassPopupDefaults.visuals(style = GlassDefaults.style(InstallerTheme.isDark))
-            GlassDropdownPopup(
-                show = showOrderMenu,
-                onDismissRequest = { showOrderMenu = false },
-                anchorBounds = orderSelectorBounds,
-                backdrop = menuBackdrop,
-                anchor = orderMenuAnchor,
-                visuals = glassVisuals,
-            ) {
-                orderItems.forEachIndexed { index, text ->
-                    GlassPopupItem(
-                        text = text,
-                        selected = index == selectedOrderIndex,
-                        onClick = {
-                            hapticFeedback.performHapticFeedback(HapticFeedbackType.Confirm)
-                            showOrderMenu = false
-                            onOrderIndexChange(index)
-                        },
-                    )
-                }
+        val glassVisuals = GlassPopupDefaults.visuals(style = GlassDefaults.style(InstallerTheme.isDark))
+        GlassDropdownPopup(
+            show = showOrderMenu,
+            onDismissRequest = { showOrderMenu = false },
+            anchorBounds = orderSelectorBounds,
+            backdrop = menuBackdrop,
+            anchor = orderMenuAnchor,
+            visuals = glassVisuals,
+        ) {
+            orderItems.forEachIndexed { index, text ->
+                GlassPopupItem(
+                    text = text,
+                    selected = index == selectedOrderIndex,
+                    onClick = {
+                        hapticFeedback.performHapticFeedback(HapticFeedbackType.Confirm)
+                        showOrderMenu = false
+                        onOrderIndexChange(index)
+                    },
+                )
             }
-            GlassIconDropdownMenu(
-                show = showMoreMenu,
-                onDismissRequest = { showMoreMenu = false },
-                anchor = moreMenuAnchor,
-                anchorContent = {
-                    Icon(
-                        imageVector = MiuixIcons.Symbol.More.toImageVector(),
-                        contentDescription = stringResource(R.string.menu),
-                        modifier = Modifier.size(24.dp),
-                        tint = MiuixTheme.colorScheme.onSurface,
-                    )
-                },
-                entries = menuEntries,
-                backdrop = menuBackdrop,
-                visuals = glassVisuals,
-                collapseOnSelection = false,
-            )
         }
+        GlassIconDropdownMenu(
+            show = showMoreMenu,
+            onDismissRequest = { showMoreMenu = false },
+            anchor = moreMenuAnchor,
+            anchorContent = {
+                Icon(
+                    imageVector = MiuixIcons.Symbol.More.toImageVector(),
+                    contentDescription = stringResource(R.string.menu),
+                    modifier = Modifier.size(24.dp),
+                    tint = MiuixTheme.colorScheme.onSurface,
+                )
+            },
+            entries = menuEntries,
+            backdrop = menuBackdrop,
+            visuals = glassVisuals,
+            collapseOnSelection = false,
+        )
     }
 }
 
 /**
- * OS4 inline search pill. Mirrors the [top.yukonga.miuix.kmp.glass.GlassSearchOverlay] pill, including its
+ * Inline search pill. Mirrors the [top.yukonga.miuix.kmp.glass.GlassSearchOverlay] pill, including its
  * solid-to-glass transition once list content scrolls under it, but filters the page list in place.
  */
 @Composable
@@ -666,7 +577,7 @@ private fun GlassSearchBar(
     )
 }
 
-/** OS4 order selector; keeps the OS3 [MiuixDropdown] look but anchors a glass dropdown to its value. */
+/** Section-title style order selector that anchors a glass dropdown to its value. */
 @Composable
 private fun GlassOrderSelector(
     text: String,

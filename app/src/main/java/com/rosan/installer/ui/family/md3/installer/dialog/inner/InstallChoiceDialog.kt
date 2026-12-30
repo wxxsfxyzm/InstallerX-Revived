@@ -60,6 +60,7 @@ import com.rosan.installer.ui.family.md3.installer.dialog.DialogButton
 import com.rosan.installer.ui.family.md3.installer.dialog.DialogInnerParams
 import com.rosan.installer.ui.family.md3.installer.dialog.DialogParams
 import com.rosan.installer.ui.family.md3.installer.dialog.DialogParamsType
+import com.rosan.installer.ui.family.md3.installer.dialog.LocalDialogDismiss
 import com.rosan.installer.ui.family.md3.installer.dialog.dialogButtons
 import com.rosan.installer.ui.family.md3.widget.card.AppInfoTipCard
 import com.rosan.installer.ui.feature.installer.InstallerViewAction
@@ -112,12 +113,13 @@ fun installChoiceDialog(
     val isMmzBack = isMixedModuleZip && selectionMode == MmzSelectionMode.APK_CHOICE
     val cancelOrBackText = if (isMmzBack) R.string.back else R.string.cancel
 
+    val dismiss = LocalDialogDismiss.current
     val cancelOrBackAction: () -> Unit = {
         if (isMmzBack) {
             viewModel.dispatch(InstallerViewAction.SetApkSelection(false))
             selectionMode = MmzSelectionMode.INITIAL_CHOICE
         } else {
-            viewModel.dispatch(InstallerViewAction.Close)
+            dismiss(InstallerViewAction.Close)
         }
     }
 

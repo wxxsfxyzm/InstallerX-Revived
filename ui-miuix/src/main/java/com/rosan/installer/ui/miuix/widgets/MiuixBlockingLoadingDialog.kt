@@ -13,11 +13,17 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import top.yukonga.miuix.kmp.basic.InfiniteProgressIndicator
 import top.yukonga.miuix.kmp.basic.Text
-import top.yukonga.miuix.kmp.window.WindowDialog
+import top.yukonga.miuix.kmp.blur.Backdrop
+import top.yukonga.miuix.kmp.glass.GlassDialog
 
+/**
+ * A glass dialog that blocks input while [visible]. Requires a Miuix `Scaffold` ancestor to host it.
+ *
+ * @param backdrop Page recording behind the dialog; `null` uses a solid fill.
+ */
 @Composable
-fun MiuixBlockingLoadingDialog(visible: Boolean, text: String) {
-    WindowDialog(show = visible) {
+fun MiuixBlockingLoadingDialog(visible: Boolean, text: String, backdrop: Backdrop? = null) {
+    GlassDialog(show = visible, onDismissRequest = {}, backdrop = backdrop) {
         BackHandler {
             // Block input while the operation is running.
         }

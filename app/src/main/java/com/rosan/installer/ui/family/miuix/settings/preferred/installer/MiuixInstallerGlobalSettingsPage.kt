@@ -65,6 +65,8 @@ import com.rosan.installer.domain.settings.model.app.SharedUid
 import com.rosan.installer.domain.settings.model.config.BiometricAuthMode
 import com.rosan.installer.ui.core.icons.AppIcons
 import com.rosan.installer.ui.family.miuix.widgets.InstallerMiuixBackButton
+import com.rosan.installer.ui.family.miuix.widgets.InstallerMiuixDialog
+import com.rosan.installer.ui.family.miuix.widgets.InstallerMiuixDialogActions
 import com.rosan.installer.ui.family.miuix.widgets.InstallerMiuixSpinnerPreference
 import com.rosan.installer.ui.family.miuix.widgets.InstallerMiuixTopAppBar
 import com.rosan.installer.ui.family.miuix.widgets.installerMiuixTopBarScroll
@@ -88,11 +90,10 @@ import top.yukonga.miuix.kmp.basic.MiuixScrollBehavior
 import top.yukonga.miuix.kmp.basic.Scaffold
 import top.yukonga.miuix.kmp.basic.SmallTitle
 import top.yukonga.miuix.kmp.basic.Text
-import top.yukonga.miuix.kmp.basic.TextButton
-import top.yukonga.miuix.kmp.basic.TextField
+import top.yukonga.miuix.kmp.glass.GlassDialogButtonRole
+import top.yukonga.miuix.kmp.glass.GlassTextField
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 import top.yukonga.miuix.kmp.utils.scrollEndHaptic
-import top.yukonga.miuix.kmp.window.WindowDialog
 
 @SuppressLint("LocalContextGetResourceValueCall")
 @Composable
@@ -471,45 +472,32 @@ private fun MiuixAddPackageDialog(onDismiss: () -> Unit, onConfirm: (NamedPackag
     val isConfirmEnabled = name.isNotBlank() && packageName.isNotBlank()
     val showState = remember { mutableStateOf(true) }
 
-    WindowDialog(
+    InstallerMiuixDialog(
         show = showState.value,
         onDismissRequest = onDismiss,
         title = stringResource(R.string.config_add_new_package),
         content = {
             Column {
                 Spacer(modifier = Modifier.height(8.dp))
-                TextField(
+                GlassTextField(
                     state = nameState,
                     label = stringResource(R.string.config_name),
                     useLabelAsPlaceholder = true,
                     lineLimits = TextFieldLineLimits.SingleLine,
                 )
                 Spacer(modifier = Modifier.height(16.dp))
-                TextField(
+                GlassTextField(
                     state = packageNameState,
                     label = stringResource(R.string.config_package_name),
                     useLabelAsPlaceholder = true,
                     lineLimits = TextFieldLineLimits.SingleLine,
                 )
                 Spacer(modifier = Modifier.height(24.dp))
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
-                ) {
-                    TextButton(
-                        modifier = Modifier.weight(1f),
-                        text = stringResource(R.string.cancel),
-                        onClick = onDismiss,
-                    )
-                    Spacer(modifier = Modifier.width(8.dp))
-                    TextButton(
-                        modifier = Modifier.weight(1f),
-                        text = stringResource(R.string.confirm),
-                        onClick = { onConfirm(NamedPackage(name, packageName)) },
-                        enabled = isConfirmEnabled,
-                        colors = ButtonDefaults.textButtonColorsPrimary(),
-                    )
-                }
+                InstallerMiuixDialogActions(
+                    onDismiss = onDismiss,
+                    onConfirm = { onConfirm(NamedPackage(name, packageName)) },
+                    confirmEnabled = isConfirmEnabled,
+                )
             }
         },
     )
@@ -526,36 +514,19 @@ private fun MiuixAddPackageDialog(onDismiss: () -> Unit, onConfirm: (NamedPackag
 private fun MiuixDeleteNamedPackageConfirmationDialog(item: NamedPackage, onDismiss: () -> Unit, onConfirm: () -> Unit) {
     val showState = remember { mutableStateOf(true) }
 
-    WindowDialog(
+    InstallerMiuixDialog(
         show = showState.value,
         onDismissRequest = onDismiss,
         title = stringResource(R.string.config_confirm_deletion),
-        content = {
-            Column {
-                Text(stringResource(R.string.config_confirm_deletion_desc, item.name))
-                Spacer(modifier = Modifier.height(24.dp))
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    TextButton(
-                        modifier = Modifier.weight(1f),
-                        text = stringResource(R.string.cancel),
-                        onClick = onDismiss,
-                    )
-                    Spacer(modifier = Modifier.width(8.dp))
-                    TextButton(
-                        modifier = Modifier.weight(1f),
-                        text = stringResource(R.string.delete),
-                        colors = ButtonDefaults.textButtonColors(
-                            textColor = MaterialTheme.colorScheme.error,
-                        ),
-                        onClick = onConfirm,
-                    )
-                }
-            }
-        },
-    )
+        summary = stringResource(R.string.config_confirm_deletion_desc, item.name),
+    ) {
+        InstallerMiuixDialogActions(
+            onDismiss = onDismiss,
+            onConfirm = onConfirm,
+            confirmText = stringResource(R.string.delete),
+            confirmRole = GlassDialogButtonRole.Destructive,
+        )
+    }
 }
 
 /**
@@ -683,21 +654,21 @@ private fun MiuixAddUidDialog(onDismiss: () -> Unit, onConfirm: (SharedUid) -> U
     // Confirm button is enabled if both name and value are not blank and value is a valid integer.
     val isConfirmEnabled = uidName.isNotBlank() && uidValueString.toIntOrNull() != null
 
-    WindowDialog(
+    InstallerMiuixDialog(
         show = showState.value,
         onDismissRequest = onDismiss,
         title = stringResource(R.string.config_add_new_shared_uid),
         content = {
             Column {
                 Spacer(modifier = Modifier.height(8.dp))
-                TextField(
+                GlassTextField(
                     state = uidNameState,
                     label = stringResource(R.string.config_shared_uid_name),
                     useLabelAsPlaceholder = true,
                     lineLimits = TextFieldLineLimits.SingleLine,
                 )
                 Spacer(modifier = Modifier.height(16.dp))
-                TextField(
+                GlassTextField(
                     state = uidValueStringState,
                     label = stringResource(R.string.config_shared_uid_value),
                     useLabelAsPlaceholder = true,
@@ -705,27 +676,11 @@ private fun MiuixAddUidDialog(onDismiss: () -> Unit, onConfirm: (SharedUid) -> U
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                 )
                 Spacer(modifier = Modifier.height(24.dp))
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
-                ) {
-                    TextButton(
-                        modifier = Modifier.weight(1f),
-                        text = stringResource(R.string.cancel),
-                        onClick = onDismiss,
-                    )
-                    Spacer(modifier = Modifier.width(8.dp))
-                    TextButton(
-                        modifier = Modifier.weight(1f),
-                        text = stringResource(R.string.confirm),
-                        onClick = {
-                            val uidValue = uidValueString.toInt()
-                            onConfirm(SharedUid(uidName, uidValue))
-                        },
-                        enabled = isConfirmEnabled,
-                        colors = ButtonDefaults.textButtonColorsPrimary(),
-                    )
-                }
+                InstallerMiuixDialogActions(
+                    onDismiss = onDismiss,
+                    onConfirm = { onConfirm(SharedUid(uidName, uidValueString.toInt())) },
+                    confirmEnabled = isConfirmEnabled,
+                )
             }
         },
     )
@@ -742,32 +697,17 @@ private fun MiuixAddUidDialog(onDismiss: () -> Unit, onConfirm: (SharedUid) -> U
 private fun MiuixDeleteSharedUidConfirmationDialog(item: SharedUid, onDismiss: () -> Unit, onConfirm: () -> Unit) {
     val showState = remember { mutableStateOf(true) }
 
-    WindowDialog(
+    InstallerMiuixDialog(
         show = showState.value,
+        onDismissRequest = onDismiss,
         title = stringResource(R.string.config_confirm_deletion),
+        summary = stringResource(R.string.config_confirm_deletion_desc, item.uidName),
     ) {
-        Column {
-            Text(stringResource(R.string.config_confirm_deletion_desc, item.uidName))
-            Spacer(modifier = Modifier.height(24.dp))
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
-            ) {
-                TextButton(
-                    modifier = Modifier.weight(1f),
-                    text = stringResource(R.string.cancel),
-                    onClick = onDismiss,
-                )
-                Spacer(modifier = Modifier.width(8.dp))
-                TextButton(
-                    modifier = Modifier.weight(1f),
-                    text = stringResource(R.string.delete),
-                    colors = ButtonDefaults.textButtonColors(
-                        textColor = MaterialTheme.colorScheme.error,
-                    ),
-                    onClick = onConfirm,
-                )
-            }
-        }
+        InstallerMiuixDialogActions(
+            onDismiss = onDismiss,
+            onConfirm = onConfirm,
+            confirmText = stringResource(R.string.delete),
+            confirmRole = GlassDialogButtonRole.Destructive,
+        )
     }
 }

@@ -995,9 +995,6 @@
     <string name="network_app_name_resources">APK ресурси</string>
     <string name="network_app_name_server_desc">Використовуйте ім\'я файлу сервера для швидшого аналізу.</string>
     <string name="network_app_name_resources_desc">Зчитати назву програми з ресурсів APK. Аналіз може бути повільнішим.</string>
-    <string name="theme_settings_miuix_os_version">Miuix UI версія</string>
-    <string name="theme_settings_miuix_os3">OS3</string>
-    <string name="theme_settings_miuix_os4">OS4</string>
     <string name="default_installer_changed_with">За замовчуванням інсталятор змінено, замість нього використовується %1$s</string>
     <string name="default_installer_change_failed">Не вдалося змінити інсталятор за замовчуванням: %1$s</string>
     <string name="default_installer_lsposed_managed">Модуль Xposed керує інсталятором за замовчуванням, тому нічого не потрібно змінювати</string>

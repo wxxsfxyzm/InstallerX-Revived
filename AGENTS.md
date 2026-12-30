@@ -59,7 +59,7 @@ Several product behaviors are intentionally flow-specific. Do **not** assume a f
 * `app-process/` — privileged helper process bridge used by Root/Shizuku-style workflows.
 * `hidden-api/` — hidden API declarations/helpers consumed by the app.
 * `ui-core/`, `ui-md3/`, and `ui-miuix/` — reusable Compose libraries: the shared base and one module per UI family. App screens, navigation, and theme policy live in `app/`. See `docs/UI-components.md` for publication and consumption.
-* `build-plugins/` — shared Gradle convention plugins.
+* `build-logic/` — shared Gradle convention plugins.
 * `baselineprofile/` — Android baseline profile generation.
 * `docs/` — localized project README files and user-facing repository documentation.
 * `.github/workflows/` — CI and release automation.

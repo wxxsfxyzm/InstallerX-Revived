@@ -32,8 +32,7 @@ fun InstallerActivityContent(session: InstallerSessionRepository, themeStateProv
 
     InstallerTheme(
         uiFamily = uiState.uiFamily,
-        // Do not use OS4 style in installation
-        miuixOptions = uiState.miuixOptions.copy(useOs4 = false),
+        miuixOptions = uiState.miuixOptions,
         themeMode = uiState.themeMode,
         paletteStyle = uiState.paletteStyle,
         colorSpec = uiState.colorSpec,

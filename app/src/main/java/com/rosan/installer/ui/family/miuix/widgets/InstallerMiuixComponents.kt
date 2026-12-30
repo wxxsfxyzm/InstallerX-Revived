@@ -2,7 +2,6 @@
 // Copyright (C) 2026 InstallerX Revived contributors
 package com.rosan.installer.ui.family.miuix.widgets
 
-import android.os.Build
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.WindowInsets
@@ -17,7 +16,6 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.rosan.installer.R
-import com.rosan.installer.ui.miuix.icons.AppMiuixIcons
 import com.rosan.installer.ui.miuix.theme.rememberMiuixBlurBackdrop
 import com.rosan.installer.ui.miuix.widgets.MiuixAdaptiveSpinnerPreference
 import com.rosan.installer.ui.miuix.widgets.MiuixAdaptiveTopAppBar
@@ -32,15 +30,12 @@ import top.yukonga.miuix.kmp.blur.layerBackdrop
 import top.yukonga.miuix.kmp.glass.GlassIconButton
 import top.yukonga.miuix.kmp.icon.MiuixIcons
 import top.yukonga.miuix.kmp.icon.symbol.ChevronBackward
-import top.yukonga.miuix.kmp.material.isRenderEffectSupported
 import top.yukonga.miuix.kmp.symbol.toImageVector
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 internal data class MiuixComponentScope(
-    val useOs4: Boolean = false,
     val contentBackdrop: LayerBackdrop? = null,
     val pageBackdrop: LayerBackdrop? = null,
-    val popupInRootScaffold: Boolean = true,
 ) {
     val contentBackdropModifier: Modifier
         get() = contentBackdrop?.let { Modifier.layerBackdrop(it) } ?: Modifier
@@ -49,24 +44,21 @@ internal data class MiuixComponentScope(
         get() = pageBackdrop?.let { Modifier.layerBackdrop(it) } ?: Modifier
 }
 
-private val LocalMiuixComponentScope = compositionLocalOf { MiuixComponentScope() }
+internal val LocalMiuixComponentScope = compositionLocalOf { MiuixComponentScope() }
 
 /** Keeps the root popup host outside both the page and scroll-content recordings. */
 @Composable
 internal fun InstallerMiuixComponentHost(
-    useOs4: Boolean,
     useBlur: Boolean,
     modifier: Modifier = Modifier,
-    popupInRootScaffold: Boolean = true,
     containerColor: Color = MiuixTheme.colorScheme.surface,
     content: @Composable (MiuixComponentScope) -> Unit,
 ) {
-    val useGlass = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && useOs4 && isRenderEffectSupported()
-    // Without blur, OS4 glass components receive no backdrop and draw their solid fallback.
+    // Without blur, glass components receive no backdrop and draw their solid fallback.
     val contentBackdrop = rememberMiuixBlurBackdrop(useBlur)
-    val pageBackdrop = rememberMiuixBlurBackdrop(useGlass && useBlur)
-    val scope = remember(useGlass, contentBackdrop, pageBackdrop, popupInRootScaffold) {
-        MiuixComponentScope(useGlass, contentBackdrop, pageBackdrop, popupInRootScaffold)
+    val pageBackdrop = rememberMiuixBlurBackdrop(useBlur)
+    val scope = remember(contentBackdrop, pageBackdrop) {
+        MiuixComponentScope(contentBackdrop, pageBackdrop)
     }
 
     CompositionLocalProvider(LocalMiuixComponentScope provides scope) {
@@ -85,7 +77,6 @@ internal fun InstallerMiuixTopAppBar(
     title: String,
     isContentScrolled: Boolean? = null,
     modifier: Modifier = Modifier,
-    useOs4: Boolean = LocalMiuixComponentScope.current.useOs4 || InstallerTheme.useMiuixOs4,
     backdrop: LayerBackdrop? = LocalMiuixComponentScope.current.contentBackdrop,
     scrollBehavior: ScrollBehavior? = null,
     navigationIcon: @Composable () -> Unit = {},
@@ -94,7 +85,6 @@ internal fun InstallerMiuixTopAppBar(
 ) {
     MiuixAdaptiveTopAppBar(
         title = title,
-        useGlass = useOs4,
         isDark = InstallerTheme.isDark,
         isContentScrolled = isContentScrolled,
         modifier = modifier,
@@ -107,7 +97,7 @@ internal fun InstallerMiuixTopAppBar(
 }
 
 @Composable
-internal fun Modifier.installerMiuixTopBarScroll(scrollBehavior: ScrollBehavior): Modifier = miuixTopBarScroll(scrollBehavior, reportOverscroll = InstallerTheme.useMiuixOs4)
+internal fun Modifier.installerMiuixTopBarScroll(scrollBehavior: ScrollBehavior): Modifier = miuixTopBarScroll(scrollBehavior)
 
 @Composable
 internal fun InstallerMiuixBackButton(
@@ -117,17 +107,13 @@ internal fun InstallerMiuixBackButton(
     iconTint: Color = MiuixTheme.colorScheme.onSurface,
     surfaceAlpha: Float = 1f,
 ) {
-    if (LocalMiuixComponentScope.current.useOs4 || InstallerTheme.useMiuixOs4) {
-        InstallerMiuixTopBarIconButton(onClick = onClick, modifier = modifier, surfaceAlpha = surfaceAlpha) {
-            Icon(
-                imageVector = icon ?: MiuixIcons.Symbol.ChevronBackward.toImageVector(),
-                contentDescription = stringResource(R.string.back),
-                modifier = Modifier.size(24.dp),
-                tint = iconTint,
-            )
-        }
-    } else {
-        AppMiuixBackButton(onClick = onClick, modifier = modifier, icon = icon ?: AppMiuixIcons.Back, iconTint = iconTint)
+    InstallerMiuixTopBarIconButton(onClick = onClick, modifier = modifier, surfaceAlpha = surfaceAlpha) {
+        Icon(
+            imageVector = icon ?: MiuixIcons.Symbol.ChevronBackward.toImageVector(),
+            contentDescription = stringResource(R.string.back),
+            modifier = Modifier.size(24.dp),
+            tint = iconTint,
+        )
     }
 }
 
@@ -146,7 +132,7 @@ internal fun InstallerMiuixTopBarIconButton(
     )
 }
 
-/** Retains the existing spinner for OS3 and for options Glass cannot represent. */
+/** Falls back to the window spinner for options Glass cannot represent. */
 @Composable
 internal fun InstallerMiuixSpinnerPreference(
     items: List<DropdownItem>,
@@ -164,12 +150,10 @@ internal fun InstallerMiuixSpinnerPreference(
         items = items,
         selectedIndex = selectedIndex,
         title = title,
-        useGlass = scope.useOs4,
         isDark = InstallerTheme.isDark,
         onSelectedIndexChange = onSelectedIndexChange,
         modifier = modifier,
         backdrop = scope.pageBackdrop,
-        renderInRootScaffold = scope.popupInRootScaffold,
         summary = summary,
         enabled = enabled,
         showValue = showValue,
