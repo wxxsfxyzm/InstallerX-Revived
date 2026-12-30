@@ -124,7 +124,7 @@
     <string name="exception_install_failed_uid_changed">UID изменился, пожалуйста, удалите программу и повторите попытку</string>
     <string name="exception_install_failed_unknown">Неизвестная ошибка</string>
     <string name="exception_install_failed_update_incompatible">Обновление несовместимо, пожалуйста, удалите его и повторите попытку</string>
-    <string name="exception_install_failed_user_restricted">Системное ограничение установки через USB, пожалуйста включите это</string>
+    <string name="exception_install_failed_user_restricted">Установка заблокирована системой</string>
     <string name="exception_install_failed_verification_failure">Не удалось проверить пакет</string>
     <string name="exception_install_failed_verification_timeout">Проверка пакета заняла слишком много времени</string>
     <string name="exception_install_failed_version_downgrade">Не удалось понизить версию, пожалуйста, удалите приложение и повторите попытку</string>
@@ -559,7 +559,7 @@
     <string name="exception_module_install_exit_code_non_zero">Ненулевой код выхода!</string>
     <string name="exception_http_not_allowed">HTTP с открытым текстом не разрешён</string>
     <string name="exception_http_restricted_for_localhost">HTTP с открытым текстом разрешён только для локального хоста</string>
-    <string name="old_version_uninstalled">Удалено</string>
+    <string name="old_version_uninstalled">Деинсталлировано</string>
     <string name="reboot">Перезагрузка</string>
     <string name="reboot_userspace">Перезагрузка пользовательского пространства</string>
     <string name="reboot_recovery">Перезагрузка в Recovery</string>
@@ -1007,4 +1007,22 @@
     <string name="exception_install_failed_result_timeout">Система не вовремя сообщила о результатах установки. Проверьте, было ли установлено приложение, прежде чем повторить попытку</string>
     <string name="exception_uninstall_failed_user_restricted">Система заблокировала удаление этого приложения</string>
     <string name="exception_uninstall_failed_result_timeout">Система не вовремя сообщила о результате удаления. Проверьте, была ли удалена программа, прежде чем повторить попытку</string>
+    <string name="installer_settings_architecture_detection">Обнаружение архитектуры</string>
+    <string name="config_show_architecture_info">Показать архитектуру приложения</string>
+    <string name="config_show_architecture_info_desc">Показать нативные архитектуры в пакете и предупреждать, когда обновление удаляет используемую.</string>
+    <string name="config_scan_bundle_architectures">Анализ архитектур split пакетов</string>
+    <string name="config_scan_bundle_architectures_desc">Сканируйте APKs внутри APKM, XAPK и APKS файлов. Анализ больших файлов со сжатыми APKs может занять больше времени. Когда отключена, информация об архитектуре может отсутствовать или неполная.</string>
+    <string name="tag_arch_universal">Мульти-ABI</string>
+    <string name="tag_arch_none">Нет нативного кода</string>
+    <string name="installer_prepare_arch_info">Нативные библиотеки: %1$s</string>
+    <string name="installer_prepare_arch_none_notice">Этот пакет не содержит нативных библиотек, поэтому он не привязан к архитектуре CPU.</string>
+    <string name="installer_prepare_arch_changed_notice">Установленное приложение работает с %1$s, которых этот пакет не включает. Архитектура изменится после этого обновления.</string>
+    <string name="permission_list_added">%1$d добавлено</string>
+    <string name="permission_list_removed">%1$d удалено</string>
+    <string name="permission_list_changed">%1$d добавлено, %2$d удалено</string>
+    <string name="permission_added">Добавлено</string>
+    <string name="permission_added_dangerous">Добавлено, опасно</string>
+    <string name="permission_removed">Удалено</string>
+    <string name="analyzer_settings">Настройка анализатора</string>
+    <string name="analyzer_settings_desc">Выберите, что проверять и показывать при анализе пакетов</string>
 </resources>

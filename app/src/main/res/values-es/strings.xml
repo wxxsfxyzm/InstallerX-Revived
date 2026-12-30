@@ -228,7 +228,7 @@
     <string name="exception_install_failed_rejected_by_build_type">Rechazado por tipo de compilación</string>
     <string name="exception_install_failed_hyperos_isolation_violation">Añade una fuente de instalación válida para instalar la app del sistema Mi</string>
     <string name="exception_install_failed_duplicate_permission">¡El paquete intenta redeclarar un permiso ya existente!</string>
-    <string name="exception_install_failed_user_restricted">Instalación restringida del sistema a través de USB, por favor habilítala</string>
+    <string name="exception_install_failed_user_restricted">Instalación bloqueada por el sistema</string>
     <string name="exception_shizuku_not_work">Activa Sui o Shizuku y otorga permisos</string>
     <string name="exception_dhizuku_not_work">Activa Dhizuku y otorga permisos</string>
     <string name="exception_root_not_work">No se pudo acceder a root</string>
@@ -1017,4 +1017,22 @@
     <string name="default_installer_timed_out">Ningún autorizador respondió a tiempo</string>
     <string name="exception_install_failed_result_timeout">El sistema no informó del resultado de la instalación a tiempo. Comprueba si la aplicación se instaló antes de volver a intentarlo</string>
     <string name="exception_uninstall_failed_result_timeout">El sistema no informó del resultado de la desinstalación a tiempo. Comprueba si la aplicación se desinstaló antes de volver a intentarlo</string>
+    <string name="installer_settings_architecture_detection">Detección de arquitectura</string>
+    <string name="config_show_architecture_info">Mostrar arquitectura de la aplicación</string>
+    <string name="config_show_architecture_info_desc">Muestra las arquitecturas nativas del paquete y avisa cuando una actualización deja de ser compatible con la que está en uso.</string>
+    <string name="config_scan_bundle_architectures">Analizar arquitecturas de los paquetes divididos</string>
+    <string name="config_scan_bundle_architectures_desc">Analiza los APKs dentro de archivos APKM, XAPK y APKS. Los archivos grandes con APKs comprimidos pueden tardar más en analizarse. Si se desactiva, la información de arquitectura puede faltar o estar incompleta.</string>
+    <string name="tag_arch_universal">Multi-ABI</string>
+    <string name="tag_arch_none">Sin código nativo</string>
+    <string name="installer_prepare_arch_info">Librerías nativas: %1$s</string>
+    <string name="installer_prepare_arch_none_notice">Este paquete no contiene librerías nativas, por lo que no está vinculado a ninguna arquitectura de CPU.</string>
+    <string name="installer_prepare_arch_changed_notice">La aplicación instalada funciona con %1$s, que no está incluido en este paquete. La arquitectura cambiará después de esta actualización.</string>
+    <string name="permission_list_added">%1$d añadidos</string>
+    <string name="permission_list_removed">%1$d eliminados</string>
+    <string name="permission_list_changed">%1$d añadidos, %2$d eliminados</string>
+    <string name="permission_added">Añadidos</string>
+    <string name="permission_added_dangerous">Añadidos, peligrosos</string>
+    <string name="permission_removed">Eliminados</string>
+    <string name="analyzer_settings">Ajustes del analizador</string>
+    <string name="analyzer_settings_desc">Elige qué comprobar y mostrar al analizar paquetes</string>
 </resources>

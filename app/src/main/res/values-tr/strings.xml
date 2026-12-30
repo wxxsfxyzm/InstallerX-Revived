@@ -1004,4 +1004,9 @@
     <string name="lab_shizuku_non_adb_install">Shizuku ADB olmayan yükleme arka ucu</string>
     <string name="lab_shizuku_non_adb_install_desc">ADB kurulumlarında ROM kısıtlamalarını aşmayı deneyin. Shizuku gereklidir; yalnızca mevcut kullanıcı için geçerlidir.</string>
     <string name="network_load_app_icon">Uygulama simgesini yükle</string>
+    <string name="installer_settings_architecture_detection">Mimari Tespiti</string>
+    <string name="config_show_architecture_info">Uygulama mimarisini göster</string>
+    <string name="config_show_architecture_info_desc">Paket içindeki yerel mimarileri gösterin ve bir güncelleme kullanımda olan mimariyi kaldırdığında uyarı verin.</string>
+    <string name="config_scan_bundle_architectures">Bölünmüş paket mimarilerini analiz et</string>
+    <string name="config_scan_bundle_architectures_desc">APKM, XAPK ve APKS dosyalarının içindeki APK\'leri tarayın. Sıkıştırılmış APK\'ler içeren büyük dosyaların analizi daha uzun sürebilir. Kapalıyken, mimari bilgileri eksik veya tamamlanmamış olabilir.</string>
 </resources>
