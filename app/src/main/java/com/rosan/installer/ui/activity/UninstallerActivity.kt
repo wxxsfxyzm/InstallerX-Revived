@@ -215,7 +215,13 @@ class UninstallerActivity :
         }
     }
 
-    private fun ProgressEntity.isForegroundUninstallProgress(): Boolean = this is ProgressEntity.UninstallResolving ||
+    // Ready must count as busy: a new session starts in Ready and only leaves it once
+    // resolving begins (after the permission check). If a second uninstall intent
+    // arrives in that window and Ready is not treated as busy, onNewIntent replaces
+    // the first session instead of queueing, and that package is silently dropped
+    // from a batch uninstall.
+    private fun ProgressEntity.isForegroundUninstallProgress(): Boolean = this is ProgressEntity.Ready ||
+        this is ProgressEntity.UninstallResolving ||
         this is ProgressEntity.UninstallReady ||
         this is ProgressEntity.Uninstalling ||
         this is ProgressEntity.UninstallSuccess ||
