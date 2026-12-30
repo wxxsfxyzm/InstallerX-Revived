@@ -255,10 +255,10 @@
     <string name="backup_settings_restore_failed">无法还原设置备份</string>
     <string name="backup_settings_file_read_failed">无法读取备份文件</string>
     <string name="backup_settings_file_write_failed">无法写入备份文件</string>
-    <string name="disable_adb_install_verify">停用系统安装验证</string>
-    <string name="disable_adb_install_verify_desc">在一些系统上可以禁止安装扫描（Play 保护机制等）</string>
-    <string name="disable_adb_install_verify_not_support_dhizuku_desc">Dhizuku 不受支持</string>
-    <string name="disable_adb_install_verify_failed">无法停用安装验证</string>
+    <string name="disable_adb_install_verify">停用 ADB 安装验证</string>
+    <string name="disable_adb_install_verify_desc">让系统不再扫描通过 ADB 安装的应用（如 Play 保护机制），在部分系统上有效</string>
+    <string name="disable_adb_install_verify_not_support_dhizuku_desc">不支持 Dhizuku</string>
+    <string name="disable_adb_install_verify_failed">无法停用 ADB 安装验证</string>
     <string name="ignore_battery_optimizations">忽略电池优化</string>
     <string name="ignore_battery_optimizations_desc">适用于后台管理严格的 ROM。若安装通知卡住，请尝试忽略电池优化</string>
     <string name="ignore_battery_optimizations_desc_disabled">已被忽略</string>
@@ -494,7 +494,7 @@
     <string name="tag_arch_32">32位应用</string>
     <string name="tag_arch_emulated">架构转译</string>
     <string name="tag_arch_universal">多架构</string>
-    <string name="tag_arch_none">无原生代码</string>
+    <string name="tag_arch_none">无原生库</string>
     <string name="installer_prepare_arch_info">原生库：%1$s</string>
     <string name="installer_prepare_arch_none_notice">此安装包不包含原生库，不绑定特定 CPU 架构。</string>
     <string name="installer_prepare_arch_changed_notice">已安装应用使用 %1$s 运行，而此安装包不包含该架构，更新后架构将发生变化。</string>

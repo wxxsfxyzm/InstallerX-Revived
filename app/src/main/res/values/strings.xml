@@ -262,9 +262,9 @@
     <string name="backup_settings_restore_failed">Couldn\'t restore settings backup</string>
     <string name="backup_settings_file_read_failed">Couldn\'t read backup file</string>
     <string name="backup_settings_file_write_failed">Couldn\'t write backup file</string>
-    <string name="disable_adb_install_verify">Disable ADB Verify</string>
-    <string name="disable_adb_install_verify_desc">Disable ADB install verification, useful on some systems where a installation will trigger an scan (Play Protect)</string>
-    <string name="disable_adb_install_verify_not_support_dhizuku_desc">Not support Dhizuku</string>
+    <string name="disable_adb_install_verify">Disable ADB install verification</string>
+    <string name="disable_adb_install_verify_desc">Stop the system from scanning apps installed over ADB (such as Play Protect). Works on some systems</string>
+    <string name="disable_adb_install_verify_not_support_dhizuku_desc">Not supported with Dhizuku</string>
     <string name="disable_adb_install_verify_failed">Couldn\'t disable ADB install verification</string>
     <string name="ignore_battery_optimizations">Ignore Battery Optimization</string>
     <string name="ignore_battery_optimizations_desc">Useful on ROMs with strict background policies. If the notification gets stuck, try ignoring battery optimization</string>
@@ -507,7 +507,7 @@
     <string name="tag_arch_32">32-Bit</string>
     <string name="tag_arch_emulated">Arch Emulated</string>
     <string name="tag_arch_universal">Multi-ABI</string>
-    <string name="tag_arch_none">No native code</string>
+    <string name="tag_arch_none">No native libs</string>
     <string name="installer_prepare_arch_info">Native libraries: %1$s</string>
     <string name="installer_prepare_arch_none_notice">This package contains no native libraries, so it is not tied to a CPU architecture.</string>
     <string name="installer_prepare_arch_changed_notice">The installed app runs with %1$s, which this package does not include. The architecture will change after this update.</string>
