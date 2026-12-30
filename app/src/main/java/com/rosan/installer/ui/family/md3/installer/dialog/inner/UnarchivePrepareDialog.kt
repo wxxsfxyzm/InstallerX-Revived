@@ -11,6 +11,7 @@ import com.rosan.installer.ui.family.md3.installer.dialog.DialogButton
 import com.rosan.installer.ui.family.md3.installer.dialog.DialogInnerParams
 import com.rosan.installer.ui.family.md3.installer.dialog.DialogParams
 import com.rosan.installer.ui.family.md3.installer.dialog.DialogParamsType
+import com.rosan.installer.ui.family.md3.installer.dialog.LocalDialogDismiss
 import com.rosan.installer.ui.family.md3.installer.dialog.dialogButtons
 import com.rosan.installer.ui.feature.installer.InstallerStage
 import com.rosan.installer.ui.feature.installer.InstallerViewAction
@@ -27,12 +28,13 @@ fun unarchiveReadyDialog(viewModel: InstallerViewModel): DialogParams {
             Text(stringResource(R.string.unarchive_message, stage.installerLabel))
         },
         buttons = dialogButtons(DialogParamsType.InstallerUnarchiveReady.id) {
+            val dismiss = LocalDialogDismiss.current
             listOf(
                 DialogButton(stringResource(R.string.unarchive_restore)) {
                     viewModel.dispatch(InstallerViewAction.StartUnarchive)
                 },
                 DialogButton(stringResource(R.string.cancel)) {
-                    viewModel.dispatch(InstallerViewAction.Close)
+                    dismiss(InstallerViewAction.Close)
                 },
             )
         },

@@ -25,6 +25,7 @@ import com.rosan.installer.ui.family.md3.installer.dialog.DialogButton
 import com.rosan.installer.ui.family.md3.installer.dialog.DialogInnerParams
 import com.rosan.installer.ui.family.md3.installer.dialog.DialogParams
 import com.rosan.installer.ui.family.md3.installer.dialog.DialogParamsType
+import com.rosan.installer.ui.family.md3.installer.dialog.LocalDialogDismiss
 import com.rosan.installer.ui.family.md3.installer.dialog.dialogButtons
 import com.rosan.installer.ui.feature.installer.InstallerStage
 import com.rosan.installer.ui.feature.installer.InstallerViewAction
@@ -106,10 +107,11 @@ fun installingDialog(viewModel: InstallerViewModel): DialogParams {
             }
         },
         buttons = dialogButtons(DialogParamsType.ButtonsCancel.id) {
+            val dismiss = LocalDialogDismiss.current
             // Provides a button to move to background
             listOf(
                 DialogButton(stringResource(R.string.installer_move_to_background)) {
-                    viewModel.dispatch(InstallerViewAction.Background)
+                    dismiss(InstallerViewAction.Background)
                 },
             )
         },

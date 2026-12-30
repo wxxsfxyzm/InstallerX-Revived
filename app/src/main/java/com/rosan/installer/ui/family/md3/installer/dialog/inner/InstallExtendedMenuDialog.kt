@@ -59,6 +59,7 @@ import com.rosan.installer.ui.family.md3.installer.dialog.DialogButton
 import com.rosan.installer.ui.family.md3.installer.dialog.DialogInnerParams
 import com.rosan.installer.ui.family.md3.installer.dialog.DialogParams
 import com.rosan.installer.ui.family.md3.installer.dialog.DialogParamsType
+import com.rosan.installer.ui.family.md3.installer.dialog.LocalDialogDismiss
 import com.rosan.installer.ui.family.md3.installer.dialog.dialogButtons
 import com.rosan.installer.ui.feature.installer.InstallerViewAction
 import com.rosan.installer.ui.feature.installer.InstallerViewModel
@@ -211,12 +212,13 @@ fun installExtendedMenuDialog(viewModel: InstallerViewModel): DialogParams {
         buttons = dialogButtons(
             DialogParamsType.InstallExtendedMenu.id,
         ) {
+            val dismiss = LocalDialogDismiss.current
             listOf(
                 DialogButton(stringResource(R.string.next)) {
                     viewModel.dispatch(InstallerViewAction.InstallPrepare)
                 },
                 DialogButton(stringResource(R.string.cancel)) {
-                    viewModel.dispatch(InstallerViewAction.Close)
+                    dismiss(InstallerViewAction.Close)
                 },
             )
         },

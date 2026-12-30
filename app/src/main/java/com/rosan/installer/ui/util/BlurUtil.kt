@@ -36,7 +36,7 @@ private const val MAX_BLUR_RADIUS = 150
  * out; removing this composable drops it at once.
  */
 @Composable
-fun WindowBlurEffect(useBlur: Boolean, blurRadius: Int = 30) {
+fun WindowBlurEffect(useBlur: Boolean, blurRadius: Int = 30, exitMillis: Int = BLUR_EXIT_MILLIS) {
     // Window-level blur is only supported on Android 12 (API 31) and above.
     if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return
 
@@ -45,7 +45,7 @@ fun WindowBlurEffect(useBlur: Boolean, blurRadius: Int = 30) {
     val animatedRadius = remember(window) { Animatable(0f) }
 
     LaunchedEffect(window, targetRadius) {
-        val duration = if (targetRadius > animatedRadius.value) BLUR_ENTER_MILLIS else BLUR_EXIT_MILLIS
+        val duration = if (targetRadius > animatedRadius.value) BLUR_ENTER_MILLIS else exitMillis
         animatedRadius.animateTo(targetRadius.toFloat(), tween(duration)) {
             window.setBlurRadius(value.roundToInt())
         }

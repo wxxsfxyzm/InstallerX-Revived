@@ -10,7 +10,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.rosan.installer.domain.session.repository.InstallerSessionRepository
 import com.rosan.installer.ui.family.md3.installer.components.PositionDialog
@@ -24,6 +27,7 @@ import com.rosan.installer.ui.theme.InstallerTheme
 import com.rosan.installer.ui.theme.LocalInstallerColorScheme
 import com.rosan.installer.ui.theme.dynamicColorScheme
 import com.rosan.installer.ui.util.WindowBlurEffect
+import kotlinx.coroutines.launch
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
 import top.yukonga.miuix.kmp.nav.gesture.WindowNavigationEventBridge
@@ -58,6 +62,13 @@ fun DialogPage(session: InstallerSessionRepository, viewModel: InstallerViewMode
     }
 
     InstallerEventCollector(viewModel)
+
+    // The action that ends the dialog. While it is set, the dialog plays its exit animation first.
+    var pendingAction by remember(session.id) { mutableStateOf<InstallerViewAction?>(null) }
+    val dismiss: (InstallerViewAction) -> Unit = remember(session.id) {
+        { action -> if (pendingAction == null) pendingAction = action }
+    }
+    val coroutineScope = rememberCoroutineScope()
 
     CompositionLocalProvider(
         LocalInstallerColorScheme provides activeColorScheme,
@@ -105,43 +116,55 @@ fun DialogPage(session: InstallerSessionRepository, viewModel: InstallerViewMode
                         isFinished = stage.isFinished,
                         onReboot = { viewModel.dispatch(InstallerViewAction.Reboot("")) },
                         onSoftReboot = { viewModel.dispatch(InstallerViewAction.Reboot("ksud_soft_reboot")) },
-                        onClose = { viewModel.dispatch(InstallerViewAction.Close) },
+                        onClose = {
+                            coroutineScope.launch {
+                                try {
+                                    sheetState.hide()
+                                } finally {
+                                    viewModel.dispatch(InstallerViewAction.Close)
+                                }
+                            }
+                        },
                         colorScheme = colorScheme,
                     )
                 }
             }
             // Handle other non-Ready states: Show standard PositionDialog
             else if (stage !is InstallerStage.Ready) {
-                val params = dialogGenerateParams(viewModel)
+                CompositionLocalProvider(LocalDialogDismiss provides dismiss) {
+                    val params = dialogGenerateParams(viewModel)
 
-                PositionDialog(
-                    useBlur = useBlur,
-                    onDismissRequest = {
-                        val currentUiState = viewModel.uiState.value
-                        val currentStage = currentUiState.stage
+                    PositionDialog(
+                        visible = pendingAction == null,
+                        onExitFinished = { pendingAction?.let(viewModel::dispatch) },
+                        useBlur = useBlur,
+                        onDismissRequest = {
+                            val currentUiState = viewModel.uiState.value
+                            val currentStage = currentUiState.stage
 
-                        if (currentUiState.isDismissible) {
-                            // If we are in the confirmation stage and the user taps outside (scrim) or swipes back
-                            if (currentStage is InstallerStage.InstallConfirm) {
-                                viewModel.dispatch(InstallerViewAction.ApproveSession(currentStage.sessionId, false))
-                                return@PositionDialog
+                            if (currentUiState.isDismissible) {
+                                // If we are in the confirmation stage and the user taps outside (scrim) or swipes back
+                                if (currentStage is InstallerStage.InstallConfirm) {
+                                    dismiss(InstallerViewAction.ApproveSession(currentStage.sessionId, false))
+                                    return@PositionDialog
+                                }
+
+                                // Normal dismissal logic for other stages
+                                if (currentUiState.viewSettings.disableNotificationOnDismiss) {
+                                    dismiss(InstallerViewAction.Close)
+                                } else {
+                                    dismiss(InstallerViewAction.Background)
+                                }
                             }
-
-                            // Normal dismissal logic for other stages
-                            if (currentUiState.viewSettings.disableNotificationOnDismiss) {
-                                viewModel.dispatch(InstallerViewAction.Close)
-                            } else {
-                                viewModel.dispatch(InstallerViewAction.Background)
-                            }
-                        }
-                    },
-                    centerIcon = dialogInnerWidget(params.icon),
-                    centerTitle = dialogInnerWidget(params.title),
-                    centerSubtitle = dialogInnerWidget(params.subtitle),
-                    centerText = dialogInnerWidget(params.text),
-                    centerContent = dialogInnerWidget(params.content),
-                    centerButton = dialogInnerWidget(params.buttons),
-                )
+                        },
+                        centerIcon = dialogInnerWidget(params.icon),
+                        centerTitle = dialogInnerWidget(params.title),
+                        centerSubtitle = dialogInnerWidget(params.subtitle),
+                        centerText = dialogInnerWidget(params.text),
+                        centerContent = dialogInnerWidget(params.content),
+                        centerButton = dialogInnerWidget(params.buttons),
+                    )
+                }
             }
         }
     }

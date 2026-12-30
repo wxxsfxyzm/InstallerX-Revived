@@ -16,6 +16,7 @@ import com.rosan.installer.ui.family.md3.installer.dialog.DialogButton
 import com.rosan.installer.ui.family.md3.installer.dialog.DialogInnerParams
 import com.rosan.installer.ui.family.md3.installer.dialog.DialogParams
 import com.rosan.installer.ui.family.md3.installer.dialog.DialogParamsType
+import com.rosan.installer.ui.family.md3.installer.dialog.LocalDialogDismiss
 import com.rosan.installer.ui.family.md3.installer.dialog.dialogButtons
 import com.rosan.installer.ui.feature.installer.InstallerStage
 import com.rosan.installer.ui.feature.installer.InstallerViewAction
@@ -33,6 +34,7 @@ fun unarchiveErrorDialog(viewModel: InstallerViewModel): DialogParams {
             Text(unarchiveErrorMessage(stage.status, stage.requiredBytes, stage.installerLabel))
         },
         buttons = dialogButtons(DialogParamsType.InstallerUnarchiveError.id) {
+            val dismiss = LocalDialogDismiss.current
             val buttons = mutableListOf<DialogButton>()
             if (stage.status.primaryAction != UnarchiveErrorAction.CLOSE) {
                 buttons += DialogButton(stringResource(stage.status.actionLabelResId)) {
@@ -40,7 +42,7 @@ fun unarchiveErrorDialog(viewModel: InstallerViewModel): DialogParams {
                 }
             }
             buttons += DialogButton(stringResource(R.string.close)) {
-                viewModel.dispatch(InstallerViewAction.Close)
+                dismiss(InstallerViewAction.Close)
             }
             buttons
         },
@@ -59,9 +61,10 @@ fun unarchiveFailedDialog(viewModel: InstallerViewModel): DialogParams {
             ErrorTextBlock(currentError)
         },
         buttons = dialogButtons(DialogParamsType.InstallerUnarchiveError.id) {
+            val dismiss = LocalDialogDismiss.current
             listOf(
                 DialogButton(stringResource(R.string.close)) {
-                    viewModel.dispatch(InstallerViewAction.Close)
+                    dismiss(InstallerViewAction.Close)
                 },
             )
         },
