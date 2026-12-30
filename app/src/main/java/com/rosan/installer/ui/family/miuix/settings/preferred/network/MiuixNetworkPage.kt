@@ -2,10 +2,7 @@
 // Copyright (C) 2026 InstallerX Revived contributors
 package com.rosan.installer.ui.family.miuix.settings.preferred.network
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
@@ -13,7 +10,6 @@ import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.calculateEndPadding
 import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
@@ -27,7 +23,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
@@ -39,6 +34,8 @@ import com.rosan.installer.domain.settings.model.preferences.GithubUpdateChannel
 import com.rosan.installer.domain.settings.model.preferences.HttpProfile
 import com.rosan.installer.domain.settings.model.preferences.NetworkAppNameSource
 import com.rosan.installer.ui.family.miuix.widgets.InstallerMiuixBackButton
+import com.rosan.installer.ui.family.miuix.widgets.InstallerMiuixDialog
+import com.rosan.installer.ui.family.miuix.widgets.InstallerMiuixDialogActions
 import com.rosan.installer.ui.family.miuix.widgets.InstallerMiuixSpinnerPreference
 import com.rosan.installer.ui.family.miuix.widgets.InstallerMiuixTopAppBar
 import com.rosan.installer.ui.family.miuix.widgets.MiuixCustomGithubProxyUrlDialog
@@ -52,17 +49,13 @@ import com.rosan.installer.ui.miuix.widgets.MiuixSwitchWidget
 import com.rosan.installer.ui.navigation.LocalNavigator
 import org.koin.androidx.compose.koinViewModel
 import top.yukonga.miuix.kmp.basic.BasicComponent
-import top.yukonga.miuix.kmp.basic.ButtonDefaults
 import top.yukonga.miuix.kmp.basic.Card
 import top.yukonga.miuix.kmp.basic.DropdownItem
 import top.yukonga.miuix.kmp.basic.MiuixScrollBehavior
 import top.yukonga.miuix.kmp.basic.Scaffold
 import top.yukonga.miuix.kmp.basic.SmallTitle
-import top.yukonga.miuix.kmp.basic.Text
-import top.yukonga.miuix.kmp.basic.TextButton
 import top.yukonga.miuix.kmp.preference.SwitchPreference
 import top.yukonga.miuix.kmp.utils.scrollEndHaptic
-import top.yukonga.miuix.kmp.window.WindowDialog
 
 @Composable
 fun MiuixNetworkPage(useBlur: Boolean, viewModel: NetworkSettingsViewModel = koinViewModel()) {
@@ -288,34 +281,17 @@ private fun NetworkSourceModeWarningDialog(
     onDismiss: () -> Unit,
     onConfirm: (NetworkSourceMode) -> Unit,
 ) {
-    WindowDialog(
+    InstallerMiuixDialog(
         show = mode != null,
         onDismissRequest = onDismiss,
         title = stringResource(R.string.network_source_mode_warning_title),
-        content = {
-            Column {
-                Text(text = stringResource(R.string.network_source_mode_warning_desc))
-                Spacer(modifier = Modifier.size(24.dp))
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    TextButton(
-                        modifier = Modifier.weight(1f),
-                        onClick = onDismiss,
-                        text = stringResource(R.string.cancel),
-                    )
-                    TextButton(
-                        modifier = Modifier.weight(1f),
-                        onClick = { mode?.let(onConfirm) },
-                        text = stringResource(R.string.confirm),
-                        colors = ButtonDefaults.textButtonColorsPrimary(),
-                    )
-                }
-            }
-        },
-    )
+        summary = stringResource(R.string.network_source_mode_warning_desc),
+    ) {
+        InstallerMiuixDialogActions(
+            onDismiss = onDismiss,
+            onConfirm = { mode?.let(onConfirm) },
+        )
+    }
 }
 
 @Composable

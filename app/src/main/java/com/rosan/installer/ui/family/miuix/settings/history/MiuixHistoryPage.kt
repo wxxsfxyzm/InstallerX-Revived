@@ -48,7 +48,10 @@ import com.rosan.installer.R
 import com.rosan.installer.domain.history.model.InstallMethod
 import com.rosan.installer.domain.history.model.OperationHistoryModel
 import com.rosan.installer.domain.history.model.OperationStatus
-import com.rosan.installer.ui.family.miuix.widgets.AppMiuixBackButton
+import com.rosan.installer.ui.family.miuix.widgets.InstallerMiuixBottomSheet
+import com.rosan.installer.ui.family.miuix.widgets.InstallerMiuixDialog
+import com.rosan.installer.ui.family.miuix.widgets.InstallerMiuixDialogActions
+import com.rosan.installer.ui.family.miuix.widgets.InstallerMiuixSheetCloseButton
 import com.rosan.installer.ui.family.miuix.widgets.InstallerMiuixTopAppBar
 import com.rosan.installer.ui.family.miuix.widgets.InstallerMiuixTopBarIconButton
 import com.rosan.installer.ui.family.miuix.widgets.installerMiuixTopBarScroll
@@ -59,7 +62,6 @@ import com.rosan.installer.ui.feature.settings.history.formatHistoryTime
 import com.rosan.installer.ui.feature.settings.history.historyAuthorizerText
 import com.rosan.installer.ui.feature.settings.history.historyBadgeType
 import com.rosan.installer.ui.feature.settings.history.labelRes
-import com.rosan.installer.ui.miuix.icons.AppMiuixIcons
 import com.rosan.installer.ui.miuix.theme.rememberMiuixBlurBackdrop
 import com.rosan.installer.ui.miuix.widgets.InstallerMiuixBackdropSurface
 import com.rosan.installer.ui.miuix.widgets.MiuixBadge
@@ -69,7 +71,6 @@ import com.rosan.installer.ui.theme.InstallerTheme
 import com.rosan.installer.util.toast
 import kotlinx.coroutines.launch
 import org.koin.androidx.compose.koinViewModel
-import top.yukonga.miuix.kmp.basic.ButtonDefaults
 import top.yukonga.miuix.kmp.basic.Card
 import top.yukonga.miuix.kmp.basic.DropdownEntry
 import top.yukonga.miuix.kmp.basic.DropdownItem
@@ -79,7 +80,6 @@ import top.yukonga.miuix.kmp.basic.InfiniteProgressIndicator
 import top.yukonga.miuix.kmp.basic.MiuixScrollBehavior
 import top.yukonga.miuix.kmp.basic.Scaffold
 import top.yukonga.miuix.kmp.basic.Text
-import top.yukonga.miuix.kmp.basic.TextButton
 import top.yukonga.miuix.kmp.blur.layerBackdrop
 import top.yukonga.miuix.kmp.glass.GlassIconDropdownMenu
 import top.yukonga.miuix.kmp.glass.GlassPopupDefaults
@@ -92,12 +92,9 @@ import top.yukonga.miuix.kmp.icon.symbol.Delete
 import top.yukonga.miuix.kmp.icon.symbol.Tune
 import top.yukonga.miuix.kmp.material.GlassDefaults
 import top.yukonga.miuix.kmp.symbol.toImageVector
-import top.yukonga.miuix.kmp.theme.LocalDismissState
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 import top.yukonga.miuix.kmp.utils.PressFeedbackType
 import top.yukonga.miuix.kmp.utils.scrollEndHaptic
-import top.yukonga.miuix.kmp.window.WindowBottomSheet
-import top.yukonga.miuix.kmp.window.WindowDialog
 
 @Composable
 fun MiuixHistoryPage(
@@ -338,17 +335,9 @@ fun MiuixHistoryPage(
     )
 
     selectedRecord?.let { record ->
-        WindowBottomSheet(
+        InstallerMiuixBottomSheet(
             show = showRecordDetailSheet,
-            backgroundColor = MiuixTheme.colorScheme.surfaceContainerHigh,
-            startAction = {
-                val dismissState = LocalDismissState.current
-                AppMiuixBackButton(
-                    icon = AppMiuixIcons.Close,
-                    iconTint = MiuixTheme.colorScheme.onSurface,
-                    onClick = { dismissState?.invoke() ?: run { showRecordDetailSheet = false } },
-                )
-            },
+            startAction = { InstallerMiuixSheetCloseButton(onDismissRequest = { showRecordDetailSheet = false }) },
             title = record.appLabel ?: record.packageName,
             insideMargin = DpSize(24.dp, 0.dp),
             onDismissRequest = { showRecordDetailSheet = false },
@@ -633,36 +622,18 @@ private fun sourcePathText(record: OperationHistoryModel): String = record.sourc
 
 @Composable
 private fun HistoryClearConfirmDialog(show: Boolean, onDismiss: () -> Unit, onConfirm: () -> Unit) {
-    WindowDialog(
+    InstallerMiuixDialog(
         show = show,
         onDismissRequest = onDismiss,
         title = stringResource(R.string.history_clear_confirm_title),
-        content = {
-            Column {
-                Text(
-                    text = stringResource(R.string.history_clear_confirm_desc),
-                    color = MiuixTheme.colorScheme.onSurface,
-                )
-                Spacer(modifier = Modifier.size(24.dp))
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    TextButton(
-                        modifier = Modifier.weight(1f),
-                        onClick = onDismiss,
-                        text = stringResource(R.string.cancel),
-                    )
-                    TextButton(
-                        modifier = Modifier.weight(1f),
-                        onClick = onConfirm,
-                        text = stringResource(R.string.clear),
-                        colors = ButtonDefaults.textButtonColorsPrimary(),
-                    )
-                }
-            }
-        },
-    )
+        summary = stringResource(R.string.history_clear_confirm_desc),
+    ) {
+        InstallerMiuixDialogActions(
+            onDismiss = onDismiss,
+            onConfirm = onConfirm,
+            confirmText = stringResource(R.string.clear),
+        )
+    }
 }
 
 @Composable
@@ -672,34 +643,17 @@ private fun HistoryDisableConfirmDialog(
     onDisableAndKeep: () -> Unit,
     onDisableAndClear: () -> Unit,
 ) {
-    WindowDialog(
+    InstallerMiuixDialog(
         show = show,
         onDismissRequest = onDismiss,
         title = stringResource(R.string.history_disable_confirm_title),
-        content = {
-            Column {
-                Text(
-                    text = stringResource(R.string.history_disable_confirm_desc),
-                    color = MiuixTheme.colorScheme.onSurface,
-                )
-                Spacer(modifier = Modifier.size(24.dp))
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    TextButton(
-                        modifier = Modifier.weight(1f),
-                        onClick = onDisableAndKeep,
-                        text = stringResource(R.string.history_disable_and_keep),
-                    )
-                    TextButton(
-                        modifier = Modifier.weight(1f),
-                        onClick = onDisableAndClear,
-                        text = stringResource(R.string.history_disable_and_clear),
-                        colors = ButtonDefaults.textButtonColorsPrimary(),
-                    )
-                }
-            }
-        },
-    )
+        summary = stringResource(R.string.history_disable_confirm_desc),
+    ) {
+        InstallerMiuixDialogActions(
+            onDismiss = onDisableAndKeep,
+            onConfirm = onDisableAndClear,
+            dismissText = stringResource(R.string.history_disable_and_keep),
+            confirmText = stringResource(R.string.history_disable_and_clear),
+        )
+    }
 }

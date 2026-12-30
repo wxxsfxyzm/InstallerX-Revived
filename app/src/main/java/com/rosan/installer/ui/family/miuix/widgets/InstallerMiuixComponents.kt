@@ -44,7 +44,7 @@ internal data class MiuixComponentScope(
         get() = pageBackdrop?.let { Modifier.layerBackdrop(it) } ?: Modifier
 }
 
-private val LocalMiuixComponentScope = compositionLocalOf { MiuixComponentScope() }
+internal val LocalMiuixComponentScope = compositionLocalOf { MiuixComponentScope() }
 
 /** Keeps the root popup host outside both the page and scroll-content recordings. */
 @Composable

@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.TextFieldState
@@ -36,23 +35,16 @@ import com.rosan.installer.domain.settings.model.preferences.GithubUpdateChannel
 import com.rosan.installer.domain.settings.model.preferences.RootMode
 import com.rosan.installer.ui.miuix.widgets.MiuixErrorMessageSheet
 import top.yukonga.miuix.kmp.basic.BasicComponent
-import top.yukonga.miuix.kmp.basic.ButtonDefaults
-import top.yukonga.miuix.kmp.basic.Card
-import top.yukonga.miuix.kmp.basic.CardColors
 import top.yukonga.miuix.kmp.basic.Icon
 import top.yukonga.miuix.kmp.basic.Text
-import top.yukonga.miuix.kmp.basic.TextButton
-import top.yukonga.miuix.kmp.basic.TextField
-import top.yukonga.miuix.kmp.glass.GlassDialog
-import top.yukonga.miuix.kmp.glass.GlassDialogButton
 import top.yukonga.miuix.kmp.glass.GlassDialogButtonRole
+import top.yukonga.miuix.kmp.glass.GlassTextField
 import top.yukonga.miuix.kmp.icon.MiuixIcons
 import top.yukonga.miuix.kmp.icon.symbol.Close
 import top.yukonga.miuix.kmp.icon.symbol.Ok
 import top.yukonga.miuix.kmp.symbol.SymbolWeights
 import top.yukonga.miuix.kmp.symbol.toImageVector
 import top.yukonga.miuix.kmp.theme.MiuixTheme
-import top.yukonga.miuix.kmp.window.WindowDialog
 
 /**
  * A dialog to confirm an action, dynamically showing specific errors or a generic message.
@@ -78,77 +70,36 @@ fun MiuixUnsavedChangesDialog(
         stringResource(R.string.config_dialog_title_unsaved_changes)
     }
 
-    WindowDialog(
+    InstallerMiuixDialog(
         show = showState.value,
         onDismissRequest = onDismiss,
         title = dialogTitle,
-        content = {
-            // Reconstruct content: text body + action buttons
-            Column {
-                // Body content (errors or generic message)
-                if (hasSpecificErrors) {
-                    // If there are errors, display each one on a new line.
-                    Column {
-                        errorMessages.forEach { message ->
-                            Text(
-                                text = message,
-                                color = MiuixTheme.colorScheme.onSurface,
-                            )
-                        }
-                    }
-                } else {
-                    // Otherwise, show the generic unsaved changes message.
-                    Text(
-                        text = stringResource(R.string.config_dialog_message_unsaved_changes),
-                        color = MiuixTheme.colorScheme.onSurface,
-                    )
-                }
-
-                Spacer(modifier = Modifier.height(24.dp)) // Add spacing before buttons
-
-                // Button Row, aligned to the end.
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    // Miuix TextButton for dismiss action
-                    TextButton(
-                        modifier = Modifier.weight(1f),
-                        onClick = onDismiss,
-                        text = stringResource(R.string.back),
-                    )
-                    Spacer(modifier = Modifier.width(8.dp))
-
-                    // Miuix TextButton for confirm action with primary color styling
-                    TextButton(
-                        modifier = Modifier.weight(1f),
-                        onClick = onConfirm,
-                        text = stringResource(R.string.discard), // Use text parameter directly
-                        colors = ButtonDefaults.textButtonColorsPrimary(), // Apply primary color style
-                    )
-                }
-            }
+        summary = if (hasSpecificErrors) {
+            errorMessages.joinToString("\n")
+        } else {
+            stringResource(R.string.config_dialog_message_unsaved_changes)
         },
-    )
+    ) {
+        InstallerMiuixDialogActions(
+            onDismiss = onDismiss,
+            onConfirm = onConfirm,
+            dismissText = stringResource(R.string.back),
+            confirmText = stringResource(R.string.discard),
+        )
+    }
 }
 
 @Composable
 fun MiuixUpdateDialog(showState: MutableState<Boolean>, onDismiss: () -> Unit) {
     val uriHandler = LocalUriHandler.current
 
-    WindowDialog(
+    InstallerMiuixDialog(
         show = showState.value,
         onDismissRequest = onDismiss,
         title = stringResource(R.string.get_update),
         content = {
             Column {
-                Card(
-                    modifier = Modifier.padding(bottom = 8.dp),
-                    colors = CardColors(
-                        color = MiuixTheme.colorScheme.secondaryVariant,
-                        contentColor = MiuixTheme.colorScheme.onSurface,
-                    ),
-                ) {
+                InstallerMiuixDialogCard(modifier = Modifier.padding(bottom = 16.dp)) {
                     BasicComponent(
                         title = "GitHub",
                         onClick = {
@@ -176,10 +127,10 @@ fun MiuixUpdateDialog(showState: MutableState<Boolean>, onDismiss: () -> Unit) {
                         },
                     )
                 }
-                TextButton(
-                    modifier = Modifier.fillMaxWidth(),
-                    onClick = onDismiss,
+                InstallerMiuixDialogButton(
                     text = stringResource(R.string.cancel),
+                    onClick = onDismiss,
+                    modifier = Modifier.fillMaxWidth(),
                 )
             }
         },
@@ -208,28 +159,17 @@ fun MiuixUninstallConfirmationDialog(
         stringResource(R.string.suggestion_uninstall_alert_dialog_confirm_uninstall_no_data_message)
     }
 
-    GlassDialog(
+    InstallerMiuixDialog(
         show = showState.value,
         onDismissRequest = onDismiss,
-        backdrop = null,
         title = title,
         summary = message,
     ) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            GlassDialogButton(onClick = onDismiss, modifier = Modifier.weight(1f)) {
-                Text(text = stringResource(R.string.cancel), style = MiuixTheme.textStyles.button)
-            }
-            GlassDialogButton(
-                onClick = onConfirm,
-                modifier = Modifier.weight(1f),
-                role = GlassDialogButtonRole.Destructive,
-            ) {
-                Text(text = stringResource(R.string.confirm), style = MiuixTheme.textStyles.button)
-            }
-        }
+        InstallerMiuixDialogActions(
+            onDismiss = onDismiss,
+            onConfirm = onConfirm,
+            confirmRole = GlassDialogButtonRole.Destructive,
+        )
     }
 }
 
@@ -262,6 +202,7 @@ fun ErrorDisplaySheet(
         onDismissRequest = onDismissRequest,
         onDismissFinished = onDismissFinished,
         onRetry = onRetry,
+        backdrop = LocalMiuixComponentScope.current.pageBackdrop,
         errorContent = { modifier -> MiuixErrorTextBlock(error = exception, modifier = modifier) },
     )
 }
@@ -292,7 +233,7 @@ fun MiuixRootImplementationDialog(showState: MutableState<Boolean>, onDismiss: (
 
     var selectedImpl by remember { mutableStateOf(rootModes.first()) }
 
-    WindowDialog(
+    InstallerMiuixDialog(
         show = showState.value,
         onDismissRequest = onDismiss,
         title = stringResource(R.string.lab_module_select_root_impl),
@@ -313,27 +254,14 @@ fun MiuixRootImplementationDialog(showState: MutableState<Boolean>, onDismiss: (
 
                 Spacer(modifier = Modifier.height(12.dp))
 
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 24.dp),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    TextButton(
-                        modifier = Modifier.weight(1f),
-                        onClick = onDismiss,
-                        text = stringResource(R.string.cancel),
-                    )
-                    TextButton(
-                        modifier = Modifier.weight(1f),
-                        onClick = {
-                            onConfirm(selectedImpl)
-                            onDismiss()
-                        },
-                        text = stringResource(R.string.confirm),
-                        colors = ButtonDefaults.textButtonColorsPrimary(),
-                    )
-                }
+                InstallerMiuixDialogActions(
+                    onDismiss = onDismiss,
+                    onConfirm = {
+                        onConfirm(selectedImpl)
+                        onDismiss()
+                    },
+                    modifier = Modifier.padding(horizontal = 24.dp),
+                )
             }
         },
     )
@@ -375,43 +303,28 @@ fun MiuixUninstallPackageDialog(showState: MutableState<Boolean>, onDismiss: () 
     val packageName = packageNameState.text.toString()
     val isConfirmEnabled = packageName.isNotBlank()
 
-    WindowDialog(
+    InstallerMiuixDialog(
         show = showState.value,
         onDismissRequest = onDismiss,
         title = stringResource(R.string.uninstall_enter_package_name),
         content = {
             Column {
                 Spacer(modifier = Modifier.height(8.dp))
-                TextField(
+                GlassTextField(
                     state = packageNameState,
                     label = stringResource(R.string.config_package_name),
                     useLabelAsPlaceholder = true,
                     lineLimits = TextFieldLineLimits.SingleLine,
                 )
                 Spacer(modifier = Modifier.height(24.dp))
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
-                ) {
-                    @Suppress("DEPRECATION")
-                    TextButton(
-                        modifier = Modifier.weight(1f),
-                        text = stringResource(R.string.cancel),
-                        onClick = onDismiss,
-                    )
-                    Spacer(modifier = Modifier.width(8.dp))
-                    @Suppress("DEPRECATION")
-                    TextButton(
-                        modifier = Modifier.weight(1f),
-                        text = stringResource(R.string.confirm),
-                        onClick = {
-                            onConfirm(packageName)
-                            packageNameState.clearText()
-                        },
-                        enabled = isConfirmEnabled,
-                        colors = ButtonDefaults.textButtonColorsPrimary(),
-                    )
-                }
+                InstallerMiuixDialogActions(
+                    onDismiss = onDismiss,
+                    onConfirm = {
+                        onConfirm(packageName)
+                        packageNameState.clearText()
+                    },
+                    confirmEnabled = isConfirmEnabled,
+                )
             }
         },
     )
@@ -442,7 +355,7 @@ fun MiuixGithubUpdateChannelSelectionDialog(
 
     var selectedChannel by remember { mutableStateOf(currentSelection) }
 
-    WindowDialog(
+    InstallerMiuixDialog(
         show = showState.value,
         onDismissRequest = onDismiss,
         title = stringResource(R.string.lab_update_github_proxy),
@@ -463,29 +376,14 @@ fun MiuixGithubUpdateChannelSelectionDialog(
 
                 Spacer(modifier = Modifier.height(12.dp))
 
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 24.dp),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    @Suppress("DEPRECATION")
-                    TextButton(
-                        modifier = Modifier.weight(1f),
-                        onClick = onDismiss,
-                        text = stringResource(R.string.cancel),
-                    )
-                    @Suppress("DEPRECATION")
-                    TextButton(
-                        modifier = Modifier.weight(1f),
-                        onClick = {
-                            onConfirm(selectedChannel)
-                            onDismiss()
-                        },
-                        text = stringResource(R.string.confirm),
-                        colors = ButtonDefaults.textButtonColorsPrimary(),
-                    )
-                }
+                InstallerMiuixDialogActions(
+                    onDismiss = onDismiss,
+                    onConfirm = {
+                        onConfirm(selectedChannel)
+                        onDismiss()
+                    },
+                    modifier = Modifier.padding(horizontal = 24.dp),
+                )
             }
         },
     )
@@ -502,43 +400,28 @@ fun MiuixCustomGithubProxyUrlDialog(
     val url = urlState.text.toString()
     val isConfirmEnabled = url.isNotBlank()
 
-    WindowDialog(
+    InstallerMiuixDialog(
         show = showState.value,
         onDismissRequest = onDismiss,
         title = stringResource(R.string.lab_update_github_proxy_custom),
         content = {
             Column {
                 Spacer(modifier = Modifier.height(8.dp))
-                TextField(
+                GlassTextField(
                     state = urlState,
                     label = "GHProxy URL",
                     useLabelAsPlaceholder = true,
                     lineLimits = TextFieldLineLimits.SingleLine,
                 )
                 Spacer(modifier = Modifier.height(24.dp))
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
-                ) {
-                    @Suppress("DEPRECATION")
-                    TextButton(
-                        modifier = Modifier.weight(1f),
-                        text = stringResource(R.string.cancel),
-                        onClick = onDismiss,
-                    )
-                    Spacer(modifier = Modifier.width(8.dp))
-                    @Suppress("DEPRECATION")
-                    TextButton(
-                        modifier = Modifier.weight(1f),
-                        text = stringResource(R.string.confirm),
-                        onClick = {
-                            onConfirm(url)
-                            onDismiss()
-                        },
-                        enabled = isConfirmEnabled,
-                        colors = ButtonDefaults.textButtonColorsPrimary(),
-                    )
-                }
+                InstallerMiuixDialogActions(
+                    onDismiss = onDismiss,
+                    onConfirm = {
+                        onConfirm(url)
+                        onDismiss()
+                    },
+                    confirmEnabled = isConfirmEnabled,
+                )
             }
         },
     )
@@ -554,41 +437,28 @@ fun MiuixCustomAuthorizerDialog(
     val authorizerState = remember(initialAuthorizer) { TextFieldState(initialAuthorizer) }
     val authorizer = authorizerState.text.toString()
 
-    WindowDialog(
+    InstallerMiuixDialog(
         show = showState.value,
         onDismissRequest = onDismiss,
         title = stringResource(R.string.config_authorizer_customize),
         content = {
             Column {
                 Spacer(modifier = Modifier.height(8.dp))
-                TextField(
+                GlassTextField(
                     state = authorizerState,
                     label = stringResource(R.string.config_authorizer_customize),
                     useLabelAsPlaceholder = true,
                     lineLimits = TextFieldLineLimits.MultiLine(maxHeightInLines = 4),
                 )
                 Spacer(modifier = Modifier.height(24.dp))
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
-                ) {
-                    TextButton(
-                        modifier = Modifier.weight(1f),
-                        text = stringResource(R.string.cancel),
-                        onClick = onDismiss,
-                    )
-                    Spacer(modifier = Modifier.width(8.dp))
-                    TextButton(
-                        modifier = Modifier.weight(1f),
-                        text = stringResource(R.string.confirm),
-                        onClick = {
-                            onConfirm(authorizer)
-                            onDismiss()
-                        },
-                        enabled = authorizer.isNotBlank(),
-                        colors = ButtonDefaults.textButtonColorsPrimary(),
-                    )
-                }
+                InstallerMiuixDialogActions(
+                    onDismiss = onDismiss,
+                    onConfirm = {
+                        onConfirm(authorizer)
+                        onDismiss()
+                    },
+                    confirmEnabled = authorizer.isNotBlank(),
+                )
             }
         },
     )

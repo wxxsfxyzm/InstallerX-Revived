@@ -36,6 +36,7 @@ import com.rosan.installer.R
 import com.rosan.installer.domain.settings.model.config.Authorizer
 import com.rosan.installer.ui.family.miuix.widgets.ErrorDisplaySheet
 import com.rosan.installer.ui.family.miuix.widgets.InstallerMiuixBackButton
+import com.rosan.installer.ui.family.miuix.widgets.InstallerMiuixLoadingDialog
 import com.rosan.installer.ui.family.miuix.widgets.InstallerMiuixTopAppBar
 import com.rosan.installer.ui.family.miuix.widgets.installerMiuixTopBarScroll
 import com.rosan.installer.ui.feature.settings.home.HomePageViewAction
@@ -44,7 +45,6 @@ import com.rosan.installer.ui.feature.settings.home.HomePageViewModel
 import com.rosan.installer.ui.feature.settings.home.delayDefaultInstallerProgressIfNeeded
 import com.rosan.installer.ui.miuix.theme.rememberMiuixBlurBackdrop
 import com.rosan.installer.ui.miuix.widgets.InstallerMiuixBackdropSurface
-import com.rosan.installer.ui.miuix.widgets.MiuixBlockingLoadingDialog
 import com.rosan.installer.ui.miuix.widgets.MiuixSettingsTipCard
 import com.rosan.installer.ui.miuix.widgets.MiuixSwitchWidget
 import com.rosan.installer.ui.navigation.LocalNavigator
@@ -232,7 +232,7 @@ fun MiuixDefaultInstallerPage(useBlur: Boolean, viewModel: HomePageViewModel = k
         )
     }
 
-    MiuixBlockingLoadingDialog(
+    InstallerMiuixLoadingDialog(
         visible = showDefaultInstallerProgress,
         text = stringResource(defaultInstallerProgressTextResId),
     )
