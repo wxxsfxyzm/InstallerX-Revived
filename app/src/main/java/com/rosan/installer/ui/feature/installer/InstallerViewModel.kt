@@ -88,6 +88,7 @@ class InstallerViewModel(
     ) { local, prefs ->
         local.copy(
             viewSettings = local.viewSettings.copy(
+                isLoaded = true,
                 useBlur = prefs.useBlur,
                 closeSessionCountDown = prefs.closeSessionCountDown,
                 hideIdenticalComparisons = prefs.hideIdenticalInstallComparisons,

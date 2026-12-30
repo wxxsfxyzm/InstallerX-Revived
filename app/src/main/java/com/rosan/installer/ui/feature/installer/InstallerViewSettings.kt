@@ -3,6 +3,8 @@
 package com.rosan.installer.ui.feature.installer
 
 data class InstallerViewSettings(
+    // False until the stored preferences replace the defaults below.
+    val isLoaded: Boolean = false,
     val useBlur: Boolean = true,
     val preferSystemIconForUpdates: Boolean = false,
     val closeSessionCountDown: Int = 3,

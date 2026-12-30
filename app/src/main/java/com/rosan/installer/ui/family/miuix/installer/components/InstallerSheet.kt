@@ -4,6 +4,8 @@ package com.rosan.installer.ui.family.miuix.installer.components
 
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.ColumnScope
@@ -12,6 +14,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
@@ -97,15 +100,27 @@ internal fun InstallerSheet(
     val currentEndAction by rememberUpdatedState(endAction)
     val currentContent by rememberUpdatedState(content)
     val opaqueColor = GlassBottomSheetDefaults.containerColor()
+    // The system applies window blur asynchronously. Start solid so sharp content never shows through first.
+    val translucentAlpha = remember { Animatable(1f) }
+    LaunchedEffect(translucent, show) {
+        when {
+            !translucent -> translucentAlpha.snapTo(1f)
+
+            show -> translucentAlpha.animateTo(
+                targetValue = TRANSLUCENT_SHEET_ALPHA,
+                animationSpec = tween(durationMillis = 250, delayMillis = 200),
+            )
+        }
+    }
     val containerColor by rememberUpdatedState(
         when {
             !translucent -> opaqueColor
 
             // The fixed light palette uses white for both popups and cards, so keep the gray sheet color.
-            !isDynamicColor && !InstallerTheme.isDark -> opaqueColor.copy(alpha = TRANSLUCENT_SHEET_ALPHA)
+            !isDynamicColor && !InstallerTheme.isDark -> opaqueColor.copy(alpha = translucentAlpha.value)
 
             // Same tint as the Miuix popup material.
-            else -> MiuixTheme.colorScheme.surfaceContainer.copy(alpha = TRANSLUCENT_SHEET_ALPHA)
+            else -> MiuixTheme.colorScheme.surfaceContainer.copy(alpha = translucentAlpha.value)
         },
     )
     // Read outside the sheet: inside, a sheet without a backdrop switches its cards to an opaque fill.
