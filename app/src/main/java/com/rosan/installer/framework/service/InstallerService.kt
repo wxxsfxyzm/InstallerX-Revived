@@ -62,6 +62,11 @@ class InstallerService : Service() {
     private val sessionScopes = mutableMapOf<String, CoroutineScope>()
     private val uiEffectJobs = mutableMapOf<String, Job>()
 
+    // Sessions that reached a terminal success state. They stay alive so their session
+    // notification can still offer Open/Finish, but they no longer need the foreground
+    // service notification.
+    private val completedSessionIds = mutableSetOf<String>()
+
     private var idleTimeoutJob: Job? = null
 
     override fun onBind(intent: Intent?): IBinder? = null
@@ -171,10 +176,25 @@ class InstallerService : Service() {
                 handlers.forEach { it.onStart() }
 
                 session.progress.collect { progress ->
-                    if (progress is ProgressEntity.Finish) {
-                        Timber.d("[id=$id] Finished. Cleaning up handlers.")
-                        handlers.forEach { it.onFinish() }
-                        detachSession(id)
+                    when {
+                        progress is ProgressEntity.Finish -> {
+                            Timber.d("[id=$id] Finished. Cleaning up handlers.")
+                            handlers.forEach { it.onFinish() }
+                            detachSession(id)
+                        }
+
+                        progress.isTerminalSuccess() -> {
+                            // Success does not emit Finish: the session (and its success
+                            // notification) stays until the user dismisses it. Without this,
+                            // checkIdleState() never runs again and the foreground service
+                            // notification stays behind next to the success notification.
+                            synchronized(sessionScopes) { completedSessionIds.add(id) }
+                            checkIdleState()
+                        }
+
+                        else -> {
+                            synchronized(sessionScopes) { completedSessionIds.remove(id) }
+                        }
                     }
                 }
             }
@@ -194,9 +214,22 @@ class InstallerService : Service() {
                     Timber.i("Idle timeout reached. Stopping service.")
                     stopSelf()
                 }
+            } else if (completedSessionIds.containsAll(sessionScopes.keys)) {
+                // Every session finished successfully and is only waiting for the user to
+                // dismiss its result notification. Drop the foreground service notification
+                // so it does not linger next to the success notification, but keep the
+                // service (and the session handlers) alive for Open/Finish. A failed
+                // session is not in completedSessionIds, so it keeps foreground protection
+                // while its notification offers Retry.
+                Timber.d("All sessions completed. Removing foreground notification.")
+                stopForeground(STOP_FOREGROUND_REMOVE)
             }
         }
     }
+
+    private fun ProgressEntity.isTerminalSuccess(): Boolean = this is ProgressEntity.InstallSuccess ||
+        this is ProgressEntity.InstallCompleted ||
+        this is ProgressEntity.UninstallSuccess
 
     private fun promoteToForeground() {
         val cancelIntent = Intent(this, InstallerService::class.java).apply {
@@ -257,6 +290,7 @@ class InstallerService : Service() {
         synchronized(sessionScopes) {
             sessionScopes.remove(id)?.cancel()
             uiEffectJob = uiEffectJobs.remove(id)
+            completedSessionIds.remove(id)
             Timber.d("[id=$id] Scope removed and cancelled.")
         }
         serviceScope.launch {
@@ -290,6 +324,7 @@ class InstallerService : Service() {
             sessionScopes.clear()
             uiEffectJobs.values.forEach { it.cancel() }
             uiEffectJobs.clear()
+            completedSessionIds.clear()
         }
         stopForeground(STOP_FOREGROUND_REMOVE)
         stopSelf()
