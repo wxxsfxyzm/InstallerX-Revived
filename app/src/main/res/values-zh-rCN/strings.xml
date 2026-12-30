@@ -848,6 +848,8 @@
     <string name="config_split_choose_all_desc">安装时默认选中所有分包而不是选中最合适的</string>
     <string name="config_apk_choose_all">默认选择所有 APK</string>
     <string name="config_apk_choose_all_desc">单次安装会话含有多个 APK 文件时默认勾选所有 APK 文件</string>
+    <string name="installer_select_all">全选</string>
+    <string name="installer_deselect_all">取消全选</string>
     <string name="instant_app">免安装应用</string>
     <string name="instant_app_desc">安装软件包作为即时应用</string>
     <string name="dont_kill_app">不要杀死安装进程</string>

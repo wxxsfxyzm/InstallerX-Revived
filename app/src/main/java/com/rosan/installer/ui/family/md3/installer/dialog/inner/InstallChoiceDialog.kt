@@ -65,6 +65,7 @@ import com.rosan.installer.ui.family.md3.installer.dialog.dialogButtons
 import com.rosan.installer.ui.family.md3.widget.card.AppInfoTipCard
 import com.rosan.installer.ui.feature.installer.InstallerViewAction
 import com.rosan.installer.ui.feature.installer.InstallerViewModel
+import com.rosan.installer.ui.feature.installer.areAllAppsSelected
 import com.rosan.installer.ui.md3.widgets.setting.NavigationItemWidget
 import com.rosan.installer.ui.md3.widgets.setting.SegmentedColumn
 import com.rosan.installer.ui.util.getSupportSubtitle
@@ -279,25 +280,22 @@ private fun ChoiceContent(
             val listSize = resultsForList.size
             if (listSize == 0) return
 
-            if (listSize > 1) {
-                val allPackagesSelected = resultsForList.all { pkg ->
-                    pkg.appEntities.any { it.app !is AppEntity.ModuleEntity && it.selected }
-                }
+            resultsForList.areAllAppsSelected()?.let { allSelected ->
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .clickable { onSetAllApksSelected(!allPackagesSelected) }
+                        .clickable { onSetAllApksSelected(!allSelected) }
                         .padding(horizontal = 24.dp, vertical = 4.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Checkbox(
-                        checked = allPackagesSelected,
+                        checked = allSelected,
                         onCheckedChange = null,
                     )
                     Spacer(modifier = Modifier.width(12.dp))
                     Text(
                         text = stringResource(
-                            if (allPackagesSelected) R.string.installer_deselect_all else R.string.installer_select_all,
+                            if (allSelected) R.string.installer_deselect_all else R.string.installer_select_all,
                         ),
                         style = MaterialTheme.typography.titleSmall,
                         color = MaterialTheme.colorScheme.primary,

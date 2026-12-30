@@ -40,6 +40,7 @@ import com.rosan.installer.ui.family.miuix.installer.components.InstallerSheetBu
 import com.rosan.installer.ui.family.miuix.installer.components.InstallerSheetCard
 import com.rosan.installer.ui.feature.installer.InstallerViewAction
 import com.rosan.installer.ui.feature.installer.InstallerViewModel
+import com.rosan.installer.ui.feature.installer.areAllAppsSelected
 import com.rosan.installer.ui.miuix.widgets.MiuixCheckboxWidget
 import com.rosan.installer.ui.miuix.widgets.MiuixInstallerTipCard
 import com.rosan.installer.ui.miuix.widgets.MiuixMultiApkCheckboxWidget
@@ -261,9 +262,7 @@ private fun ChoiceLazyList(
             }
         }
     } else if (isMultiApk) {
-        val allPackagesSelected = analysisResults.isNotEmpty() && analysisResults.all { pkg ->
-            pkg.appEntities.any { it.app !is AppEntity.ModuleEntity && it.selected }
-        }
+        val allAppsSelected = analysisResults.areAllAppsSelected()
         LazyColumn(
             modifier = Modifier
                 .wrapContentSize()
@@ -273,20 +272,16 @@ private fun ChoiceLazyList(
             verticalArrangement = Arrangement.spacedBy(8.dp),
             contentPadding = PaddingValues(vertical = 8.dp),
         ) {
-            if (analysisResults.size > 1) {
+            allAppsSelected?.let { allSelected ->
                 item(key = "batch_select_all") {
-                    Card(
-                        modifier = Modifier.fillMaxWidth(),
-                        colors = miuixSheetCardColors(),
-                    ) {
+                    InstallerSheetCard(modifier = Modifier.fillMaxWidth()) {
                         MiuixCheckboxWidget(
                             title = stringResource(
-                                if (allPackagesSelected) R.string.installer_deselect_all else R.string.installer_select_all,
+                                if (allSelected) R.string.installer_deselect_all else R.string.installer_select_all,
                             ),
-                            description = "",
-                            checked = allPackagesSelected,
+                            checked = allSelected,
                             onCheckedChange = {
-                                viewModel.dispatch(InstallerViewAction.SetApkSelection(!allPackagesSelected))
+                                viewModel.dispatch(InstallerViewAction.SetApkSelection(!allSelected))
                             },
                         )
                     }
