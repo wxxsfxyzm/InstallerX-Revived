@@ -17,7 +17,7 @@ class Navigator(val backStack: NavBackStack) {
 
     // Push a key onto the back stack.
     fun push(key: NavKey) {
-        if (backStack.lastOrNull() == key) {
+        if (backStack.contains(key)) {
             Timber.tag("Navigator").i("Trying push current page to backStack again, ignore!")
             return
         }
