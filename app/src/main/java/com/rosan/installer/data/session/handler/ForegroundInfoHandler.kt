@@ -4,6 +4,7 @@ package com.rosan.installer.data.session.handler
 
 import com.rosan.installer.domain.notification.SessionNotifier
 import com.rosan.installer.domain.session.model.ProgressEntity
+import com.rosan.installer.domain.session.model.isSuccessfulInstall
 import com.rosan.installer.domain.session.repository.InstallerSessionRepository
 import com.rosan.installer.domain.settings.model.config.InstallMode
 import com.rosan.installer.domain.settings.repository.AppSettingsRepository
@@ -43,22 +44,14 @@ class ForegroundInfoHandler(override val scope: CoroutineScope, override val ses
                     return@collect
                 }
 
-                if (progress is ProgressEntity.InstallAnalysedSuccess &&
-                    session.config.installMode == InstallMode.AutoNotification
-                ) {
-                    return@collect
-                }
+                if (progress == ProgressEntity.InstallAnalysedSuccess && session.config.installMode == InstallMode.AutoNotification) return@collect
 
                 // Pass the raw state to the framework layer.
                 // The framework layer will handle throttling and fake progress internally.
                 notifier.updateState(progress, background)
 
                 // Business logic: Auto-close session upon complete success
-                val isSuccess = progress is ProgressEntity.InstallSuccess ||
-                    (progress is ProgressEntity.InstallCompleted && progress.results.all { it.success })
-
-                if (background && isSuccess) {
-                    // Start the countdown in a separate coroutine to avoid blocking the collect stream
+                if (background && progress.isSuccessfulInstall) {
                     if (autoCloseJob?.isActive != true) {
                         autoCloseJob = launch {
                             val autoCloseSeconds = appSettingsRepo.getInt(

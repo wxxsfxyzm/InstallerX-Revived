@@ -27,6 +27,9 @@ enum class InstallMode(val value: String) {
     Notification("notification"),
     AutoNotification("auto_notification"),
     Ignore("ignore"),
+    ;
+
+    internal val isNotification: Boolean get() = this == Notification || this == AutoNotification
 }
 
 /**

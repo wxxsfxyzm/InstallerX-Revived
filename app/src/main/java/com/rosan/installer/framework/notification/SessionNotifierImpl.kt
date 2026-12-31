@@ -2,14 +2,11 @@
 // Copyright (C) 2025-2026 InstallerX Revived contributors
 package com.rosan.installer.framework.notification
 
-import android.Manifest
 import android.annotation.SuppressLint
 import android.app.Notification
 import android.content.Context
 import android.content.pm.PackageManager
 import android.os.Build
-import android.widget.Toast
-import androidx.annotation.RequiresPermission
 import androidx.core.app.NotificationChannelCompat
 import androidx.core.app.NotificationManagerCompat
 import com.rosan.installer.R
@@ -19,9 +16,9 @@ import com.rosan.installer.domain.privileged.provider.AppOpsProvider
 import com.rosan.installer.domain.session.model.ProgressEntity
 import com.rosan.installer.domain.session.repository.InstallerSessionRepository
 import com.rosan.installer.domain.settings.model.config.Authorizer
+import com.rosan.installer.domain.settings.model.preferences.AppPreferences
+import com.rosan.installer.domain.settings.model.preferences.NotificationStyle
 import com.rosan.installer.domain.settings.repository.AppSettingsRepository
-import com.rosan.installer.domain.settings.repository.BooleanSetting
-import com.rosan.installer.domain.settings.repository.IntSetting
 import com.rosan.installer.framework.notification.builder.AnimationContext
 import com.rosan.installer.framework.notification.builder.InstallState
 import com.rosan.installer.framework.notification.builder.InstallerNotificationBuilder
@@ -30,7 +27,7 @@ import com.rosan.installer.framework.notification.builder.MiIslandNotificationBu
 import com.rosan.installer.framework.notification.builder.ModernNotificationBuilder
 import com.rosan.installer.framework.notification.builder.NotificationPayload
 import com.rosan.installer.framework.notification.builder.UserSettings
-import kotlin.reflect.KClass
+import com.rosan.installer.util.toast
 import kotlin.time.Duration.Companion.milliseconds
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -60,21 +57,8 @@ class SessionNotifierImpl(
 
     private companion object {
         const val MINIMUM_VISIBILITY_DURATION_MS = 400L
-        const val NOTIFICATION_UPDATE_INTERVAL_MS = 500L
-        const val PROGRESS_UPDATE_THRESHOLD = 0.03f
         const val XMSF_PACKAGE_NAME = "com.xiaomi.xmsf"
     }
-
-    private data class NotificationSettings(
-        val showDialog: Boolean,
-        val showLiveActivity: Boolean,
-        val showMiIsland: Boolean,
-        val miIslandBypassRestriction: Boolean,
-        val miIslandOuterGlow: Boolean,
-        val showMiIslandBlockingInterval: Int,
-        val preferSystemIcon: Boolean,
-        val preferDynamicColor: Boolean,
-    )
 
     private val notificationManager = NotificationManagerCompat.from(context)
     private val notificationId = session.id.hashCode() and Int.MAX_VALUE
@@ -85,16 +69,10 @@ class SessionNotifierImpl(
     private var isObserving = false
     private var sessionStartTime: Long = 0L
 
-    // Throttling state
-    private var lastNotificationUpdateTime = 0L
-    private var lastProgressValue = -1f
-    private var lastProgressClass: KClass<out ProgressEntity>? = null
-    private var lastLogLine: String? = null
-    private var lastNotifiedEntity: ProgressEntity? = null
+    private val throttle = NotificationThrottle()
     private var currentInstallKey: String? = null
     private var currentInstallStartTime: Long = 0L
 
-    // Mi island magic
     private lateinit var globalAuthorizer: Authorizer
     private val networkMutex = Mutex()
     private var isXiaomiNetworkBlocked = false
@@ -106,7 +84,6 @@ class SessionNotifierImpl(
         }
     }
 
-    // Delegated Builders utilizing the Strategy Interface
     private val helper by lazy { NotificationHelper(context, session, getAppIcon) }
 
     override fun updateState(progress: ProgressEntity, background: Boolean) {
@@ -118,130 +95,80 @@ class SessionNotifierImpl(
     }
 
     override fun showToast(message: String) {
-        scope.launch(Dispatchers.Main) {
-            Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
-        }
+        scope.launch(Dispatchers.Main) { context.toast(message) }
     }
 
     override fun cancel() {
         notificationManager.cancel(notificationId)
     }
 
-    @SuppressLint("MissingPermission")
     private fun startInternalObserver() {
-        createNotificationChannels()
         sessionStartTime = System.currentTimeMillis()
-
         scope.launch {
-            globalAuthorizer = appSettingsRepo.preferencesFlow.first().authorizer
+            val settings = appSettingsRepo.preferencesFlow.first()
+            globalAuthorizer = settings.authorizer
+            createNotificationChannels()
+            observeNotifications(settings, notificationBuilder(settings))
+        }
+    }
 
-            val settings = NotificationSettings(
-                showDialog = appSettingsRepo.getBoolean(BooleanSetting.ShowDialogWhenPressingNotification, true).first(),
-                showLiveActivity = appSettingsRepo.getBoolean(BooleanSetting.ShowLiveActivity, false).first(),
-                showMiIsland = appSettingsRepo.getBoolean(BooleanSetting.ShowMiIsland, false).first(),
-                miIslandBypassRestriction = appSettingsRepo.getBoolean(
-                    BooleanSetting.ShowMiIslandBypassRestriction,
-                    false,
-                ).first(),
-                miIslandOuterGlow = appSettingsRepo.getBoolean(BooleanSetting.ShowMiIslandOuterGlow, true).first(),
-                showMiIslandBlockingInterval = appSettingsRepo.getInt(IntSetting.ShowMiIslandBlockingInterval, 100).first(),
-                preferSystemIcon = appSettingsRepo.getBoolean(BooleanSetting.PreferSystemIconForInstall, false).first(),
-                preferDynamicColor = appSettingsRepo.getBoolean(BooleanSetting.LiveActivityDynColorFollowPkgIcon, false).first(),
-            )
+    private fun notificationBuilder(settings: AppPreferences): InstallerNotificationBuilder = when (settings.notificationStyle) {
+        NotificationStyle.STANDARD -> LegacyNotificationBuilder(context, session, helper)
 
-            val isModernEligible = Build.VERSION.SDK_INT >= Build.VERSION_CODES.BAKLAVA
-            val canAnimate = isModernEligible && settings.showLiveActivity && !settings.showMiIsland
+        NotificationStyle.MI_ISLAND -> MiIslandNotificationBuilder(context, session, helper)
 
-            val activeBuilder: InstallerNotificationBuilder = when {
-                settings.showMiIsland -> MiIslandNotificationBuilder(context, session, helper)
-                isModernEligible && settings.showLiveActivity -> ModernNotificationBuilder(context, session, helper)
-                else -> LegacyNotificationBuilder(context, session, helper)
+        NotificationStyle.LIVE_ACTIVITY -> if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.BAKLAVA) {
+            ModernNotificationBuilder(context, session, helper)
+        } else {
+            LegacyNotificationBuilder(context, session, helper)
+        }
+    }
+
+    private fun notificationUpdates(builder: InstallerNotificationBuilder) = stateFlow.filterNotNull().let { states ->
+        if (builder !is ModernNotificationBuilder) return@let states
+        val ticker = flow {
+            while (true) {
+                emit(Unit)
+                delay(200.milliseconds)
             }
+        }
+        combine(states, ticker) { state, _ -> state }.distinctUntilChanged { old, new ->
+            val installing = new.first as? ProgressEntity.Installing
+            old == new && !(new.second && installing != null && installing.writeProgress == null)
+        }
+    }
 
-            val ticker = flow {
-                while (true) {
-                    emit(Unit)
-                    delay(200.milliseconds)
-                }
+    private suspend fun observeNotifications(settings: AppPreferences, builder: InstallerNotificationBuilder) {
+        notificationUpdates(builder).collect { (progress, background) ->
+            val animation = if (builder is ModernNotificationBuilder) animatedProgress(progress) else 0f
+            if (!background) {
+                clearNotification()
+            } else {
+                postNotification(builder, progress, settings, animation)
+                delayForVisibility(progress)
             }
+        }
+    }
 
-            combine(stateFlow.filterNotNull(), ticker) { state, _ -> state }
-                .distinctUntilChanged { old, new ->
-                    if (old.first != new.first || old.second != new.second) return@distinctUntilChanged false
-                    if (canAnimate) {
-                        val installing = new.first as? ProgressEntity.Installing
-                        val shouldAnimate =
-                            installing != null && installing.writeProgress == null && new.second
-                        return@distinctUntilChanged !shouldAnimate
-                    }
-                    return@distinctUntilChanged true
-                }.collect { (progress, background) ->
+    private fun animatedProgress(progress: ProgressEntity): Float {
+        if (progress !is ProgressEntity.Installing || progress.writeProgress != null) {
+            currentInstallKey = null
+            return 0f
+        }
+        val key = "${progress.current}|${progress.total}|${progress.appLabel}"
+        if (currentInstallKey != key) {
+            currentInstallKey = key
+            currentInstallStartTime = System.currentTimeMillis()
+        }
+        return (1f - 1f / (1f + (System.currentTimeMillis() - currentInstallStartTime) / 3000f)).coerceAtMost(0.95f)
+    }
 
-                    // UI Animation logic extracted from data layer
-                    var fakeItemProgress = 0f
-                    if (progress is ProgressEntity.Installing && progress.writeProgress == null) {
-                        val key = "${progress.current}|${progress.total}|${progress.appLabel}"
-                        if (currentInstallKey != key) {
-                            currentInstallKey = key
-                            currentInstallStartTime = System.currentTimeMillis()
-                        }
-                        fakeItemProgress =
-                            (1f - 1f / (1f + (System.currentTimeMillis() - currentInstallStartTime) / 3000f)).coerceAtMost(0.95f)
-                    } else {
-                        currentInstallKey = null
-                    }
-
-                    if (background) {
-                        val isSameState = lastNotifiedEntity?.let { it::class == progress::class } == true
-                        val currentRequiresAnimation =
-                            canAnimate && progress is ProgressEntity.Installing && progress.writeProgress == null
-
-                        // Pack all context into a single consistent payload
-                        val payload = NotificationPayload(
-                            state = InstallState(
-                                progress = progress,
-                                background = true,
-                                isSameState = isSameState,
-                            ),
-                            settings = UserSettings(
-                                showDialog = settings.showDialog,
-                                preferSystemIcon = settings.preferSystemIcon,
-                                preferDynamicColor = settings.preferDynamicColor,
-                                miIslandOuterGlow = settings.miIslandOuterGlow,
-                            ),
-                            animation = AnimationContext(
-                                fakeItemProgress = fakeItemProgress,
-                            ),
-                        )
-
-                        // Delegate to the correct builder strategy
-                        val notification = activeBuilder.build(payload)
-
-                        setNotificationThrottled(
-                            notification,
-                            progress,
-                            settings.showMiIsland,
-                            settings.showMiIslandBlockingInterval,
-                            currentRequiresAnimation,
-                            settings.miIslandBypassRestriction,
-                        )
-
-                        val elapsedTime = System.currentTimeMillis() - sessionStartTime
-                        if (elapsedTime < MINIMUM_VISIBILITY_DURATION_MS && progress !is ProgressEntity.Finish &&
-                            progress !is ProgressEntity.InstallSuccess &&
-                            progress !is ProgressEntity.InstallCompleted
-                        ) {
-                            delay((MINIMUM_VISIBILITY_DURATION_MS - elapsedTime).milliseconds)
-                        }
-                    } else {
-                        setNotificationThrottled(
-                            notification = null,
-                            progress = progress,
-                            isMiIsland = false,
-                            blockInterval = settings.showMiIslandBlockingInterval,
-                        )
-                    }
-                }
+    private suspend fun delayForVisibility(progress: ProgressEntity) {
+        val elapsedTime = System.currentTimeMillis() - sessionStartTime
+        if (elapsedTime < MINIMUM_VISIBILITY_DURATION_MS && progress !is ProgressEntity.Finish &&
+            progress !is ProgressEntity.InstallSuccess && progress !is ProgressEntity.InstallCompleted
+        ) {
+            delay((MINIMUM_VISIBILITY_DURATION_MS - elapsedTime).milliseconds)
         }
     }
 
@@ -272,179 +199,89 @@ class SessionNotifierImpl(
         channels.forEach { notificationManager.createNotificationChannel(it) }
     }
 
-    @RequiresPermission(Manifest.permission.POST_NOTIFICATIONS)
-    private fun setNotificationThrottled(
-        notification: Notification?,
+    private fun notificationPayload(progress: ProgressEntity, settings: AppPreferences, animation: Float) = NotificationPayload(
+        state = InstallState(progress, isSameState = throttle.isSameStage(progress)),
+        settings = UserSettings(
+            showDialog = settings.showDialogWhenPressingNotification,
+            preferSystemIcon = settings.preferSystemIcon,
+            preferDynamicColor = settings.useDynColorFollowPkgIconForLiveActivity,
+            miIslandOuterGlow = settings.useMiIslandOuterGlow,
+        ),
+        animation = AnimationContext(animation),
+    )
+
+    @SuppressLint("MissingPermission")
+    private suspend fun postNotification(
+        builder: InstallerNotificationBuilder,
         progress: ProgressEntity,
-        isMiIsland: Boolean,
-        blockInterval: Int,
-        requiresAnimation: Boolean = false,
-        isBypassEnabled: Boolean = false,
+        settings: AppPreferences,
+        animation: Float,
     ) {
-        if (notification == null) {
-            setNotificationImmediate(null)
-            lastProgressValue = -1f
-            lastProgressClass = null
-            lastLogLine = null
-            lastNotifiedEntity = null
-            lastNotificationUpdateTime = 0
-            return
-        }
-
-        val currentTime = System.currentTimeMillis()
-        val timeSinceLastUpdate = currentTime - lastNotificationUpdateTime
-        val isCriticalState =
-            progress is ProgressEntity.InstallSuccess || progress is ProgressEntity.InstallFailed ||
-                progress is ProgressEntity.InstallCompleted ||
-                progress is ProgressEntity.InstallAnalysedSuccess ||
-                progress is ProgressEntity.InstallResolvedFailed ||
-                progress is ProgressEntity.InstallAnalysedFailed ||
-                progress is ProgressEntity.InstallWaitingUnknownSource
-        // A stage transition must be visible immediately. The interval throttle is only for
-        // repeated updates within the same stage; otherwise fast resolve -> analyse transitions
-        // can leave the notification showing the stale resolving state indefinitely.
-        val isStageChanged = lastProgressClass != progress::class
-        val isDataChanged = progress != lastNotifiedEntity
-
-        if (progress is ProgressEntity.InstallingModule) {
-            val currentLine = progress.output.lastOrNull()
-            if (currentLine != lastLogLine && timeSinceLastUpdate > NOTIFICATION_UPDATE_INTERVAL_MS) {
-                lastLogLine = currentLine
-                setNotificationImmediate(notification, isMiIsland, isBypassEnabled, blockInterval)
-                lastNotificationUpdateTime = currentTime
-            }
-            return
-        }
-
-        val currentProgress = when (progress) {
-            is ProgressEntity.InstallPreparing -> progress.progress
-            is ProgressEntity.Installing -> progress.overallProgress() ?: -1f
-            else -> -1f
-        }
-        val previousInstalling = lastNotifiedEntity as? ProgressEntity.Installing
-        val installingItemChanged =
-            progress is ProgressEntity.Installing &&
-                previousInstalling != null &&
-                (
-                    progress.current != previousInstalling.current ||
-                        progress.total != previousInstalling.total ||
-                        progress.appLabel != previousInstalling.appLabel
-                    )
-
-        val shouldUpdate = when {
-            isCriticalState -> isDataChanged
-
-            isStageChanged -> true
-
-            installingItemChanged -> true
-
-            timeSinceLastUpdate < NOTIFICATION_UPDATE_INTERVAL_MS -> false
-
-            progress is ProgressEntity.Installing && currentProgress >= 0f -> {
-                lastProgressValue < 0f ||
-                    currentProgress < lastProgressValue ||
-                    currentProgress - lastProgressValue >= PROGRESS_UPDATE_THRESHOLD ||
-                    currentProgress >= 0.99f
-            }
-
-            progress is ProgressEntity.Installing -> requiresAnimation
-
-            currentProgress < 0 -> true
-
-            else ->
-                currentProgress > lastProgressValue &&
-                    ((currentProgress - lastProgressValue) >= PROGRESS_UPDATE_THRESHOLD || currentProgress >= 0.99f)
-        }
-
-        if (shouldUpdate) {
-            setNotificationImmediate(notification, isMiIsland, isBypassEnabled, blockInterval)
-            lastNotificationUpdateTime = currentTime
-            if (currentProgress >= 0) lastProgressValue = currentProgress
-            lastProgressClass = progress::class
-            lastNotifiedEntity = progress
-        }
-    }
-
-    @RequiresPermission(Manifest.permission.POST_NOTIFICATIONS)
-    private fun setNotificationImmediate(
-        notification: Notification?,
-        isMiIsland: Boolean = false,
-        isBypassEnabled: Boolean = false,
-        blockInterval: Int = 100,
-    ) {
-        if (notification == null) {
-            notificationManager.cancel(notificationId)
+        val notification = builder.build(notificationPayload(progress, settings, animation)) ?: return clearNotification()
+        val style = if (builder is LegacyNotificationBuilder) NotificationStyle.STANDARD else settings.notificationStyle
+        val now = System.currentTimeMillis()
+        if (!throttle.shouldNotify(progress, style, now)) return
+        if (builder is MiIslandNotificationBuilder) {
+            notifyMiIsland(notification, settings)
         } else {
-            if (isMiIsland) {
-                notifyWithXiaomiMagic(notificationId, notification, isBypassEnabled, blockInterval)
-            } else {
-                notificationManager.notify(notificationId, notification)
-            }
+            notificationManager.notify(notificationId, notification)
         }
+        throttle.record(progress, now)
     }
 
-    @RequiresPermission(Manifest.permission.POST_NOTIFICATIONS)
-    private fun notifyWithXiaomiMagic(
-        notificationId: Int,
-        notification: Notification,
-        isBypassEnabled: Boolean,
-        blockInterval: Int,
-    ) {
-        val shouldExecuteMagic = isBypassEnabled && globalAuthorizer == Authorizer.Shizuku
-        val targetUid = xmsfUid
+    private fun clearNotification() {
+        throttle.clear()
+        notificationManager.cancel(notificationId)
+    }
 
-        if (!shouldExecuteMagic || targetUid == null) {
+    @SuppressLint("MissingPermission")
+    private fun notifyMiIsland(notification: Notification, settings: AppPreferences) {
+        val bypass = settings.useMiIslandBypassRestriction && settings.authorizer == Authorizer.Shizuku
+        val targetUid = if (bypass) xmsfUid else null
+        if (targetUid == null) {
             notificationManager.notify(notificationId, notification)
             return
         }
-
-        scope.launch(Dispatchers.IO) {
+        scope.launch {
             networkMutex.withLock {
-                try {
-                    appOps.setPackageNetworkingEnabled(authorizer = globalAuthorizer, uid = targetUid, enabled = false)
-                    isXiaomiNetworkBlocked = true
-                    notificationManager.notify(notificationId, notification)
-                    delay(blockInterval.toLong().milliseconds)
-                } catch (e: Exception) {
-                    Timber.e(e, "Xiaomi magic execution failed")
-                    // Fallback to notify normally if Shizuku magic fails, preventing silent UI failures
-                    notificationManager.notify(notificationId, notification)
-                } finally {
-                    withContext(NonCancellable) {
-                        // Only attempt to restore network if we successfully disabled it
-                        if (isXiaomiNetworkBlocked) {
-                            try {
-                                appOps.setPackageNetworkingEnabled(authorizer = globalAuthorizer, uid = targetUid, enabled = true)
-                            } catch (e: Exception) {
-                                // Catch exceptions during restoration to prevent unhandled crashes in finally block
-                                Timber.e(e, "Xiaomi magic network restoration failed")
-                            } finally {
-                                isXiaomiNetworkBlocked = false
-                            }
-                        }
-                    }
-                }
+                postWithXmsfBlocked(targetUid, settings.useMiIslandBlockingIntervalMs, notification)
             }
+        }
+    }
+
+    @SuppressLint("MissingPermission")
+    private suspend fun postWithXmsfBlocked(uid: Int, intervalMs: Int, notification: Notification) {
+        try {
+            appOps.setPackageNetworkingEnabled(globalAuthorizer, uid, enabled = false)
+            isXiaomiNetworkBlocked = true
+            notificationManager.notify(notificationId, notification)
+            delay(intervalMs.toLong().milliseconds)
+        } catch (e: Exception) {
+            Timber.e(e, "Mi Island notification bypass failed")
+            notificationManager.notify(notificationId, notification)
+        } finally {
+            withContext(NonCancellable) { restoreXmsfNetwork(uid) }
+        }
+    }
+
+    private suspend fun restoreXmsfNetwork(uid: Int) {
+        if (!isXiaomiNetworkBlocked) return
+        try {
+            appOps.setPackageNetworkingEnabled(globalAuthorizer, uid, enabled = true)
+        } catch (e: Exception) {
+            Timber.e(e, "Failed to restore XMSF networking")
+        } finally {
+            isXiaomiNetworkBlocked = false
         }
     }
 
     override suspend fun cleanup() {
         cancel()
-        scope.cancel() // Cancel the internal observer
+        scope.cancel()
         val targetUid = xmsfUid
         if (::globalAuthorizer.isInitialized && globalAuthorizer == Authorizer.Shizuku && targetUid != null) {
             withContext(Dispatchers.IO + NonCancellable) {
-                networkMutex.withLock {
-                    if (isXiaomiNetworkBlocked) {
-                        try {
-                            appOps.setPackageNetworkingEnabled(authorizer = globalAuthorizer, uid = targetUid, enabled = true)
-                        } catch (e: Exception) {
-                            Timber.e(e, "FATAL: Failed to restore network in cleanup")
-                        } finally {
-                            isXiaomiNetworkBlocked = false
-                        }
-                    }
-                }
+                networkMutex.withLock { restoreXmsfNetwork(targetUid) }
             }
         }
     }

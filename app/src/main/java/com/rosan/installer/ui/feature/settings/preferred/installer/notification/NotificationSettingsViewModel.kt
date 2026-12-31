@@ -18,8 +18,7 @@ class NotificationSettingsViewModel(appSettingsRepo: AppSettingsRepository, priv
 
     val state: StateFlow<NotificationSettingsState> = appSettingsRepo.preferencesFlow.map { prefs ->
         NotificationSettingsState(
-            showLiveActivity = prefs.showLiveActivity,
-            showMiIsland = prefs.useMiIsland,
+            currentStyle = prefs.notificationStyle,
             miIslandBypassRestriction = prefs.useMiIslandBypassRestriction,
             miIslandOuterGlow = prefs.useMiIslandOuterGlow,
             successAutoClearSeconds = prefs.notificationSuccessAutoClearSeconds,
@@ -35,22 +34,7 @@ class NotificationSettingsViewModel(appSettingsRepo: AppSettingsRepository, priv
     fun dispatch(action: NotificationSettingsAction) {
         when (action) {
             is NotificationSettingsAction.ChangeStyle -> viewModelScope.launch {
-                when (action.style) {
-                    NotificationStyle.STANDARD -> {
-                        updateSetting(BooleanSetting.ShowLiveActivity, false)
-                        updateSetting(BooleanSetting.ShowMiIsland, false)
-                    }
-
-                    NotificationStyle.LIVE_ACTIVITY -> {
-                        updateSetting(BooleanSetting.ShowLiveActivity, true)
-                        updateSetting(BooleanSetting.ShowMiIsland, false)
-                    }
-
-                    NotificationStyle.MI_ISLAND -> {
-                        updateSetting(BooleanSetting.ShowLiveActivity, false)
-                        updateSetting(BooleanSetting.ShowMiIsland, true)
-                    }
-                }
+                updateSetting(action.style)
             }
 
             is NotificationSettingsAction.ChangeAutoClearSeconds -> viewModelScope.launch {

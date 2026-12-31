@@ -10,6 +10,7 @@ import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import com.rosan.installer.domain.settings.model.app.NamedPackage
 import com.rosan.installer.domain.settings.model.app.SharedUid
+import com.rosan.installer.domain.settings.model.preferences.NotificationStyle
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import kotlinx.serialization.json.Json
@@ -67,11 +68,11 @@ class AppDataStore(private val dataStore: DataStore<Preferences>, private val js
         val OPERATION_HISTORY_INDICATORS_ENABLED =
             register(booleanPreferencesKey("operation_history_indicators_enabled"), PreferenceValueType.BOOLEAN)
 
-        // Show Live Activity
+        // Notification styles
         val SHOW_LIVE_ACTIVITY = register(booleanPreferencesKey("show_live_activity"), PreferenceValueType.BOOLEAN)
-
-        // Show Mi Island
         val SHOW_MI_ISLAND = register(booleanPreferencesKey("show_mi_island"), PreferenceValueType.BOOLEAN)
+
+        // Island notification options
         val SHOW_MI_ISLAND_BYPASS_RESTRICTION =
             register(booleanPreferencesKey("show_mi_island_bypass_restriction"), PreferenceValueType.BOOLEAN)
         val SHOW_MI_ISLAND_OUTER_GLOW = register(booleanPreferencesKey("show_mi_island_outer_glow"), PreferenceValueType.BOOLEAN)
@@ -319,6 +320,13 @@ class AppDataStore(private val dataStore: DataStore<Preferences>, private val js
         } catch (e: Exception) {
             Timber.e(e, "Failed to synchronously decode SharedUid list. Returning default list.")
             default
+        }
+    }
+
+    suspend fun putNotificationStyle(style: NotificationStyle) {
+        dataStore.edit {
+            it[SHOW_LIVE_ACTIVITY] = style == NotificationStyle.LIVE_ACTIVITY
+            it[SHOW_MI_ISLAND] = style == NotificationStyle.MI_ISLAND
         }
     }
 

@@ -92,3 +92,6 @@ sealed interface ProgressEntity {
 
     data object UnarchiveFailed : ProgressEntity
 }
+
+internal val ProgressEntity.isSuccessfulInstall: Boolean
+    get() = this is ProgressEntity.InstallSuccess || (this is ProgressEntity.InstallCompleted && results.all { it.success })

@@ -17,3 +17,17 @@ interface SessionNotifier {
 
     suspend fun cleanup()
 }
+
+internal val ProgressEntity.isInstallPromptOrResult: Boolean
+    get() = when (this) {
+        ProgressEntity.InstallResolvedFailed,
+        ProgressEntity.InstallAnalysedFailed,
+        ProgressEntity.InstallAnalysedSuccess,
+        ProgressEntity.InstallWaitingUnknownSource,
+        ProgressEntity.InstallFailed,
+        ProgressEntity.InstallSuccess,
+        is ProgressEntity.InstallCompleted,
+        -> true
+
+        else -> false
+    }

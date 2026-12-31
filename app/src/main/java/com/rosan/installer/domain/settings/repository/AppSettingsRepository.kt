@@ -5,6 +5,7 @@ package com.rosan.installer.domain.settings.repository
 import com.rosan.installer.domain.settings.model.app.NamedPackage
 import com.rosan.installer.domain.settings.model.app.SharedUid
 import com.rosan.installer.domain.settings.model.preferences.AppPreferences
+import com.rosan.installer.domain.settings.model.preferences.NotificationStyle
 import com.rosan.installer.domain.settings.model.preferences.theme.UiFamily
 import kotlinx.coroutines.flow.Flow
 
@@ -49,8 +50,6 @@ enum class BooleanSetting {
     UiUseAppleFloatingBar,
     UiDynColorFollowPkgIcon,
     LiveActivityDynColorFollowPkgIcon,
-    ShowLiveActivity,
-    ShowMiIsland,
     ShowMiIslandBypassRestriction,
     ShowMiIslandOuterGlow,
     AlwaysUseRootInSystem,
@@ -135,6 +134,8 @@ interface AppSettingsRepository {
     fun getSharedUidList(setting: SharedUidListSetting, default: List<SharedUid> = emptyList()): Flow<List<SharedUid>>
 
     suspend fun updateUninstallFlags(transform: (Int) -> Int)
+
+    suspend fun putNotificationStyle(style: NotificationStyle)
 
     suspend fun putUiFamily(family: UiFamily)
 }

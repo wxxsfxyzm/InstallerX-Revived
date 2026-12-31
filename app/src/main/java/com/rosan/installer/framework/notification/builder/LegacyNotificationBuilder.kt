@@ -7,12 +7,14 @@ import android.content.Context
 import androidx.core.app.NotificationCompat
 import com.rosan.installer.R
 import com.rosan.installer.domain.engine.model.packageinfo.getInfo
-import com.rosan.installer.domain.engine.model.source.DataType
+import com.rosan.installer.domain.notification.isInstallPromptOrResult
 import com.rosan.installer.domain.session.model.ProgressEntity
 import com.rosan.installer.domain.session.repository.InstallerSessionRepository
-import com.rosan.installer.domain.settings.model.config.InstallMode
 import com.rosan.installer.framework.notification.NotificationHelper
 import com.rosan.installer.util.getErrorMessage
+
+internal val ProgressEntity.standardNotificationChannel: NotificationHelper.Channel
+    get() = if (isInstallPromptOrResult) NotificationHelper.Channel.InstallerChannel else NotificationHelper.Channel.InstallerProgressChannel
 
 class LegacyNotificationBuilder(
     private val context: Context,
@@ -29,7 +31,7 @@ class LegacyNotificationBuilder(
             return null
         }
 
-        val builder = createBaseBuilder(progress, payload.state.background, payload.settings.showDialog)
+        val builder = createBaseBuilder(progress, payload.settings.showDialog)
         val preferSystemIcon = payload.settings.preferSystemIcon
 
         return when (progress) {
@@ -51,56 +53,8 @@ class LegacyNotificationBuilder(
         }
     }
 
-    private fun createBaseBuilder(
-        progress: ProgressEntity,
-        background: Boolean,
-        showDialog: Boolean,
-    ): NotificationCompat.Builder {
-        val isWorking =
-            progress is ProgressEntity.Ready || progress is ProgressEntity.InstallResolving ||
-                progress is ProgressEntity.InstallResolveSuccess ||
-                progress is ProgressEntity.InstallAnalysing ||
-                progress is ProgressEntity.InstallAnalysedSuccess ||
-                progress is ProgressEntity.Installing ||
-                progress is ProgressEntity.InstallingModule ||
-                progress is ProgressEntity.InstallSuccess ||
-                progress is ProgressEntity.InstallCompleted
-        val isImportance =
-            progress is ProgressEntity.InstallResolvedFailed || progress is ProgressEntity.InstallAnalysedFailed ||
-                progress is ProgressEntity.InstallAnalysedSuccess ||
-                progress is ProgressEntity.InstallWaitingUnknownSource ||
-                progress is ProgressEntity.InstallFailed ||
-                progress is ProgressEntity.InstallSuccess ||
-                progress is ProgressEntity.InstallCompleted
-
-        val channelEnum =
-            if (isImportance &&
-                background
-            ) {
-                NotificationHelper.Channel.InstallerChannel
-            } else {
-                NotificationHelper.Channel.InstallerProgressChannel
-            }
-        val icon = (if (isWorking) NotificationHelper.Icon.Working else NotificationHelper.Icon.Pausing).resId
-        val contentIntent =
-            if (session.config.installMode == InstallMode.Notification ||
-                session.config.installMode == InstallMode.AutoNotification
-            ) {
-                if (showDialog) helper.openIntent else null
-            } else {
-                helper.openIntent
-            }
-
-        val builder = NotificationCompat.Builder(context, channelEnum.value)
-            .setSmallIcon(
-                icon,
-            ).setContentIntent(contentIntent).setDeleteIntent(helper.finishIntent).setOnlyAlertOnce(true).setOngoing(true)
-
-        if (progress is ProgressEntity.InstallSuccess || progress is ProgressEntity.InstallFailed ||
-            progress is ProgressEntity.InstallCompleted
-        ) {
-            builder.setOngoing(false).setOnlyAlertOnce(false)
-        }
+    private fun createBaseBuilder(progress: ProgressEntity, showDialog: Boolean): NotificationCompat.Builder {
+        val builder = helper.createBaseBuilder(progress, progress.standardNotificationChannel, helper.contentIntent(showDialog))
 
         val legacyProgressValue = when (progress) {
             is ProgressEntity.InstallResolving -> 0
@@ -150,34 +104,19 @@ class LegacyNotificationBuilder(
         .addAction(0, context.getString(R.string.cancel), helper.finishIntent).build()
 
     private suspend fun onAnalysedSuccess(builder: NotificationCompat.Builder, preferSystemIcon: Boolean): Notification {
-        val allEntities = session.analysisResults.flatMap { it.appEntities }
-        val selectedApps = allEntities.map { it.app }
-        val hasComplexType = allEntities.any {
-            it.app.sourceType == DataType.MIXED_MODULE_APK ||
-                it.app.sourceType == DataType.MIXED_MODULE_ZIP
-        }
-        val isMultiPackage = selectedApps.groupBy { it.packageName }.size > 1
-
-        if (hasComplexType) {
-            return builder.setContentTitle(context.getString(R.string.installer_prepare_install))
-                .setContentText(context.getString(R.string.installer_mixed_module_apk_description_notification))
-                .setLargeIcon(
-                    helper.getLargeIconBitmap(preferSystemIcon),
-                ).addAction(0, context.getString(R.string.cancel), helper.finishIntent)
-                .build()
-        }
-        return if (isMultiPackage) {
+        val prompt = helper.installPrompt()
+        val descriptionRes = prompt.selectionDescriptionRes
+        if (descriptionRes != null) {
             builder.setContentTitle(context.getString(R.string.installer_prepare_install))
-                .setContentText(context.getString(R.string.installer_multi_apk_description_notification))
-                .addAction(0, context.getString(R.string.cancel), helper.finishIntent).build()
+                .setContentText(context.getString(descriptionRes))
+            if (prompt.isMixedModule) builder.setLargeIcon(helper.getLargeIconBitmap(preferSystemIcon))
         } else {
-            builder.setContentTitle(selectedApps.getInfo(context).title)
+            builder.setContentTitle(prompt.apps.getInfo(context).title)
                 .setContentText(context.getString(R.string.installer_prepare_type_unknown_confirm))
-                .setLargeIcon(
-                    helper.getLargeIconBitmap(preferSystemIcon),
-                ).addAction(0, context.getString(R.string.install), helper.installIntent)
-                .addAction(0, context.getString(R.string.cancel), helper.finishIntent).build()
+                .setLargeIcon(helper.getLargeIconBitmap(preferSystemIcon))
+                .addAction(0, context.getString(R.string.install), helper.installIntent)
         }
+        return builder.addAction(0, context.getString(R.string.cancel), helper.finishIntent).build()
     }
 
     private suspend fun onInstalling(
@@ -233,7 +172,7 @@ class LegacyNotificationBuilder(
             )
             .setLargeIcon(helper.getLargeIconBitmap(preferSystemIcon))
             .setOnlyAlertOnce(false)
-            .addAction(0, context.getString(R.string.suggestion_allow_unknown_source), helper.unknownSourceIntent)
+            .addAction(0, context.getString(R.string.suggestion_allow_unknown_source), helper.openIntent)
             .addAction(0, context.getString(R.string.cancel), helper.finishIntent)
     }
 
@@ -241,7 +180,7 @@ class LegacyNotificationBuilder(
         builder: NotificationCompat.Builder,
         preferSystemIcon: Boolean,
     ): NotificationCompat.Builder {
-        val info = session.analysisResults.flatMap { it.appEntities }.filter { it.selected }.map { it.app }.getInfo(context)
+        val info = helper.selectedApps().getInfo(context)
         val contentText = context.getString(R.string.installer_install_failed)
         return builder.setContentTitle(info.title).setContentText(contentText).setStyle(
             NotificationCompat.BigTextStyle().setBigContentTitle(
@@ -257,7 +196,7 @@ class LegacyNotificationBuilder(
         builder: NotificationCompat.Builder,
         preferSystemIcon: Boolean,
     ): NotificationCompat.Builder {
-        val entities = session.analysisResults.flatMap { it.appEntities }.filter { it.selected }.map { it.app }
+        val entities = helper.selectedApps()
         var newBuilder =
             builder.setContentTitle(
                 entities.getInfo(context).title,
@@ -272,18 +211,9 @@ class LegacyNotificationBuilder(
         builder: NotificationCompat.Builder,
         progress: ProgressEntity.InstallCompleted,
     ): NotificationCompat.Builder {
-        val successCount = progress.results.count { it.success }
-        val title =
-            if (successCount ==
-                progress.results.size
-            ) {
-                context.getString(R.string.installer_install_success)
-            } else {
-                "${context.getString(R.string.installer_install_success)}: $successCount/${progress.results.size}"
-            }
-        return builder.setContentTitle(
-            title,
-        ).setContentText(context.getString(R.string.installer_live_channel_short_text_success))
+        val text = helper.batchResultText(progress)
+        return builder.setContentTitle(text.title)
+            .setContentText(text.contentText)
             .addAction(0, context.getString(R.string.finish), helper.finishIntent)
     }
 }

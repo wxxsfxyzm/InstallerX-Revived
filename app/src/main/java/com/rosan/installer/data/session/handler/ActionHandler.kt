@@ -346,7 +346,6 @@ class ActionHandler(override val scope: CoroutineScope, override val session: In
         }
 
         if (session.config.installMode.isNotification) {
-            Timber.d("[id=$sessionId] Notification mode detected early. Switching to background.")
             session.background(true)
         }
 
@@ -1046,8 +1045,6 @@ class ActionHandler(override val scope: CoroutineScope, override val session: In
         operationSessionKey = session.id,
         onPlatformSessionActiveChanged = session::setPlatformSessionActive,
     )
-
-    private val InstallMode.isNotification get() = this == InstallMode.Notification || this == InstallMode.AutoNotification
 
     private companion object {
         const val INVALID_UID = -1
