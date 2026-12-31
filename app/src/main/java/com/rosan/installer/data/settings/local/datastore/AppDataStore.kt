@@ -68,11 +68,11 @@ class AppDataStore(private val dataStore: DataStore<Preferences>, private val js
         val OPERATION_HISTORY_INDICATORS_ENABLED =
             register(booleanPreferencesKey("operation_history_indicators_enabled"), PreferenceValueType.BOOLEAN)
 
-        // Notification styles
+        // Show Live Activity
         val SHOW_LIVE_ACTIVITY = register(booleanPreferencesKey("show_live_activity"), PreferenceValueType.BOOLEAN)
-        val SHOW_MI_ISLAND = register(booleanPreferencesKey("show_mi_island"), PreferenceValueType.BOOLEAN)
 
-        // Island notification options
+        // Show Mi Island
+        val SHOW_MI_ISLAND = register(booleanPreferencesKey("show_mi_island"), PreferenceValueType.BOOLEAN)
         val SHOW_MI_ISLAND_BYPASS_RESTRICTION =
             register(booleanPreferencesKey("show_mi_island_bypass_restriction"), PreferenceValueType.BOOLEAN)
         val SHOW_MI_ISLAND_OUTER_GLOW = register(booleanPreferencesKey("show_mi_island_outer_glow"), PreferenceValueType.BOOLEAN)
@@ -80,6 +80,11 @@ class AppDataStore(private val dataStore: DataStore<Preferences>, private val js
         // The duration to keep the network blocked to bypass Xiaomi's notification scanner
         val SHOW_MI_ISLAND_BLOCKING_INTERVAL_MS =
             register(intPreferencesKey("show_mi_island_blocking_interval"), PreferenceValueType.INT)
+
+        // Show vivo Atomic Island
+        val SHOW_VIVO_ISLAND = register(booleanPreferencesKey("show_vivo_island"), PreferenceValueType.BOOLEAN)
+        val SHOW_VIVO_ISLAND_BYPASS_RESTRICTION =
+            register(booleanPreferencesKey("show_vivo_island_bypass_restriction"), PreferenceValueType.BOOLEAN)
 
         // Use Biometric Auth Install
         val INSTALLER_REQUIRE_BIOMETRIC_AUTH =
@@ -327,6 +332,7 @@ class AppDataStore(private val dataStore: DataStore<Preferences>, private val js
         dataStore.edit {
             it[SHOW_LIVE_ACTIVITY] = style == NotificationStyle.LIVE_ACTIVITY
             it[SHOW_MI_ISLAND] = style == NotificationStyle.MI_ISLAND
+            it[SHOW_VIVO_ISLAND] = style == NotificationStyle.VIVO_ISLAND
         }
     }
 

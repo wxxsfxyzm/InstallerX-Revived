@@ -346,6 +346,7 @@ class ActionHandler(override val scope: CoroutineScope, override val session: In
         }
 
         if (session.config.installMode.isNotification) {
+            Timber.d("[id=$sessionId] Notification mode detected early. Switching to background.")
             session.background(true)
         }
 

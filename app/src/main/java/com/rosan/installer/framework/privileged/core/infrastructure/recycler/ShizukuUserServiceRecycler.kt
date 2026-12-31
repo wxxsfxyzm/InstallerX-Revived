@@ -51,7 +51,7 @@ class ShizukuUserServiceRecycler(
             }
         }
 
-        private val privileged = DefaultPrivilegedService.userService()
+        private val privileged = DefaultPrivilegedService.shizukuUserService()
 
         override fun destroy() {
             exitProcess(0)

@@ -39,6 +39,7 @@ class ProgressHandler(override val scope: CoroutineScope, override val session: 
         Timber.d("[id=${session.id}] onResolved called with success: $success")
         val installMode = session.config.installMode
         if (installMode.isNotification) {
+            Timber.d("[id=${session.id}] onResolved: Notification mode detected. Setting background(true).")
             session.background(true)
         }
         if (success) {
@@ -49,12 +50,21 @@ class ProgressHandler(override val scope: CoroutineScope, override val session: 
 
     private fun onAnalysedSuccess() {
         Timber.d("[id=${session.id}] onAnalysedSuccess called.")
-        if (!session.config.installMode.shouldAutoInstall(session.analysisResults.size)) return
+        val installMode = session.config.installMode
+        if (installMode != InstallMode.AutoDialog && installMode != InstallMode.AutoNotification) {
+            Timber
+                .d("[id=${session.id}] onAnalysedSuccess: Not an auto-install mode ($installMode). Doing nothing.")
+            return
+        }
+
+        val isSinglePackage = session.analysisResults.size == 1
+
+        if (!isSinglePackage) {
+            Timber.d("[id=${session.id}] onAnalysedSuccess: Not a single package install. Doing nothing.")
+            return
+        }
 
         Timber.d("[id=${session.id}] onAnalysedSuccess: Auto-install conditions met. Triggering install().")
         session.install(true)
     }
 }
-
-internal fun InstallMode.shouldAutoInstall(packageCount: Int): Boolean = packageCount == 1 &&
-    (this == InstallMode.AutoDialog || this == InstallMode.AutoNotification)

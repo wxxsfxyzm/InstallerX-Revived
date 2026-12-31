@@ -26,7 +26,7 @@ internal abstract class IslandNotificationBuilder(
         val shortText: String = title,
         val contentText: String = "",
         val isOngoing: Boolean = false,
-        val showAppIcon: Boolean = false,
+        val showAppIcon: Boolean = false, // Flag to determine whether to display the app icon or the default logo
         val actionsList: List<IslandAction> = emptyList(),
         val progressValue: Int? = null,
         val contentIntent: PendingIntent? = null,
@@ -53,7 +53,10 @@ internal abstract class IslandNotificationBuilder(
         val progress = payload.state.progress
         val content = contentFor(progress) ?: return null
         val intent = helper.contentIntent(payload.settings.showDialog)
-        // Switching channels between stages makes Mi Island flicker.
+        // Keep Xiaomi Island updates on one channel. Switching between the normal
+        // installer and progress channels causes MIUI's island renderer to rebuild
+        // the live notification between stages, which shows up as a flash or a
+        // short black gap.
         val builder = helper.createBaseBuilder(progress, NotificationHelper.Channel.InstallerLiveChannel, intent)
             .setContentTitle(content.title)
         if (content.contentText.isNotEmpty()) builder.setContentText(content.contentText)

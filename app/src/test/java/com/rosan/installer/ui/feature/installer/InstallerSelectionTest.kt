@@ -637,6 +637,7 @@ class InstallerSelectionTest {
             installerRequireBiometricAuth = com.rosan.installer.domain.settings.model.config.BiometricAuthMode.entries.first(),
             uninstallerRequireBiometricAuth = false,
             notificationStyle = NotificationStyle.STANDARD,
+            useVivoIslandBypassRestriction = false,
             useMiIslandBypassRestriction = false,
             useMiIslandOuterGlow = false,
             useMiIslandBlockingIntervalMs = 0,

@@ -38,6 +38,7 @@ data class AppPreferences(
     val installerRequireBiometricAuth: BiometricAuthMode,
     val uninstallerRequireBiometricAuth: Boolean,
     val notificationStyle: NotificationStyle,
+    val useVivoIslandBypassRestriction: Boolean,
     val useMiIslandBypassRestriction: Boolean,
     val useMiIslandOuterGlow: Boolean,
     val useMiIslandBlockingIntervalMs: Int,

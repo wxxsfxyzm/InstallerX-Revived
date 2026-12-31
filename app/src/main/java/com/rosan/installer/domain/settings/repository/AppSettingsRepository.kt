@@ -50,6 +50,7 @@ enum class BooleanSetting {
     UiUseAppleFloatingBar,
     UiDynColorFollowPkgIcon,
     LiveActivityDynColorFollowPkgIcon,
+    ShowVivoIslandBypassRestriction,
     ShowMiIslandBypassRestriction,
     ShowMiIslandOuterGlow,
     AlwaysUseRootInSystem,

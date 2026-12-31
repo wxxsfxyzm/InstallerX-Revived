@@ -11,5 +11,8 @@ interface AppOpsProvider {
 
     suspend fun setAdbVerifyEnabled(authorizer: Authorizer, customizeAuthorizer: String, enabled: Boolean)
 
+    /** A null authorizer only checks the existing scene, even for system apps. */
+    suspend fun ensureVivoIslandScene(registrationAuthorizer: Authorizer?): Boolean
+
     suspend fun setPackageNetworkingEnabled(authorizer: Authorizer, uid: Int, enabled: Boolean)
 }

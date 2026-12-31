@@ -2,7 +2,6 @@
 // Copyright (C) 2026 InstallerX Revived contributors
 package com.rosan.installer.ui.family.miuix.settings.preferred.installer.notification
 
-import android.os.Build
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
@@ -32,7 +31,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.rosan.installer.R
-import com.rosan.installer.domain.device.provider.DeviceCapabilityProvider
 import com.rosan.installer.domain.settings.model.preferences.NotificationStyle
 import com.rosan.installer.ui.family.miuix.widgets.InstallerMiuixBackButton
 import com.rosan.installer.ui.family.miuix.widgets.InstallerMiuixSpinnerPreference
@@ -40,13 +38,16 @@ import com.rosan.installer.ui.family.miuix.widgets.InstallerMiuixTopAppBar
 import com.rosan.installer.ui.family.miuix.widgets.installerMiuixTopBarScroll
 import com.rosan.installer.ui.feature.settings.preferred.installer.notification.NotificationSettingsAction
 import com.rosan.installer.ui.feature.settings.preferred.installer.notification.NotificationSettingsViewModel
+import com.rosan.installer.ui.feature.settings.preferred.installer.notification.labelRes
+import com.rosan.installer.ui.feature.settings.preferred.installer.notification.showVivoIslandBypass
+import com.rosan.installer.ui.feature.settings.preferred.installer.notification.vivoIslandBypassEnabled
+import com.rosan.installer.ui.feature.settings.preferred.installer.notification.vivoIslandBypassSummary
 import com.rosan.installer.ui.miuix.theme.rememberMiuixBlurBackdrop
 import com.rosan.installer.ui.miuix.widgets.InstallerMiuixBackdropSurface
 import com.rosan.installer.ui.miuix.widgets.MiuixIntNumberPickerWidget
 import com.rosan.installer.ui.miuix.widgets.MiuixSwitchWidget
 import com.rosan.installer.ui.navigation.LocalNavigator
 import org.koin.androidx.compose.koinViewModel
-import org.koin.compose.koinInject
 import top.yukonga.miuix.kmp.basic.Card
 import top.yukonga.miuix.kmp.basic.DropdownItem
 import top.yukonga.miuix.kmp.basic.MiuixScrollBehavior
@@ -58,43 +59,22 @@ import top.yukonga.miuix.kmp.utils.scrollEndHaptic
 fun MiuixNotificationSettingsPage(useBlur: Boolean, viewModel: NotificationSettingsViewModel = koinViewModel()) {
     val navigator = LocalNavigator.current
     val uiState by viewModel.state.collectAsStateWithLifecycle()
-    val capabilityProvider = koinInject<DeviceCapabilityProvider>()
 
     val scrollBehavior = MiuixScrollBehavior()
 
     val layoutDirection = LocalLayoutDirection.current
     val horizontalSafeInsets = WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal).asPaddingValues()
 
-    val isModernEligible = Build.VERSION.SDK_INT >= Build.VERSION_CODES.BAKLAVA
-    val isMiIslandSupported = capabilityProvider.isSupportMiIsland
+    val styleOptions = uiState.styleOptions
+    val styleNames = styleOptions.map { stringResource(it.labelRes) }
 
-    // Dynamically build dropdown options based on device capabilities
-    val styleOptions = remember(isModernEligible, isMiIslandSupported) {
-        val list = mutableListOf(NotificationStyle.STANDARD)
-        if (isModernEligible) list.add(NotificationStyle.LIVE_ACTIVITY)
-        if (isMiIslandSupported) list.add(NotificationStyle.MI_ISLAND)
-        list
-    }
-
-    val styleNames = styleOptions.map { style ->
-        when (style) {
-            NotificationStyle.STANDARD -> stringResource(R.string.notification_style_standard)
-            NotificationStyle.LIVE_ACTIVITY -> stringResource(R.string.notification_style_live_activity)
-            NotificationStyle.MI_ISLAND -> stringResource(R.string.notification_style_mi_island)
-        }
-    }
-
-    // Convert the string list to DropdownItem list for WindowSpinnerPreference
+    // Convert the string list to DropdownItem list for InstallerMiuixSpinnerPreference
     val spinnerEntries = remember(styleNames) {
         styleNames.map { DropdownItem(title = it) }
     }
 
-    val activeStyle = if (styleOptions.contains(uiState.currentStyle)) {
-        uiState.currentStyle
-    } else {
-        NotificationStyle.STANDARD
-    }
-    val selectedIndex = styleOptions.indexOf(activeStyle).coerceAtLeast(0)
+    val selectedIndex = uiState.selectedIndex
+    val selectedStyle = uiState.selectedStyle
 
     val topBarBackdrop = rememberMiuixBlurBackdrop(useBlur)
 
@@ -136,13 +116,13 @@ fun MiuixNotificationSettingsPage(useBlur: Boolean, viewModel: NotificationSetti
                             .padding(bottom = 12.dp),
                     ) {
                         // 1. Notification style dropdown
-                        val isStyleSelectionEnabled = isModernEligible || isMiIslandSupported
+                        val isStyleSelectionEnabled = styleOptions.size > 1
 
                         InstallerMiuixSpinnerPreference(
                             title = stringResource(R.string.notification_style),
                             // Show "unsupported" only if no advanced styles are available
                             summary = if (isStyleSelectionEnabled) {
-                                styleNames.getOrNull(selectedIndex) ?: ""
+                                styleNames[selectedIndex]
                             } else {
                                 stringResource(R.string.notification_style_unsupported_desc)
                             },
@@ -150,13 +130,28 @@ fun MiuixNotificationSettingsPage(useBlur: Boolean, viewModel: NotificationSetti
                             items = spinnerEntries,
                             selectedIndex = selectedIndex,
                             onSelectedIndexChange = { index ->
-                                val selectedStyle = styleOptions[index]
-                                viewModel.dispatch(NotificationSettingsAction.ChangeStyle(selectedStyle))
+                                viewModel.dispatch(NotificationSettingsAction.ChangeStyle(styleOptions[index]))
                             },
                         )
-                        // 2. Mi Island bypass restriction (animated visibility)
+
+                        // 2. vivo Atomic Island bypass restriction (animated visibility)
                         AnimatedVisibility(
-                            visible = activeStyle == NotificationStyle.MI_ISLAND,
+                            visible = uiState.showVivoIslandBypass,
+                            enter = fadeIn() + expandVertically(),
+                            exit = fadeOut() + shrinkVertically(),
+                        ) {
+                            MiuixSwitchWidget(
+                                title = stringResource(R.string.lab_vivo_island_bypass_restriction),
+                                description = stringResource(uiState.vivoIslandBypassSummary),
+                                checked = uiState.vivoIslandBypassRestriction,
+                                enabled = uiState.vivoIslandBypassEnabled,
+                                onCheckedChange = { viewModel.dispatch(NotificationSettingsAction.ChangeVivoIslandBypassRestriction(it)) },
+                            )
+                        }
+
+                        // 3. Mi Island bypass restriction (animated visibility)
+                        AnimatedVisibility(
+                            visible = selectedStyle == NotificationStyle.MI_ISLAND,
                             enter = fadeIn() + expandVertically(),
                             exit = fadeOut() + shrinkVertically(),
                         ) {
@@ -169,9 +164,9 @@ fun MiuixNotificationSettingsPage(useBlur: Boolean, viewModel: NotificationSetti
                                 },
                             )
                         }
-                        // 3. Mi Island network blocking duration (animated visibility)
+                        // 4. Mi Island network blocking duration (animated visibility)
                         AnimatedVisibility(
-                            visible = activeStyle == NotificationStyle.MI_ISLAND && uiState.miIslandBypassRestriction,
+                            visible = selectedStyle == NotificationStyle.MI_ISLAND && uiState.miIslandBypassRestriction,
                             enter = fadeIn() + expandVertically(),
                             exit = fadeOut() + shrinkVertically(),
                         ) {
@@ -185,9 +180,9 @@ fun MiuixNotificationSettingsPage(useBlur: Boolean, viewModel: NotificationSetti
                                 viewModel.dispatch(NotificationSettingsAction.ChangeMiIslandBlockingInterval(it))
                             }
                         }
-                        // 4. Mi Island outer glow (animated visibility)
+                        // 5. Mi Island outer glow (animated visibility)
                         AnimatedVisibility(
-                            visible = activeStyle == NotificationStyle.MI_ISLAND,
+                            visible = selectedStyle == NotificationStyle.MI_ISLAND,
                             enter = fadeIn() + expandVertically(),
                             exit = fadeOut() + shrinkVertically(),
                         ) {
@@ -209,7 +204,7 @@ fun MiuixNotificationSettingsPage(useBlur: Boolean, viewModel: NotificationSetti
                             .padding(horizontal = 12.dp)
                             .padding(bottom = 12.dp),
                     ) {
-                        // 3. Show dialog when pressing notification
+                        // 6. Show dialog when pressing notification
                         MiuixSwitchWidget(
                             title = stringResource(id = R.string.show_dialog_when_pressing_notification),
                             description = stringResource(id = R.string.change_notification_touch_behavior),
@@ -219,7 +214,7 @@ fun MiuixNotificationSettingsPage(useBlur: Boolean, viewModel: NotificationSetti
                             },
                         )
 
-                        // 4. Auto-clear success notification time
+                        // 7. Auto-clear success notification time
                         MiuixAutoClearNotificationTimeWidget(
                             currentValue = uiState.successAutoClearSeconds,
                             onValueChange = { seconds ->

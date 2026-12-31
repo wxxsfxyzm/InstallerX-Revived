@@ -10,6 +10,7 @@ import android.os.Build
 import androidx.core.app.NotificationChannelCompat
 import androidx.core.app.NotificationManagerCompat
 import com.rosan.installer.R
+import com.rosan.installer.domain.device.provider.DeviceCapabilityProvider
 import com.rosan.installer.domain.engine.usecase.GetAppIconUseCase
 import com.rosan.installer.domain.notification.SessionNotifier
 import com.rosan.installer.domain.privileged.provider.AppOpsProvider
@@ -26,9 +27,12 @@ import com.rosan.installer.framework.notification.builder.LegacyNotificationBuil
 import com.rosan.installer.framework.notification.builder.MiIslandNotificationBuilder
 import com.rosan.installer.framework.notification.builder.ModernNotificationBuilder
 import com.rosan.installer.framework.notification.builder.NotificationPayload
+import com.rosan.installer.framework.notification.builder.SUPERX_OPERATION
+import com.rosan.installer.framework.notification.builder.SuperXNotificationBuilder
 import com.rosan.installer.framework.notification.builder.UserSettings
 import com.rosan.installer.util.toast
 import kotlin.time.Duration.Companion.milliseconds
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.NonCancellable
@@ -51,6 +55,7 @@ class SessionNotifierImpl(
     private val context: Context,
     private val session: InstallerSessionRepository,
     private val appSettingsRepo: AppSettingsRepository,
+    private val capabilityProvider: DeviceCapabilityProvider,
     private val appOps: AppOpsProvider,
     getAppIcon: GetAppIconUseCase,
 ) : SessionNotifier {
@@ -58,6 +63,7 @@ class SessionNotifierImpl(
     private companion object {
         const val MINIMUM_VISIBILITY_DURATION_MS = 400L
         const val XMSF_PACKAGE_NAME = "com.xiaomi.xmsf"
+        const val SUPERX_TAG = "VIVO_SUPERX_TAG"
     }
 
     private val notificationManager = NotificationManagerCompat.from(context)
@@ -69,10 +75,16 @@ class SessionNotifierImpl(
     private var isObserving = false
     private var sessionStartTime: Long = 0L
 
+    // Throttling state
     private val throttle = NotificationThrottle()
     private var currentInstallKey: String? = null
     private var currentInstallStartTime: Long = 0L
 
+    private val notificationLock = Any()
+    private var activeSuperXNotification: Notification? = null
+    private var cancelled = false
+
+    // Mi island magic
     private lateinit var globalAuthorizer: Authorizer
     private val networkMutex = Mutex()
     private var isXiaomiNetworkBlocked = false
@@ -84,7 +96,9 @@ class SessionNotifierImpl(
         }
     }
 
+    // Delegated Builders utilizing the Strategy Interface
     private val helper by lazy { NotificationHelper(context, session, getAppIcon) }
+    private val standardBuilder by lazy { LegacyNotificationBuilder(context, session, helper) }
 
     override fun updateState(progress: ProgressEntity, background: Boolean) {
         stateFlow.value = Pair(progress, background)
@@ -99,6 +113,10 @@ class SessionNotifierImpl(
     }
 
     override fun cancel() {
+        synchronized(notificationLock) {
+            cancelled = true
+            clearSuperXNotificationLocked()
+        }
         notificationManager.cancel(notificationId)
     }
 
@@ -108,19 +126,31 @@ class SessionNotifierImpl(
             val settings = appSettingsRepo.preferencesFlow.first()
             globalAuthorizer = settings.authorizer
             createNotificationChannels()
-            observeNotifications(settings, notificationBuilder(settings))
+            val builder = notificationBuilder(settings)
+            if (builder !is SuperXNotificationBuilder && stateFlow.value?.second == true) {
+                synchronized(notificationLock) { clearSuperXNotificationLocked() }
+            }
+            observeNotifications(settings, builder)
         }
     }
 
     private fun notificationBuilder(settings: AppPreferences): InstallerNotificationBuilder = when (settings.notificationStyle) {
-        NotificationStyle.STANDARD -> LegacyNotificationBuilder(context, session, helper)
+        NotificationStyle.STANDARD -> standardBuilder
 
         NotificationStyle.MI_ISLAND -> MiIslandNotificationBuilder(context, session, helper)
 
         NotificationStyle.LIVE_ACTIVITY -> if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.BAKLAVA) {
             ModernNotificationBuilder(context, session, helper)
         } else {
-            LegacyNotificationBuilder(context, session, helper)
+            standardBuilder
+        }
+
+        NotificationStyle.VIVO_ISLAND -> if (capabilityProvider.isSupportVivoIsland) {
+            val registrationAuthorizer = settings.authorizer.takeIf { settings.useVivoIslandBypassRestriction }
+            SuperXNotificationBuilder(context, session, helper, registrationAuthorizer)
+        } else {
+            Timber.w("vivo Atomic Island is unavailable")
+            standardBuilder
         }
     }
 
@@ -140,6 +170,7 @@ class SessionNotifierImpl(
 
     private suspend fun observeNotifications(settings: AppPreferences, builder: InstallerNotificationBuilder) {
         notificationUpdates(builder).collect { (progress, background) ->
+            // UI Animation logic extracted from data layer
             val animation = if (builder is ModernNotificationBuilder) animatedProgress(progress) else 0f
             if (!background) {
                 clearNotification()
@@ -217,21 +248,106 @@ class SessionNotifierImpl(
         settings: AppPreferences,
         animation: Float,
     ) {
-        val notification = builder.build(notificationPayload(progress, settings, animation)) ?: return clearNotification()
+        // Pack all context into a single consistent payload
+        val payload = notificationPayload(progress, settings, animation)
+
+        // Delegate to the correct builder strategy
+        if (builder is SuperXNotificationBuilder) return postSuperX(builder, payload)
+
+        val notification = builder.build(payload) ?: return clearNotification()
         val style = if (builder is LegacyNotificationBuilder) NotificationStyle.STANDARD else settings.notificationStyle
+        notifyIfDue(progress, style) {
+            if (builder is MiIslandNotificationBuilder) {
+                notifyMiIsland(notification, settings)
+            } else {
+                notificationManager.notify(notificationId, notification)
+            }
+        }
+    }
+
+    private inline fun notifyIfDue(progress: ProgressEntity, style: NotificationStyle, post: () -> Unit) {
         val now = System.currentTimeMillis()
         if (!throttle.shouldNotify(progress, style, now)) return
-        if (builder is MiIslandNotificationBuilder) {
-            notifyMiIsland(notification, settings)
-        } else {
-            notificationManager.notify(notificationId, notification)
-        }
+        post()
         throttle.record(progress, now)
+    }
+
+    @SuppressLint("MissingPermission")
+    private suspend fun postSuperX(builder: SuperXNotificationBuilder, payload: NotificationPayload) {
+        val progress = payload.state.progress
+        try {
+            if (builder.canBuild(payload)) {
+                val prepared = prepareSuperXNotification(
+                    pending = progress,
+                    currentProgress = ::currentSuperXProgress,
+                    register = { builder.ensureSceneRegistered(appOps) },
+                    build = { builder.build(payload.withProgress(it)) ?: return clearNotification() },
+                )
+                if (prepared != null) {
+                    val (latest, card) = prepared
+                    return notifyIfCurrent(latest, NotificationStyle.VIVO_ISLAND) { sendSuperXLocked(card) }
+                }
+            }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Timber.w(e, "SuperX failed, using a standard notification")
+        }
+        val latest = currentSuperXProgress()?.takeIf { progress.matchesNotificationStage(it) } ?: return
+        val fallback = standardBuilder.build(payload.withProgress(latest)) ?: return clearNotification()
+        notifyIfCurrent(latest, NotificationStyle.STANDARD) {
+            clearSuperXNotificationLocked()
+            notificationManager.notify(notificationId, fallback)
+        }
+    }
+
+    private inline fun notifyIfCurrent(progress: ProgressEntity, style: NotificationStyle, post: () -> Unit) {
+        synchronized(notificationLock) {
+            if (progress.matchesNotificationStage(currentSuperXProgressLocked())) notifyIfDue(progress, style, post)
+        }
+    }
+
+    @SuppressLint("MissingPermission")
+    private fun sendSuperXLocked(notification: Notification) {
+        val isNew = activeSuperXNotification == null
+        if (isNew) notificationManager.cancel(notificationId)
+        notification.extras.putInt(SUPERX_OPERATION, if (isNew) 0 else 1)
+        notificationManager.notify(SUPERX_TAG, notificationId, notification)
+        activeSuperXNotification = notification
+    }
+
+    private fun currentSuperXProgress(): ProgressEntity? = synchronized(notificationLock) { currentSuperXProgressLocked() }
+
+    private fun currentSuperXProgressLocked(): ProgressEntity? {
+        val (current, background) = stateFlow.value ?: return null
+        if (!background || cancelled || session.closeRequested.value) return null
+        return current
     }
 
     private fun clearNotification() {
         throttle.clear()
+        synchronized(notificationLock) { clearSuperXNotificationLocked() }
         notificationManager.cancel(notificationId)
+    }
+
+    @SuppressLint("MissingPermission")
+    private fun clearSuperXNotificationLocked() {
+        activeSuperXNotification?.let { notification ->
+            try {
+                notification.extras.putInt(SUPERX_OPERATION, 2)
+                notificationManager.notify(SUPERX_TAG, notificationId, notification)
+            } catch (e: RuntimeException) {
+                Timber.w(e, "Unable to end the SuperX notification")
+            }
+        }
+        // A restored session keeps its notification ID but loses the cached card.
+        try {
+            notificationManager.cancel(SUPERX_TAG, notificationId)
+        } catch (e: RuntimeException) {
+            Timber.w(e, "Unable to cancel the SuperX notification")
+        } finally {
+            activeSuperXNotification = null
+        }
     }
 
     @SuppressLint("MissingPermission")
@@ -258,6 +374,7 @@ class SessionNotifierImpl(
             delay(intervalMs.toLong().milliseconds)
         } catch (e: Exception) {
             Timber.e(e, "Mi Island notification bypass failed")
+            // Fallback to notify normally if Shizuku magic fails, preventing silent UI failures
             notificationManager.notify(notificationId, notification)
         } finally {
             withContext(NonCancellable) { restoreXmsfNetwork(uid) }
@@ -265,10 +382,12 @@ class SessionNotifierImpl(
     }
 
     private suspend fun restoreXmsfNetwork(uid: Int) {
+        // Only attempt to restore network if we successfully disabled it
         if (!isXiaomiNetworkBlocked) return
         try {
             appOps.setPackageNetworkingEnabled(globalAuthorizer, uid, enabled = true)
         } catch (e: Exception) {
+            // Catch exceptions during restoration to prevent unhandled crashes in finally block
             Timber.e(e, "Failed to restore XMSF networking")
         } finally {
             isXiaomiNetworkBlocked = false
@@ -277,7 +396,7 @@ class SessionNotifierImpl(
 
     override suspend fun cleanup() {
         cancel()
-        scope.cancel()
+        scope.cancel() // Cancel the internal observer
         val targetUid = xmsfUid
         if (::globalAuthorizer.isInitialized && globalAuthorizer == Authorizer.Shizuku && targetUid != null) {
             withContext(Dispatchers.IO + NonCancellable) {
@@ -285,4 +404,26 @@ class SessionNotifierImpl(
             }
         }
     }
+}
+
+private fun NotificationPayload.withProgress(progress: ProgressEntity): NotificationPayload = if (state.progress == progress) {
+    this
+} else {
+    copy(state = state.copy(progress = progress))
+}
+
+internal inline fun <T : Any> prepareSuperXNotification(
+    pending: ProgressEntity,
+    currentProgress: () -> ProgressEntity?,
+    register: () -> Boolean,
+    build: (ProgressEntity) -> T,
+): Pair<ProgressEntity, T>? {
+    val card = build(pending)
+    if (!pending.matchesNotificationStage(currentProgress()) || !register()) return null
+
+    // Posting the pre-registration progress would throttle the final write update.
+    val latest = currentProgress() ?: return null
+    if (!pending.matchesNotificationStage(latest)) return null
+    val latestCard = if (latest == pending) card else build(latest)
+    return latest to latestCard
 }

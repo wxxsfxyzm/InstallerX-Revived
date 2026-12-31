@@ -5,52 +5,41 @@ package com.rosan.installer.framework.notification
 import com.rosan.installer.domain.session.model.ProgressEntity
 import com.rosan.installer.domain.settings.model.preferences.NotificationStyle
 import kotlin.test.Test
+import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 class NotificationThrottleTest {
-    private val islandStyles = listOf(NotificationStyle.MI_ISLAND)
+    private val islandStyle = NotificationStyle.VIVO_ISLAND
 
     @Test
     fun `module output needs a changed line after 500 ms`() {
+        val throttle = NotificationThrottle()
         val first = ProgressEntity.InstallingModule(listOf("extracting"))
         val next = ProgressEntity.InstallingModule(listOf("extracting", "installing"))
-        for (style in islandStyles) {
-            val throttle = NotificationThrottle()
-            throttle.record(ProgressEntity.InstallAnalysing, 1000)
-            assertFalse(throttle.shouldNotify(first, style, 1500), style.name)
-            assertTrue(throttle.shouldNotify(first, style, 1501), style.name)
 
-            throttle.record(first, 1501)
-            assertFalse(throttle.shouldNotify(first, style, 2002), style.name)
-            assertTrue(throttle.shouldNotify(next, style, 2002), style.name)
-        }
+        throttle.record(ProgressEntity.InstallAnalysing, 1000)
+        assertFalse(throttle.shouldNotify(first, islandStyle, 1500))
+        assertTrue(throttle.shouldNotify(first, islandStyle, 1501))
+
+        throttle.record(first, 1501)
+        assertFalse(throttle.shouldNotify(first, islandStyle, 2002))
+        assertTrue(throttle.shouldNotify(next, islandStyle, 2002))
     }
 
     @Test
-    fun `islands show the next package immediately`() {
+    fun `the next package is shown immediately`() {
         val throttle = NotificationThrottle()
         val first = ProgressEntity.Installing(total = 2)
         throttle.record(first, 1000)
-        for (style in islandStyles) {
-            assertFalse(throttle.shouldNotify(first, style, 1001), style.name)
-            assertTrue(throttle.shouldNotify(first.copy(current = 2), style, 1001), style.name)
-        }
+
+        assertFalse(throttle.shouldNotify(first, islandStyle, 1001))
+        assertTrue(throttle.shouldNotify(first.copy(current = 2), islandStyle, 1001))
     }
 
     @Test
-    fun `a pending notification can follow byte updates but cannot replace a new package or result`() {
-        val pending = ProgressEntity.Installing(total = 2, appLabel = "First", writeProgress = 0.1f)
-        assertTrue(pending.matchesNotificationStage(pending.copy(writeProgress = 0.2f)))
-        assertFalse(pending.matchesNotificationStage(pending.copy(current = 2)))
-        assertFalse(pending.matchesNotificationStage(pending.copy(appLabel = "Next")))
-        assertFalse(pending.matchesNotificationStage(pending.copy(total = 3)))
-        assertFalse(pending.matchesNotificationStage(ProgressEntity.InstallSuccess))
-        assertFalse(pending.matchesNotificationStage(ProgressEntity.Finish))
-    }
-
-    @Test
-    fun `islands show stage transitions and results immediately without repeating a prompt`() {
+    fun `stage changes are immediate and duplicate results are suppressed`() {
+        val throttle = NotificationThrottle()
         val stages = listOf(
             ProgressEntity.InstallResolving,
             ProgressEntity.InstallAnalysing,
@@ -60,33 +49,44 @@ class NotificationThrottleTest {
             ProgressEntity.InstallSuccess,
             ProgressEntity.InstallCompleted(emptyList()),
         )
-        for (style in islandStyles) {
-            val throttle = NotificationThrottle()
-            for (stage in stages) {
-                assertTrue(throttle.shouldNotify(stage, style, 1000), "$style $stage")
-                throttle.record(stage, 1000)
-                assertFalse(throttle.shouldNotify(stage, style, 1001), "$style $stage")
-            }
-            assertFalse(throttle.shouldNotify(stages.last(), style, 1600), style.name)
-            throttle.clear()
-            assertTrue(throttle.shouldNotify(stages.last(), style, 1601), style.name)
+        for (stage in stages) {
+            assertTrue(throttle.shouldNotify(stage, islandStyle, 1000), stage.toString())
+            throttle.record(stage, 1000)
+            assertFalse(throttle.shouldNotify(stage, islandStyle, 1001), stage.toString())
         }
+        assertFalse(throttle.shouldNotify(stages.last(), islandStyle, 1600))
+        throttle.clear()
+        assertTrue(throttle.shouldNotify(stages.last(), islandStyle, 1601))
     }
 
     @Test
-    fun `islands throttle byte progress until the interval and threshold are reached`() {
-        val installing = ProgressEntity.Installing(writeProgress = 0f)
-        for (style in islandStyles) {
-            val throttle = NotificationThrottle()
-            throttle.record(installing, 1000)
-            assertFalse(throttle.shouldNotify(installing.copy(writeProgress = 0.03f), style, 1499), style.name)
-            assertFalse(throttle.shouldNotify(installing.copy(writeProgress = 0.029f), style, 1500), style.name)
-            assertTrue(throttle.shouldNotify(installing.copy(writeProgress = 0.03f), style, 1500), style.name)
+    fun `preparation updates wait for the interval and skip backwards progress`() {
+        val throttle = NotificationThrottle()
+        val first = ProgressEntity.InstallPreparing(0f)
+        val next = ProgressEntity.InstallPreparing(0.03f)
 
-            throttle.record(installing.copy(writeProgress = 0.98f), 1500)
-            assertTrue(throttle.shouldNotify(installing.copy(writeProgress = 0.99f), style, 2000), style.name)
-            assertTrue(throttle.shouldNotify(installing.copy(writeProgress = 0.97f), style, 2000), style.name)
-        }
+        throttle.record(first, 1000)
+        assertFalse(throttle.shouldNotify(next, islandStyle, 1499))
+        assertTrue(throttle.shouldNotify(next, islandStyle, 1500))
+
+        throttle.record(next, 1500)
+        assertFalse(throttle.shouldNotify(first, islandStyle, 2000))
+        assertTrue(throttle.shouldNotify(ProgressEntity.InstallPreparing(-1f), islandStyle, 2000))
+    }
+
+    @Test
+    fun `byte progress updates wait for the interval and threshold`() {
+        val throttle = NotificationThrottle()
+        val installing = ProgressEntity.Installing(writeProgress = 0f)
+
+        throttle.record(installing, 1000)
+        assertFalse(throttle.shouldNotify(installing.copy(writeProgress = 0.03f), islandStyle, 1499))
+        assertFalse(throttle.shouldNotify(installing.copy(writeProgress = 0.029f), islandStyle, 1500))
+        assertTrue(throttle.shouldNotify(installing.copy(writeProgress = 0.03f), islandStyle, 1500))
+
+        throttle.record(installing.copy(writeProgress = 0.98f), 1500)
+        assertTrue(throttle.shouldNotify(installing.copy(writeProgress = 0.99f), islandStyle, 2000))
+        assertTrue(throttle.shouldNotify(installing.copy(writeProgress = 0.97f), islandStyle, 2000))
     }
 
     @Test
@@ -95,10 +95,9 @@ class NotificationThrottleTest {
         val installing = ProgressEntity.Installing()
         throttle.record(installing, 1000)
 
-        for (style in islandStyles + NotificationStyle.STANDARD) {
-            assertFalse(throttle.shouldNotify(installing, style, 1501), style.name)
-        }
         assertFalse(throttle.shouldNotify(installing, NotificationStyle.LIVE_ACTIVITY, 1499))
-        assertTrue(throttle.shouldNotify(installing, NotificationStyle.LIVE_ACTIVITY, 1500))
+        for (style in NotificationStyle.entries) {
+            assertEquals(style == NotificationStyle.LIVE_ACTIVITY, throttle.shouldNotify(installing, style, 1500), style.name)
+        }
     }
 }

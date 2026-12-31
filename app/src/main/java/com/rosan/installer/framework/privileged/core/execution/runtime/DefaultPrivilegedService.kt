@@ -5,6 +5,7 @@ package com.rosan.installer.framework.privileged.core.execution.runtime
 import android.annotation.SuppressLint
 import android.app.IActivityManager
 import android.app.IApplicationThread
+import android.app.NotificationManager
 import android.app.ProfilerInfo
 import android.content.ComponentName
 import android.content.ContentResolver
@@ -19,6 +20,7 @@ import android.content.pm.UserInfo
 import android.graphics.Bitmap
 import android.graphics.drawable.BitmapDrawable
 import android.net.IConnectivityManager
+import android.os.Binder
 import android.os.Build
 import android.os.Bundle
 import android.os.IBinder
@@ -29,11 +31,15 @@ import android.os.PatternMatcher
 import android.os.Process as AndroidProcess
 import android.os.RemoteException
 import android.os.ResultReceiver
+import android.os.SystemProperties
 import android.provider.Settings
 import androidx.annotation.RequiresApi
 import androidx.core.graphics.drawable.toBitmap
 import androidx.core.net.toUri
+import com.rosan.installer.BuildConfig
 import com.rosan.installer.ICommandOutputListener
+import com.rosan.installer.core.device.isVivoIslandRom
+import com.rosan.installer.core.device.vivoIslandScene
 import com.rosan.installer.core.reflection.ReflectionProvider
 import com.rosan.installer.core.reflection.getValue
 import com.rosan.installer.core.reflection.invoke
@@ -45,11 +51,14 @@ import java.io.File
 import java.io.IOException
 import java.nio.charset.StandardCharsets
 import org.koin.core.component.inject
+import org.lsposed.hiddenapibypass.HiddenApiBypass
 import timber.log.Timber
 
 @SuppressLint("PrivateApi")
-class DefaultPrivilegedService private constructor(private val runtime: PrivilegedRuntime) :
-    BasePrivilegedService(),
+class DefaultPrivilegedService private constructor(
+    private val runtime: PrivilegedRuntime,
+    private val isShizukuUserService: Boolean = false,
+) : BasePrivilegedService(),
     PrivilegedOperations {
     companion object {
         private const val TAG = "PrivilegedService"
@@ -59,6 +68,8 @@ class DefaultPrivilegedService private constructor(private val runtime: Privileg
         fun system() = DefaultPrivilegedService(PrivilegedRuntime.SystemApp)
 
         fun userService() = DefaultPrivilegedService(PrivilegedRuntime.UserService)
+
+        fun shizukuUserService() = DefaultPrivilegedService(PrivilegedRuntime.UserService, isShizukuUserService = true)
 
         fun shizukuHook() = DefaultPrivilegedService(PrivilegedRuntime.ShizukuHooked)
 
@@ -499,6 +510,24 @@ class DefaultPrivilegedService private constructor(private val runtime: Privileg
                 null
             }
         }
+
+    override fun registerVivoIslandScene(): Boolean {
+        val pkg = BuildConfig.APPLICATION_ID
+        val callerUid = Binder.getCallingUid()
+        if (!isVivoIslandRom(SystemProperties::get)) return false
+        if (callerUid != getApplicationInfo(pkg, 0, callerUid / 100000)?.uid) return false
+        // The app and the Root user service already initialize hidden API access at startup.
+        if (isShizukuUserService) {
+            HiddenApiBypass.addHiddenApiExemptions("Landroid/app/NotificationManager;->setSuperXInfosSceneList")
+        }
+        val notifications = context.getSystemService(NotificationManager::class.java) ?: return false
+        val type = NotificationManager::class.java
+        val list = List::class.java
+        val register = reflect.getMethod("setSuperXInfosSceneList", type, list, list, list, list) ?: return false
+        val enabled = listOf("true")
+        register.invoke(notifications, listOf(vivoIslandScene), enabled, listOf(pkg), enabled)
+        return true
+    }
 
     override fun parsePackageArchive(path: String): Bundle? {
         Timber.tag(TAG).d("parsePackageArchive: path=$path")

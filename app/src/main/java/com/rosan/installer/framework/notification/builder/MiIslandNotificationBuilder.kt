@@ -27,7 +27,7 @@ internal class MiIslandNotificationBuilder(
         val contentText = islandContent.contentText
         val shortText = islandContent.shortText.ifEmpty { title }
         val progress = payload.state.progress
-        val progressValue = islandContent.progressValue ?: -1
+        val progressValue = islandContent.progressValue ?: 0
         val isAutoMode = session.config.installMode == InstallMode.AutoNotification
 
         val lightLogoIcon = Icon.createWithResource(context, R.drawable.ic_notification_logo).setTint(Color.BLACK)
@@ -72,7 +72,7 @@ internal class MiIslandNotificationBuilder(
                         progressTextInfo {
                             progressInfo {
                                 isCCW = true
-                                this.progress = progressValue.coerceAtLeast(0)
+                                this.progress = progressValue
                             }
                             textInfo {
                                 this.title = shortText
@@ -111,7 +111,7 @@ internal class MiIslandNotificationBuilder(
                 // Use multiProgressInfo during the Preparing stage to avoid progressInfo parsing bugs
                 if (progress is ProgressEntity.InstallPreparing) {
                     multiProgressInfo {
-                        this.progress = progressValue.coerceAtLeast(0)
+                        this.progress = progressValue
                     }
                 }
             } else {

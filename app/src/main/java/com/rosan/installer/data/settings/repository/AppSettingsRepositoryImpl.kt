@@ -90,8 +90,10 @@ class AppSettingsRepositoryImpl(
             notificationStyle = when {
                 prefs[AppDataStore.SHOW_MI_ISLAND] == true -> NotificationStyle.MI_ISLAND
                 prefs[AppDataStore.SHOW_LIVE_ACTIVITY] == true -> NotificationStyle.LIVE_ACTIVITY
+                prefs[AppDataStore.SHOW_VIVO_ISLAND] == true -> NotificationStyle.VIVO_ISLAND
                 else -> NotificationStyle.STANDARD
             },
+            useVivoIslandBypassRestriction = prefs[AppDataStore.SHOW_VIVO_ISLAND_BYPASS_RESTRICTION] ?: false,
             useMiIslandBypassRestriction = prefs[AppDataStore.SHOW_MI_ISLAND_BYPASS_RESTRICTION] ?: false,
             useMiIslandOuterGlow = prefs[AppDataStore.SHOW_MI_ISLAND_OUTER_GLOW] ?: true,
             useMiIslandBlockingIntervalMs = prefs[AppDataStore.SHOW_MI_ISLAND_BLOCKING_INTERVAL_MS] ?: 100,
@@ -279,6 +281,8 @@ class AppSettingsRepositoryImpl(
         BooleanSetting.UiDynColorFollowPkgIcon -> AppDataStore.UI_DYN_COLOR_FOLLOW_PKG_ICON
 
         BooleanSetting.LiveActivityDynColorFollowPkgIcon -> AppDataStore.LIVE_ACTIVITY_DYN_COLOR_FOLLOW_PKG_ICON
+
+        BooleanSetting.ShowVivoIslandBypassRestriction -> AppDataStore.SHOW_VIVO_ISLAND_BYPASS_RESTRICTION
 
         BooleanSetting.ShowMiIslandBypassRestriction -> AppDataStore.SHOW_MI_ISLAND_BYPASS_RESTRICTION
 

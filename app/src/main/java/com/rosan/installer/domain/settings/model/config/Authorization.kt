@@ -21,3 +21,6 @@ enum class Authorizer(val value: String, @field:StringRes val displayNameRes: In
         fun fromValueOrDefault(value: String) = entries.find { it.value == value } ?: Global
     }
 }
+
+internal val Authorizer.supportsVivoIslandScene: Boolean
+    get() = this == Authorizer.Root || this == Authorizer.Shizuku

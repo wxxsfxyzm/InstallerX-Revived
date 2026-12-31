@@ -26,6 +26,9 @@ internal class NotificationThrottle {
         }
         if (progress.isInstallPromptOrResult) return progress != lastStage
         if (progress is ProgressEntity.Installing) return shouldUpdateInstall(progress, style, elapsed)
+        // A stage transition must be visible immediately. The interval throttle is only for
+        // repeated updates within the same stage; otherwise fast resolve -> analyse transitions
+        // can leave the notification showing the stale resolving state indefinitely.
         if (!isSameStage(progress)) return true
         if (elapsed < UPDATE_INTERVAL_MS) return false
         if (progress !is ProgressEntity.InstallPreparing) return true
