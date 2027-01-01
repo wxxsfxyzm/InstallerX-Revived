@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="warning">चेतावनी</string>
+    <string name="open_source_license">ओपन सोर्स लाइसेंस</string>
+    <string name="open_source_license_settings_description">थर्ड-पार्टी ओपन-सोर्स लाइब्रेरी और उनके लाइसेंस देखें</string>
+    <string name="back">वापस</string>
+    <string name="home">होम</string>
+    <string name="inactivate">निष्क्रिय करें</string>
+    <string name="activate">सक्रिय करें</string>
+    <string name="available">उपलब्ध</string>
+    <string name="unavailable">अनुपलब्ध</string>
+    <string name="running">चल रहा</string>
+    <string name="working_status_default_installer">डिफ़ॉल्ट इंस्टॉलर के रूप में कार्य कर रहा है</string>
+    <string name="working_status_not_default_installer">डिफ़ॉल्ट इंस्टॉलर के रूप में सेट नहीं किया गया</string>
+    <string name="working_status_default_installer_desc">यह ऐप अभी डिफ़ॉल्ट पैकेज इंस्टॉलर है</string>
+    <string name="working_status_system_installer">सिस्टम पैकेज इंस्टॉलर के रूप में काम कर रहा है</string>
+    <string name="working_status_system_installer_desc">ऐप सिस्टम पैकेज इंस्टॉलर के रूप में चल रहा है</string>
+    <string name="working_status_none_authorizer_desc">किसी विशेष अधिकार का उपयोग न करें; ऐप्स इंस्टॉल करने के लिए \'अज्ञात स्रोतों\' (Unknown Sources) से अनुमति आवश्यक है</string>
+    <string name="working_status_not_default_installer_click_details">विवरण देखने के लिए क्लिक करें</string>
+    <string name="working_status_default_installer_tip">अधिकांश इंस्टॉलेशन अनुरोधों को संभालने के लिए इस ऐप को डिफ़ॉल्ट पैकेज इंस्टॉलर के रूप में सेट करें। ध्यान दें कि निम्नलिखित मामलों में हस्तक्षेप नहीं किया जा सकता है:\n- OEM डिफ़ॉल्ट इंस्टॉलर को संशोधित करने पर प्रतिबंध लगाता है\n- आरंभकर्ता एक लक्ष्य घटक निर्दिष्ट करता है\n- आरंभकर्ता सत्र इंस्टॉलेशन का उपयोग करता है</string>
+    <string name="setting_lsposed_module_title">Xposed मॉड्यूल सक्षम</string>
+    <string name="setting_lsposed_module_desc">यदि आपने किसी तृतीय-पक्ष Xposed मॉड्यूल के माध्यम से डिफ़ॉल्ट इंस्टॉलर को जबरदस्ती चालू किया है, तो इसे सक्षम करें। इससे आंतरिक स्थिति जाँच बंद हो जाएगी, और होम पेज लगातार सक्रिय के रूप में प्रदर्शित होगा</string>
+    <string name="home_stat_authorizers">उपलब्ध विशेषाधिकार</string>
+    <string name="home_stat_profiles">प्रोफ़ाइल</string>
+    <string name="home_label_lsp_link">क्या आप कोई मॉड्यूल ढूंढ रहे हैं?</string>
+    <string name="shizuku_not_authorized">कृपया सुई या शिज़ुकु को एक्सेस करने की अनुमति दें</string>
+</resources>

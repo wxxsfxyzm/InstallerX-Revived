@@ -81,8 +81,8 @@
     <string name="installer_settings_auto_clear_success_notification_desc">インストール成功時に自動で通知を消去します</string>
     <string name="installer_settings_auto_clear_time_seconds_format">%d 秒</string>
     <string name="installer_settings_auto_clear_time_never">消去しない</string>
-    <string name="disable_adb_install_verify">ADB 検証を無効化</string>
-    <string name="disable_adb_install_verify_desc">ADB インストール検証を無効にします。インストール時にスキャンが実行される一部のシステムで役立ちます（Play プロテクト）</string>
+    <string name="disable_adb_install_verify">ADB インストール検証を無効化</string>
+    <string name="disable_adb_install_verify_desc">ADB 経由でインストールされたアプリに対するシステムのスキャン（Play プロテクトなど）を防ぎます。一部のシステムで機能します</string>
     <string name="basic">基本</string>
     <string name="disable_adb_install_verify_not_support_dhizuku_desc">Dhizuku は対応していません</string>
     <string name="disable_adb_install_verify_failed">ADB インストール検証を無効にできませんでした</string>
@@ -1013,7 +1013,7 @@
     <string name="config_scan_bundle_architectures">分割パッケージのアーキテクチャを分析</string>
     <string name="config_scan_bundle_architectures_desc">APKM、XAPK、APKS ファイル内の APK をスキャンします。圧縮された APK を含む大容量ファイルの場合、分析に時間がかかることがあります。この機能を無効にすると、アーキテクチャ情報が欠落したり、不完全になったりする場合があります。</string>
     <string name="tag_arch_universal">マルチ ABI</string>
-    <string name="tag_arch_none">ネイティブ コードなし</string>
+    <string name="tag_arch_none">ネイティブ ライブラリなし</string>
     <string name="installer_prepare_arch_info">ネイティブ ライブラリ: %1$s</string>
     <string name="installer_prepare_arch_none_notice">このパッケージにはネイティブ ライブラリが含まれていないため、特定の CPU アーキテクチャに依存しません。</string>
     <string name="installer_prepare_arch_changed_notice">インストール済みのアプリは %1$s で動作していますが、該当するアーキテクチャが含まれていません。今回のアップデート後、アーキテクチャが変更されます。</string>
@@ -1025,4 +1025,9 @@
     <string name="permission_added">追加</string>
     <string name="permission_added_dangerous">追加、危険</string>
     <string name="permission_removed">削除</string>
+    <string name="installer_select_all">すべて選択</string>
+    <string name="installer_deselect_all">すべて選択解除</string>
+    <string name="lab_interface">インターフェース</string>
+    <string name="lab_translucent_install_sheet">半透明のインストール シート</string>
+    <string name="lab_translucent_install_sheet_desc">シートの背後にある画面をぼかします。ぼかし効果が有効になっており、システムが対応している必要があります。</string>
 </resources>
