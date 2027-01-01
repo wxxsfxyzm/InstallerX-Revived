@@ -62,8 +62,8 @@
     <string name="theme_settings_package_icons">Sumber paket ikon</string>
     <string name="theme_settings_prefer_system_icon">Lebih suka ikon sistem untuk aplikasi yang akan diinstal</string>
     <string name="theme_settings_prefer_system_icon_desc">Mencoba mendapatkan ikon dari sistem, berguna saat menggunakan paket ikon. Nonaktifkan untuk menampilkan ikon dari paket pemasangan</string>
-    <string name="disable_adb_install_verify_desc">Nonaktifkan verifikasi pemasangan ADB, berguna pada beberapa sistem dimana pemasangan akan memicu pemindaian (Play Protect)</string>
-    <string name="disable_adb_install_verify_not_support_dhizuku_desc">Tidak mendukung Dhizuku</string>
+    <string name="disable_adb_install_verify_desc">Mencegah sistem memindai aplikasi yang dipasang melalui ADB (seperti Play Protect). Berfungsi di beberapa sistem</string>
+    <string name="disable_adb_install_verify_not_support_dhizuku_desc">Tidak didukung dengan Dhizuku</string>
     <string name="disable_adb_install_verify_failed">Tidak dapat menonaktifkan verifikasi pemasangan ADB</string>
     <string name="ignore_battery_optimizations">Abaikan Optimasi Baterai</string>
     <string name="ignore_battery_optimizations_desc">Berguna pada ROM dengan kebijakan latar belakang yang ketat. Jika pemberutahuan macet, cobalah mengabaikan optimasi baterai</string>
@@ -81,7 +81,7 @@
     <string name="installer_settings_auto_clear_time_never">Tidak pernah</string>
     <string name="installer_settings_auto_clear_time_seconds_format">%d detik</string>
     <string name="basic">Dasar</string>
-    <string name="disable_adb_install_verify">Nonaktifkan Verifikasi ADB</string>
+    <string name="disable_adb_install_verify">Nonaktifkan verifikasi instalasi ADB</string>
     <string name="lock_default_installer">Atur sebagai pemasang bawaan</string>
     <string name="lock_default_installer_desc">Atur InstallerX Revived sebagai aplikasi bawaan untuk memasang segala APK</string>
     <string name="lock_default_installer_success">Berhasil diatur sebagai pemasang bawaan</string>
@@ -379,7 +379,7 @@
     <string name="exception_install_parse_failed_unexpected_exception">Penguraian Gagal</string>
     <string name="exception_install_parse_failed_no_certificates">Sertifikat hilang</string>
     <string name="exception_install_parse_failed_skipped">Paket tersebut dilewati dan sebaiknya diabaikan</string>
-    <string name="exception_install_failed_user_restricted">Instalasi melalui USB dibatasi oleh sistem, harap aktifkan</string>
+    <string name="exception_install_failed_user_restricted">Instalasi diblokir oleh sistem</string>
     <string name="exception_uninstall_failed_hyperos_system_app">HyperOS tidak mengizinkan penghapusan instalasi aplikasi ini!</string>
     <string name="exception_uninstall_failed_internal_error">Kesalahan internal Pengelola Paket</string>
     <string name="exception_uninstall_failed_aborted">Penghapusan instalasi dibatalkan oleh pengguna</string>
@@ -1013,8 +1013,21 @@
     <string name="config_scan_bundle_architectures">Analisis arsitektur paket split</string>
     <string name="config_scan_bundle_architectures_desc">Pindai APK di dalam file APKM, XAPK, dan APKS. File besar dengan APK terkompresi mungkin membutuhkan waktu analisis lebih lama. Jika dinonaktifkan, informasi arsitektur mungkin tidak ada atau tidak lengkap.</string>
     <string name="tag_arch_universal">Multi-ABI</string>
-    <string name="tag_arch_none">Tanpa kode native</string>
+    <string name="tag_arch_none">Tidak ada native libs</string>
     <string name="installer_prepare_arch_info">Pustaka native: %1$s</string>
     <string name="installer_prepare_arch_none_notice">Paket ini tidak berisi pustaka native, sehingga tidak terikat pada arsitektur CPU tertentu.</string>
     <string name="installer_prepare_arch_changed_notice">Aplikasi yang terpasang berjalan dengan %1$s, yang tidak disertakan dalam paket ini. Arsitektur akan berubah setelah pembaruan ini.</string>
+    <string name="permission_list_added">%1$d ditambahkan</string>
+    <string name="permission_list_removed">%1$d dihapus</string>
+    <string name="permission_list_changed">%1$d ditambahkan, %2$d dihapus</string>
+    <string name="permission_added">Ditambahkan</string>
+    <string name="permission_added_dangerous">Ditambahkan, berbahaya</string>
+    <string name="permission_removed">Dihapus</string>
+    <string name="installer_select_all">Pilih semua</string>
+    <string name="installer_deselect_all">Batalkan semua pilihan</string>
+    <string name="lab_interface">Antarmuka</string>
+    <string name="lab_translucent_install_sheet">Lembar instalasi transparan</string>
+    <string name="lab_translucent_install_sheet_desc">Mengaburkan layar di belakang lembar instalasi. Memerlukan blur yang diaktifkan dan didukung oleh sistem.</string>
+    <string name="analyzer_settings">Pengaturan Analyzer</string>
+    <string name="analyzer_settings_desc">Pilih apa yang akan diperiksa dan ditampilkan saat menganalisis paket</string>
 </resources>

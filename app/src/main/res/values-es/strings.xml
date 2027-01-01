@@ -26,8 +26,8 @@
     <string name="installer_settings_global_installer">Global</string>
     <string name="installer_settings_dialog_mode_options">Opciones de diálogo</string>
     <string name="basic">Básico</string>
-    <string name="disable_adb_install_verify">Desactivar verificación ADB</string>
-    <string name="disable_adb_install_verify_desc">Desactiva la verificación de instalación ADB, útil en algunos sistemas donde una instalación activa un escaneo (Play Protect)</string>
+    <string name="disable_adb_install_verify">Desactivar la verificación de instalación por ADB</string>
+    <string name="disable_adb_install_verify_desc">Evita que el sistema analice las aplicaciones instaladas por ADB (como Play Protect). Funciona en algunos sistemas</string>
     <string name="disable_adb_install_verify_not_support_dhizuku_desc">No compatible con Dhizuku</string>
     <string name="disable_adb_install_verify_failed">No se pudo desactivar la verificación de instalación ADB</string>
     <string name="ignore_battery_optimizations">Ignorar optimización de batería</string>
@@ -1023,7 +1023,7 @@
     <string name="config_scan_bundle_architectures">Analizar arquitecturas de los paquetes divididos</string>
     <string name="config_scan_bundle_architectures_desc">Analiza los APKs dentro de archivos APKM, XAPK y APKS. Los archivos grandes con APKs comprimidos pueden tardar más en analizarse. Si se desactiva, la información de arquitectura puede faltar o estar incompleta.</string>
     <string name="tag_arch_universal">Multi-ABI</string>
-    <string name="tag_arch_none">Sin código nativo</string>
+    <string name="tag_arch_none">Sin librerías nativas</string>
     <string name="installer_prepare_arch_info">Librerías nativas: %1$s</string>
     <string name="installer_prepare_arch_none_notice">Este paquete no contiene librerías nativas, por lo que no está vinculado a ninguna arquitectura de CPU.</string>
     <string name="installer_prepare_arch_changed_notice">La aplicación instalada funciona con %1$s, que no está incluido en este paquete. La arquitectura cambiará después de esta actualización.</string>
@@ -1035,4 +1035,9 @@
     <string name="permission_removed">Eliminados</string>
     <string name="analyzer_settings">Ajustes del analizador</string>
     <string name="analyzer_settings_desc">Elige qué comprobar y mostrar al analizar paquetes</string>
+    <string name="installer_select_all">Seleccionar todo</string>
+    <string name="installer_deselect_all">Deseleccionar todo</string>
+    <string name="lab_interface">Interfaz</string>
+    <string name="lab_translucent_install_sheet_desc">Desenfoca la pantalla detrás del panel. Requiere que el desenfoque esté activado y que el sistema sea compatible.</string>
+    <string name="lab_translucent_install_sheet">Panel de instalación translúcido</string>
 </resources>

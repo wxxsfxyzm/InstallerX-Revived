@@ -236,9 +236,9 @@
     <string name="installer_settings_auto_clear_time_seconds_format">%d giây</string>
     <string name="installer_settings_auto_clear_time_seconds_format_desc">Dọn thông báo cài đặt thành công sau %d giây</string>
     <string name="basic">Cơ bản</string>
-    <string name="disable_adb_install_verify">Tắt Xác minh ADB</string>
-    <string name="disable_adb_install_verify_desc">Tắt xác minh cài đặt ADB, hữu ích trên một số hệ thống mà một lần cài đặt sẽ kích hoạt một lần quét (Play Protect)</string>
-    <string name="disable_adb_install_verify_not_support_dhizuku_desc">Không hỗ trợ Dhizuku</string>
+    <string name="disable_adb_install_verify">Tắt xác minh cài đặt ADB</string>
+    <string name="disable_adb_install_verify_desc">Ngăn hệ thống khỏi quét các ứng dụng được cài đặt qua ADB (như là Play Protect). Hoạt động trên một số hệ thống</string>
+    <string name="disable_adb_install_verify_not_support_dhizuku_desc">Không được trợ với Dhizuku</string>
     <string name="disable_adb_install_verify_failed">Không thể tắt xác minh cài đặt ADB</string>
     <string name="ignore_battery_optimizations">Bỏ qua Tối ưu hoá Pin</string>
     <string name="ignore_battery_optimizations_desc">Hữu ích trên các ROM có chính sách chạy nền nghiêm ngặt. Nếu thông báo bị kẹt, hãy thử bỏ qua tối ưu hóa pin</string>
@@ -1008,7 +1008,7 @@
     <string name="default_installer_missing_lock_extra">Chỉ định việc khóa hay mở khóa với bổ sung boolean \"lock\"</string>
     <string name="default_installer_timed_out">Không có trình ủy quyền nào đã trả lời kịp thời</string>
     <string name="tag_arch_universal">Đa ABI</string>
-    <string name="tag_arch_none">Không có mã gốc</string>
+    <string name="tag_arch_none">Không có các thư viện gốc</string>
     <string name="installer_prepare_arch_info">Các thư viện gốc: %1$s</string>
     <string name="installer_prepare_arch_none_notice">Gói này không chứa các thư viện gốc, vì vậy nó không bị ràng buộc với một kiến trúc CPU nào cả.</string>
     <string name="installer_prepare_arch_changed_notice">Ứng dụng đã cài đặt chạy với %1$s, mà gói này không bao gồm. Kiến trúc sẽ thay đổi sau bản cập nhật này.</string>
@@ -1025,4 +1025,9 @@
     <string name="installer_settings_architecture_detection">Phát hiện Kiến trúc</string>
     <string name="config_show_architecture_info">Hiện kiến trúc ứng dụng</string>
     <string name="config_show_architecture_info_desc">Hiện các kiến trúc gốc trong gói và cảnh báo khi một bản cập nhật loại bỏ cái đang được sử dụng.</string>
+    <string name="installer_select_all">Chọn tất cả</string>
+    <string name="installer_deselect_all">Bỏ chọn tất cả</string>
+    <string name="lab_interface">Giao diện</string>
+    <string name="lab_translucent_install_sheet">Lớp phủ cài đặt bán trong suốt</string>
+    <string name="lab_translucent_install_sheet_desc">Làm mờ màn hình phía sau lớp phủ. Yêu cầu tính năng làm mờ phải được bật và được hỗ trợ bởi hệ thống.</string>
 </resources>
