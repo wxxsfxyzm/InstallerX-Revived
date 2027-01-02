@@ -1013,7 +1013,11 @@
     <string name="notification_style_standard">Standard Notification</string>
     <string name="notification_style_live_activity">Live Activity</string>
     <string name="notification_style_mi_island">Xiaomi Mi Island</string>
+    <string name="notification_style_vivo_island">vivo Atomic Island</string>
     <string name="notification_style_unsupported_desc">Only support standard notification style</string>
+    <string name="lab_vivo_island_bypass_restriction">Bypass Atomic Island Restriction</string>
+    <string name="lab_vivo_island_bypass_restriction_desc">Register this app for Atomic Island notifications</string>
+    <string name="lab_vivo_island_requires_authorizer">Requires Root or Shizuku as the global authorizer</string>
     <string name="lab_mi_island_bypass_restriction">Bypass Mi Island Restriction (Shizuku only)</string>
     <string name="lab_mi_island_bypass_restriction_desc">Bypass verification restriction for Mi Island</string>
     <string name="lab_mi_island_outer_glow">Outer Glow</string>

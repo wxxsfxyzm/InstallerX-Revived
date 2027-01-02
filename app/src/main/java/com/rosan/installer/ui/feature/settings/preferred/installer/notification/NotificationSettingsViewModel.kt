@@ -2,8 +2,10 @@
 // Copyright (C) 2026 InstallerX Revived contributors
 package com.rosan.installer.ui.feature.settings.preferred.installer.notification
 
+import android.os.Build
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.rosan.installer.domain.device.provider.DeviceCapabilityProvider
 import com.rosan.installer.domain.settings.repository.AppSettingsRepository
 import com.rosan.installer.domain.settings.repository.BooleanSetting
 import com.rosan.installer.domain.settings.repository.IntSetting
@@ -14,12 +16,20 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
-class NotificationSettingsViewModel(appSettingsRepo: AppSettingsRepository, private val updateSetting: UpdateSettingUseCase) : ViewModel() {
-
+class NotificationSettingsViewModel(
+    appSettingsRepo: AppSettingsRepository,
+    private val updateSetting: UpdateSettingUseCase,
+    private val capabilities: DeviceCapabilityProvider,
+) : ViewModel() {
     val state: StateFlow<NotificationSettingsState> = appSettingsRepo.preferencesFlow.map { prefs ->
         NotificationSettingsState(
-            showLiveActivity = prefs.showLiveActivity,
-            showMiIsland = prefs.useMiIsland,
+            currentStyle = prefs.notificationStyle,
+            supportsLiveActivity = Build.VERSION.SDK_INT >= Build.VERSION_CODES.BAKLAVA,
+            supportsMiIsland = capabilities.isSupportMiIsland,
+            supportsVivoIsland = capabilities.isSupportVivoIsland,
+            vivoIslandBypassRestriction = prefs.useVivoIslandBypassRestriction,
+            isSystemApp = capabilities.isSystemApp,
+            authorizer = prefs.authorizer,
             miIslandBypassRestriction = prefs.useMiIslandBypassRestriction,
             miIslandOuterGlow = prefs.useMiIslandOuterGlow,
             successAutoClearSeconds = prefs.notificationSuccessAutoClearSeconds,
@@ -34,23 +44,12 @@ class NotificationSettingsViewModel(appSettingsRepo: AppSettingsRepository, priv
 
     fun dispatch(action: NotificationSettingsAction) {
         when (action) {
+            is NotificationSettingsAction.ChangeVivoIslandBypassRestriction -> viewModelScope.launch {
+                updateSetting(BooleanSetting.ShowVivoIslandBypassRestriction, action.enabled)
+            }
+
             is NotificationSettingsAction.ChangeStyle -> viewModelScope.launch {
-                when (action.style) {
-                    NotificationStyle.STANDARD -> {
-                        updateSetting(BooleanSetting.ShowLiveActivity, false)
-                        updateSetting(BooleanSetting.ShowMiIsland, false)
-                    }
-
-                    NotificationStyle.LIVE_ACTIVITY -> {
-                        updateSetting(BooleanSetting.ShowLiveActivity, true)
-                        updateSetting(BooleanSetting.ShowMiIsland, false)
-                    }
-
-                    NotificationStyle.MI_ISLAND -> {
-                        updateSetting(BooleanSetting.ShowLiveActivity, false)
-                        updateSetting(BooleanSetting.ShowMiIsland, true)
-                    }
-                }
+                updateSetting(action.style)
             }
 
             is NotificationSettingsAction.ChangeAutoClearSeconds -> viewModelScope.launch {

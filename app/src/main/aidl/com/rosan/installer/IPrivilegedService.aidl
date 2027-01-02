@@ -32,4 +32,11 @@ interface IPrivilegedService {
      */
     Bundle parsePackageArchive(String path);
 
+    /**
+     * Registers the SuperX scene for this app on OriginOS 6 and 7.
+     *
+     * @return true if the registration request was submitted
+     */
+    boolean registerVivoIslandScene();
+
 }

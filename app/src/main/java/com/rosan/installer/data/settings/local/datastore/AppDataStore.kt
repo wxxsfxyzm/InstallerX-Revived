@@ -10,6 +10,7 @@ import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import com.rosan.installer.domain.settings.model.app.NamedPackage
 import com.rosan.installer.domain.settings.model.app.SharedUid
+import com.rosan.installer.domain.settings.model.preferences.NotificationStyle
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import kotlinx.serialization.json.Json
@@ -79,6 +80,11 @@ class AppDataStore(private val dataStore: DataStore<Preferences>, private val js
         // The duration to keep the network blocked to bypass Xiaomi's notification scanner
         val SHOW_MI_ISLAND_BLOCKING_INTERVAL_MS =
             register(intPreferencesKey("show_mi_island_blocking_interval"), PreferenceValueType.INT)
+
+        // Show vivo Atomic Island
+        val SHOW_VIVO_ISLAND = register(booleanPreferencesKey("show_vivo_island"), PreferenceValueType.BOOLEAN)
+        val SHOW_VIVO_ISLAND_BYPASS_RESTRICTION =
+            register(booleanPreferencesKey("show_vivo_island_bypass_restriction"), PreferenceValueType.BOOLEAN)
 
         // Use Biometric Auth Install
         val INSTALLER_REQUIRE_BIOMETRIC_AUTH =
@@ -319,6 +325,14 @@ class AppDataStore(private val dataStore: DataStore<Preferences>, private val js
         } catch (e: Exception) {
             Timber.e(e, "Failed to synchronously decode SharedUid list. Returning default list.")
             default
+        }
+    }
+
+    suspend fun putNotificationStyle(style: NotificationStyle) {
+        dataStore.edit {
+            it[SHOW_LIVE_ACTIVITY] = style == NotificationStyle.LIVE_ACTIVITY
+            it[SHOW_MI_ISLAND] = style == NotificationStyle.MI_ISLAND
+            it[SHOW_VIVO_ISLAND] = style == NotificationStyle.VIVO_ISLAND
         }
     }
 

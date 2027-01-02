@@ -19,6 +19,7 @@ import com.rosan.installer.domain.privileged.usecase.GetAvailableUsersUseCase
 import com.rosan.installer.domain.session.model.ProgressEntity
 import com.rosan.installer.domain.session.model.SelectInstallEntity
 import com.rosan.installer.domain.settings.model.preferences.AppPreferences
+import com.rosan.installer.domain.settings.model.preferences.NotificationStyle
 import java.lang.reflect.Proxy
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -635,8 +636,8 @@ class InstallerSelectionTest {
             showSignatureDetails = false,
             installerRequireBiometricAuth = com.rosan.installer.domain.settings.model.config.BiometricAuthMode.entries.first(),
             uninstallerRequireBiometricAuth = false,
-            showLiveActivity = false,
-            useMiIsland = false,
+            notificationStyle = NotificationStyle.STANDARD,
+            useVivoIslandBypassRestriction = false,
             useMiIslandBypassRestriction = false,
             useMiIslandOuterGlow = false,
             useMiIslandBlockingIntervalMs = 0,

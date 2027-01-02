@@ -17,6 +17,7 @@ import com.rosan.installer.domain.settings.model.preferences.AppPreferences
 import com.rosan.installer.domain.settings.model.preferences.GithubUpdateChannel
 import com.rosan.installer.domain.settings.model.preferences.HttpProfile
 import com.rosan.installer.domain.settings.model.preferences.NetworkAppNameSource
+import com.rosan.installer.domain.settings.model.preferences.NotificationStyle
 import com.rosan.installer.domain.settings.model.preferences.PredictiveBackAnimation
 import com.rosan.installer.domain.settings.model.preferences.PredictiveBackExitDirection
 import com.rosan.installer.domain.settings.model.preferences.RootMode
@@ -86,8 +87,13 @@ class AppSettingsRepositoryImpl(
                 prefs[AppDataStore.INSTALLER_REQUIRE_BIOMETRIC_AUTH] ?: BiometricAuthMode.Disable.value,
             ),
             uninstallerRequireBiometricAuth = prefs[AppDataStore.UNINSTALLER_REQUIRE_BIOMETRIC_AUTH] ?: false,
-            showLiveActivity = prefs[AppDataStore.SHOW_LIVE_ACTIVITY] ?: false,
-            useMiIsland = prefs[AppDataStore.SHOW_MI_ISLAND] ?: false,
+            notificationStyle = when {
+                prefs[AppDataStore.SHOW_MI_ISLAND] == true -> NotificationStyle.MI_ISLAND
+                prefs[AppDataStore.SHOW_LIVE_ACTIVITY] == true -> NotificationStyle.LIVE_ACTIVITY
+                prefs[AppDataStore.SHOW_VIVO_ISLAND] == true -> NotificationStyle.VIVO_ISLAND
+                else -> NotificationStyle.STANDARD
+            },
+            useVivoIslandBypassRestriction = prefs[AppDataStore.SHOW_VIVO_ISLAND_BYPASS_RESTRICTION] ?: false,
             useMiIslandBypassRestriction = prefs[AppDataStore.SHOW_MI_ISLAND_BYPASS_RESTRICTION] ?: false,
             useMiIslandOuterGlow = prefs[AppDataStore.SHOW_MI_ISLAND_OUTER_GLOW] ?: true,
             useMiIslandBlockingIntervalMs = prefs[AppDataStore.SHOW_MI_ISLAND_BLOCKING_INTERVAL_MS] ?: 100,
@@ -220,6 +226,8 @@ class AppSettingsRepositoryImpl(
 
     override suspend fun updateUninstallFlags(transform: (Int) -> Int) = appDataStore.updateUninstallFlags(transform)
 
+    override suspend fun putNotificationStyle(style: NotificationStyle) = appDataStore.putNotificationStyle(style)
+
     override suspend fun putUiFamily(family: UiFamily) = appDataStore.putUiFamily(family.name, family.toLegacyUseMiuix())
 
     private fun stringKey(setting: StringSetting): Preferences.Key<String> = when (setting) {
@@ -274,9 +282,7 @@ class AppSettingsRepositoryImpl(
 
         BooleanSetting.LiveActivityDynColorFollowPkgIcon -> AppDataStore.LIVE_ACTIVITY_DYN_COLOR_FOLLOW_PKG_ICON
 
-        BooleanSetting.ShowLiveActivity -> AppDataStore.SHOW_LIVE_ACTIVITY
-
-        BooleanSetting.ShowMiIsland -> AppDataStore.SHOW_MI_ISLAND
+        BooleanSetting.ShowVivoIslandBypassRestriction -> AppDataStore.SHOW_VIVO_ISLAND_BYPASS_RESTRICTION
 
         BooleanSetting.ShowMiIslandBypassRestriction -> AppDataStore.SHOW_MI_ISLAND_BYPASS_RESTRICTION
 

@@ -4,7 +4,6 @@
 
 package com.rosan.installer.ui.family.md3.settings.preferred.installer.notification
 
-import android.os.Build
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
@@ -30,12 +29,15 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.rosan.installer.R
-import com.rosan.installer.domain.device.provider.DeviceCapabilityProvider
+import com.rosan.installer.domain.settings.model.preferences.NotificationStyle
 import com.rosan.installer.ui.core.icons.AppIcons
 import com.rosan.installer.ui.family.md3.widget.setting.AppExpressiveBackButton
 import com.rosan.installer.ui.feature.settings.preferred.installer.notification.NotificationSettingsAction
 import com.rosan.installer.ui.feature.settings.preferred.installer.notification.NotificationSettingsViewModel
-import com.rosan.installer.ui.feature.settings.preferred.installer.notification.NotificationStyle
+import com.rosan.installer.ui.feature.settings.preferred.installer.notification.labelRes
+import com.rosan.installer.ui.feature.settings.preferred.installer.notification.showVivoIslandBypass
+import com.rosan.installer.ui.feature.settings.preferred.installer.notification.vivoIslandBypassEnabled
+import com.rosan.installer.ui.feature.settings.preferred.installer.notification.vivoIslandBypassSummary
 import com.rosan.installer.ui.md3.theme.getMaterial3AppBarColor
 import com.rosan.installer.ui.md3.theme.installerMaterial3BlurEffect
 import com.rosan.installer.ui.md3.theme.rememberMaterial3BlurBackdrop
@@ -46,7 +48,6 @@ import com.rosan.installer.ui.md3.widgets.setting.SegmentedColumn
 import com.rosan.installer.ui.md3.widgets.setting.SwitchWidget
 import com.rosan.installer.ui.navigation.LocalNavigator
 import org.koin.androidx.compose.koinViewModel
-import org.koin.compose.koinInject
 import top.yukonga.miuix.kmp.blur.layerBackdrop
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
@@ -54,7 +55,6 @@ import top.yukonga.miuix.kmp.blur.layerBackdrop
 fun NotificationSettingsPage(useBlur: Boolean, viewModel: NotificationSettingsViewModel = koinViewModel()) {
     val navigator = LocalNavigator.current
     val uiState by viewModel.state.collectAsStateWithLifecycle()
-    val capabilityProvider = koinInject<DeviceCapabilityProvider>()
 
     val topAppBarState = rememberTopAppBarState()
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior(topAppBarState)
@@ -63,30 +63,11 @@ fun NotificationSettingsPage(useBlur: Boolean, viewModel: NotificationSettingsVi
         topAppBarState.heightOffset = topAppBarState.heightOffsetLimit
     }
 
-    val isModernEligible = Build.VERSION.SDK_INT >= Build.VERSION_CODES.BAKLAVA
-    val isMiIslandSupported = capabilityProvider.isSupportMiIsland
+    val styleOptions = uiState.styleOptions
+    val styleNames = styleOptions.map { stringResource(it.labelRes) }
 
-    val styleOptions = remember(isModernEligible, isMiIslandSupported) {
-        val list = mutableListOf(NotificationStyle.STANDARD)
-        if (isModernEligible) list.add(NotificationStyle.LIVE_ACTIVITY)
-        if (isMiIslandSupported) list.add(NotificationStyle.MI_ISLAND)
-        list
-    }
-
-    val styleNames = styleOptions.map { style ->
-        when (style) {
-            NotificationStyle.STANDARD -> stringResource(R.string.notification_style_standard)
-            NotificationStyle.LIVE_ACTIVITY -> stringResource(R.string.notification_style_live_activity)
-            NotificationStyle.MI_ISLAND -> stringResource(R.string.notification_style_mi_island)
-        }
-    }
-
-    val activeStyle = if (styleOptions.contains(uiState.currentStyle)) {
-        uiState.currentStyle
-    } else {
-        NotificationStyle.STANDARD
-    }
-    val selectedIndex = styleOptions.indexOf(activeStyle).coerceAtLeast(0)
+    val selectedIndex = uiState.selectedIndex
+    val selectedStyle = uiState.selectedStyle
 
     val backdrop = rememberMaterial3BlurBackdrop(useBlur)
 
@@ -128,7 +109,7 @@ fun NotificationSettingsPage(useBlur: Boolean, viewModel: NotificationSettingsVi
                     title = stringResource(R.string.notification_style),
                 ) {
                     item {
-                        val isStyleSelectionEnabled = isModernEligible || isMiIslandSupported
+                        val isStyleSelectionEnabled = styleOptions.size > 1
                         DropDownMenuWidget(
                             icon = AppIcons.Palette,
                             title = stringResource(R.string.notification_style),
@@ -143,16 +124,21 @@ fun NotificationSettingsPage(useBlur: Boolean, viewModel: NotificationSettingsVi
                             choice = selectedIndex,
                             data = styleNames,
                             onChoiceChange = { index ->
-                                val selectedStyle = styleOptions[index]
-                                viewModel.dispatch(
-                                    NotificationSettingsAction.ChangeStyle(
-                                        selectedStyle,
-                                    ),
-                                )
+                                viewModel.dispatch(NotificationSettingsAction.ChangeStyle(styleOptions[index]))
                             },
                         )
                     }
-                    item(animatedVisibility = activeStyle == NotificationStyle.MI_ISLAND) {
+                    item(animatedVisibility = uiState.showVivoIslandBypass) {
+                        SwitchWidget(
+                            icon = AppIcons.Bypass,
+                            title = stringResource(R.string.lab_vivo_island_bypass_restriction),
+                            description = stringResource(uiState.vivoIslandBypassSummary),
+                            checked = uiState.vivoIslandBypassRestriction,
+                            enabled = uiState.vivoIslandBypassEnabled,
+                            onCheckedChange = { viewModel.dispatch(NotificationSettingsAction.ChangeVivoIslandBypassRestriction(it)) },
+                        )
+                    }
+                    item(animatedVisibility = selectedStyle == NotificationStyle.MI_ISLAND) {
                         SwitchWidget(
                             icon = AppIcons.Bypass,
                             title = stringResource(id = R.string.lab_mi_island_bypass_restriction),
@@ -167,7 +153,7 @@ fun NotificationSettingsPage(useBlur: Boolean, viewModel: NotificationSettingsVi
                             },
                         )
                     }
-                    item(animatedVisibility = activeStyle == NotificationStyle.MI_ISLAND && uiState.miIslandBypassRestriction) {
+                    item(animatedVisibility = selectedStyle == NotificationStyle.MI_ISLAND && uiState.miIslandBypassRestriction) {
                         BaseItemContainer {
                             IntNumberPickerWidget(
                                 icon = AppIcons.StopWatch,
@@ -186,7 +172,7 @@ fun NotificationSettingsPage(useBlur: Boolean, viewModel: NotificationSettingsVi
                             )
                         }
                     }
-                    item(animatedVisibility = activeStyle == NotificationStyle.MI_ISLAND) {
+                    item(animatedVisibility = selectedStyle == NotificationStyle.MI_ISLAND) {
                         SwitchWidget(
                             icon = AppIcons.Glow,
                             title = stringResource(id = R.string.lab_mi_island_outer_glow),

@@ -14,10 +14,8 @@ import androidx.core.app.NotificationCompat
 import com.rosan.installer.R
 import com.rosan.installer.core.bitmask.hasFlag
 import com.rosan.installer.domain.engine.model.packageinfo.getInfo
-import com.rosan.installer.domain.engine.model.source.DataType
 import com.rosan.installer.domain.session.model.ProgressEntity
 import com.rosan.installer.domain.session.repository.InstallerSessionRepository
-import com.rosan.installer.domain.settings.model.config.InstallMode
 import com.rosan.installer.framework.notification.NotificationHelper
 import com.rosan.installer.ui.core.color.ColorPaletteStyle
 import com.rosan.installer.ui.core.color.ColorSpecVersion
@@ -124,20 +122,12 @@ class ModernNotificationBuilder(
             .setSilent(true)
             .setOngoing(true)
 
-        val contentIntent = when (session.config.installMode) {
-            InstallMode.Notification,
-            InstallMode.AutoNotification,
-            -> if (showDialog) helper.openIntent else null
-
-            else -> helper.openIntent
-        }
-
         val isDarkTheme = context.resources.configuration.uiMode.hasFlag(Configuration.UI_MODE_NIGHT_YES)
         val brandColor = Color(if (isDarkTheme) BRAND_COLOR_DARK else BRAND_COLOR_LIGHT)
 
         baseBuilder
             .setColor(brandColor.toArgb())
-            .setContentIntent(contentIntent)
+            .setContentIntent(helper.contentIntent(showDialog))
             .setDeleteIntent(helper.finishIntent)
 
         val seedColorInt = getCurrentSeedColor(progress)
@@ -198,25 +188,8 @@ class ModernNotificationBuilder(
             }
 
             is ProgressEntity.InstallAnalysedSuccess -> {
-                val selectedApps = session.analysisResults.flatMap { it.appEntities }.map { it.app }
-                val hasComplexType = session.analysisResults.flatMap { it.appEntities }
-                    .any { it.app.sourceType == DataType.MIXED_MODULE_APK || it.app.sourceType == DataType.MIXED_MODULE_ZIP }
-                val isMultiPackage = selectedApps.groupBy { it.packageName }.size > 1
-
-                shortText =
-                    if (hasComplexType || isMultiPackage) {
-                        context.getString(R.string.installer_live_channel_short_text_pending)
-                    } else {
-                        context.getString(R.string.installer_live_channel_short_text_pending_install)
-                    }
-
-                contentTitle = if (hasComplexType || isMultiPackage) {
-                    context.getString(R.string.installer_prepare_install)
-                } else {
-                    selectedApps.getInfo(context).title
-                }
-
                 progressStyle.setProgress(installStages.subList(0, 3).sumOf { it.weight.toDouble() }.toInt())
+                return baseBuilder.setStyle(progressStyle)
             }
 
             is ProgressEntity.InstallAnalysedFailed -> {
@@ -252,43 +225,20 @@ class ModernNotificationBuilder(
             }
 
             is ProgressEntity.InstallSuccess -> {
-                contentTitle =
-                    session.analysisResults.flatMap {
-                        it.appEntities
-                    }.filter { it.selected }.map { it.app }.getInfo(context).title
+                contentTitle = helper.selectedApps().getInfo(context).title
                 shortText = context.getString(R.string.installer_live_channel_short_text_success)
                 progressStyle.setProgress(totalProgressWeight.toInt())
             }
 
             is ProgressEntity.InstallCompleted -> {
-                val successCount = progress.results.count { it.success }
-                val totalCount = progress.results.size
-                contentTitle =
-                    if (successCount ==
-                        totalCount
-                    ) {
-                        context.getString(R.string.installer_install_success)
-                    } else {
-                        "${context.getString(R.string.installer_install_success)}: $successCount/$totalCount"
-                    }
-                shortText =
-                    if (successCount ==
-                        totalCount
-                    ) {
-                        context.getString(R.string.installer_live_channel_short_text_success)
-                    } else {
-                        "$successCount/$totalCount ${
-                            context.getString(R.string.installer_live_channel_short_text_success)
-                        }"
-                    }
+                val text = helper.batchResultText(progress)
+                contentTitle = text.title
+                shortText = text.shortText
                 progressStyle.setProgress(totalProgressWeight.toInt())
             }
 
             is ProgressEntity.InstallFailed -> {
-                contentTitle =
-                    session.analysisResults.flatMap {
-                        it.appEntities
-                    }.filter { it.selected }.map { it.app }.getInfo(context).title
+                contentTitle = helper.selectedApps().getInfo(context).title
                 shortText = context.getString(R.string.installer_live_channel_short_text_install_failed)
                 progressStyle.setProgress(totalProgressWeight.toInt())
             }
@@ -320,26 +270,20 @@ class ModernNotificationBuilder(
         isSameState: Boolean,
     ): NotificationCompat.Builder {
         builder.setOnlyAlertOnce(isSameState).setSilent(false)
-        val allEntities = session.analysisResults.flatMap { it.appEntities }
-        val hasComplexType = allEntities.any {
-            it.app.sourceType == DataType.MIXED_MODULE_APK ||
-                it.app.sourceType == DataType.MIXED_MODULE_ZIP
-        }
-        val isMultiPackage = allEntities.map { it.app }.groupBy { it.packageName }.size > 1
-
-        if (hasComplexType) {
-            builder.setContentText(context.getString(R.string.installer_mixed_module_apk_description_notification))
-                .addAction(0, context.getString(R.string.cancel), helper.finishIntent)
-        } else if (isMultiPackage) {
-            builder.setContentText(context.getString(R.string.installer_multi_apk_description_notification))
-                .addAction(0, context.getString(R.string.cancel), helper.finishIntent)
+        val prompt = helper.installPrompt()
+        val descriptionRes = prompt.selectionDescriptionRes
+        if (descriptionRes != null) {
+            builder.setContentTitle(context.getString(R.string.installer_prepare_install))
+                .setShortCriticalText(context.getString(R.string.installer_live_channel_short_text_pending))
+                .setContentText(context.getString(descriptionRes))
         } else {
-            builder.setContentText(context.getString(R.string.installer_prepare_type_unknown_confirm))
+            builder.setContentTitle(prompt.apps.getInfo(context).title)
+                .setShortCriticalText(context.getString(R.string.installer_live_channel_short_text_pending_install))
+                .setContentText(context.getString(R.string.installer_prepare_type_unknown_confirm))
                 .addAction(0, context.getString(R.string.install), helper.installIntent)
-                .addAction(0, context.getString(R.string.cancel), helper.finishIntent)
                 .setLargeIcon(helper.getLargeIconBitmap(preferSystemIcon))
         }
-        return builder
+        return builder.addAction(0, context.getString(R.string.cancel), helper.finishIntent)
     }
 
     private fun onAnalysedFailed(builder: NotificationCompat.Builder): NotificationCompat.Builder = builder.setContentText(session.error.getErrorMessage(context)).setOnlyAlertOnce(false).setSilent(false)
@@ -369,7 +313,7 @@ class ModernNotificationBuilder(
         .setOnlyAlertOnce(false)
         .setSilent(false)
         .setLargeIcon(helper.getLargeIconBitmap(preferSystemIcon))
-        .addAction(0, context.getString(R.string.suggestion_allow_unknown_source), helper.unknownSourceIntent)
+        .addAction(0, context.getString(R.string.suggestion_allow_unknown_source), helper.openIntent)
         .addAction(0, context.getString(R.string.cancel), helper.finishIntent)
 
     private suspend fun onInstallSuccess(
@@ -378,12 +322,7 @@ class ModernNotificationBuilder(
     ): NotificationCompat.Builder {
         builder.setContentText(context.getString(R.string.installer_install_success))
             .setOnlyAlertOnce(false).setSilent(false).setLargeIcon(helper.getLargeIconBitmap(preferSystemIcon))
-        val openIntent = helper.getLaunchPendingIntent(
-            session.analysisResults.flatMap {
-                it.appEntities
-            }.filter { it.selected }.map { it.app }
-                .firstOrNull()?.packageName,
-        )
+        val openIntent = helper.getLaunchPendingIntent(helper.selectedApps().firstOrNull()?.packageName)
         if (openIntent != null) builder.addAction(0, context.getString(R.string.open), openIntent)
         return builder.addAction(0, context.getString(R.string.finish), helper.finishIntent)
     }

@@ -13,6 +13,7 @@ import android.text.TextUtils
 import androidx.core.net.toUri
 import com.rosan.dhizuku.api.Dhizuku
 import com.rosan.installer.core.bitmask.hasFlag
+import com.rosan.installer.core.device.isVivoIslandRom
 import com.rosan.installer.core.device.model.Manufacturer
 import com.rosan.installer.core.env.DeviceConfig
 import com.rosan.installer.core.reflection.ReflectionProvider
@@ -119,6 +120,26 @@ class DeviceCapabilityProviderImpl(private val context: Context, private val ref
             )
             focusProtocolVersion == 3
         } catch (_: Exception) {
+            false
+        }
+    }
+
+    override val isSupportVivoIsland: Boolean by lazy {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.BAKLAVA) return@lazy false
+        if (!isVivoIslandRom { getSystemProperty(it) }) return@lazy false
+        if (getSystemProperty("vivo.support.island", "true") != "true") return@lazy false
+        try {
+            reflect.invokeStatic<Boolean>(
+                "isFeatureSupport",
+                Class.forName("android.util.FtFeature"),
+                arrayOf(String::class.java),
+                "vivo.software.disable_island",
+            ) == false
+        } catch (e: ReflectiveOperationException) {
+            Timber.d(e, "OriginOS island capability unavailable")
+            false
+        } catch (e: RuntimeException) {
+            Timber.d(e, "Cannot query OriginOS island capability")
             false
         }
     }

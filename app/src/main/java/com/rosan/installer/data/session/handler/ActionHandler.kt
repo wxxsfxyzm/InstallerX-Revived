@@ -1047,8 +1047,6 @@ class ActionHandler(override val scope: CoroutineScope, override val session: In
         onPlatformSessionActiveChanged = session::setPlatformSessionActive,
     )
 
-    private val InstallMode.isNotification get() = this == InstallMode.Notification || this == InstallMode.AutoNotification
-
     private companion object {
         const val INVALID_UID = -1
     }

@@ -10,7 +10,7 @@ import com.rosan.installer.domain.session.model.ProgressEntity
  */
 data class NotificationPayload(val state: InstallState, val settings: UserSettings, val animation: AnimationContext)
 
-data class InstallState(val progress: ProgressEntity, val background: Boolean, val isSameState: Boolean)
+data class InstallState(val progress: ProgressEntity, val isSameState: Boolean)
 
 data class UserSettings(
     val showDialog: Boolean,
